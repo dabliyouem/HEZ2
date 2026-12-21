@@ -22,10 +22,8 @@
 
   <style>
     :root {
-      --felt-light: #0d4a38;
-      --felt-dark: #051f17;
+      --table-green: #156534;
       --gold: #f5c542;
-      --gold-deep: #b8860b;
       --card-bg: #fffdf5;
     }
 
@@ -36,7 +34,7 @@
 
     body {
       font-family: 'Cairo', 'Tajawal', sans-serif;
-      background: radial-gradient(circle at center, var(--felt-light) 0%, var(--felt-dark) 100%);
+      background-color: var(--table-green);
       color: #f8fafc;
       min-height: 100vh;
       margin: 0;
@@ -44,32 +42,23 @@
       user-select: none;
     }
 
-    /* Subtle Moroccan geometric felt overlay */
-    .moroccan-felt {
-      background-image:
-        radial-gradient(circle at 50% 45%, rgba(16, 102, 76, 0.45) 0%, rgba(4, 24, 18, 0.92) 85%),
-        repeating-linear-gradient(45deg, rgba(245, 197, 66, 0.03) 0px, rgba(245, 197, 66, 0.03) 2px, transparent 2px, transparent 24px),
-        repeating-linear-gradient(-45deg, rgba(245, 197, 66, 0.03) 0px, rgba(245, 197, 66, 0.03) 2px, transparent 2px, transparent 24px);
-    }
-
     .glass-panel {
-      background: rgba(6, 28, 22, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(245, 197, 66, 0.25);
+      background: rgba(9, 46, 24, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .gold-btn {
       background: linear-gradient(135deg, #f7d358 0%, #d49b1a 100%);
       color: #141414;
       font-weight: 800;
-      box-shadow: 0 6px 20px rgba(212, 155, 26, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
       transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
     .gold-btn:hover:not(:disabled) {
       transform: translateY(-2px);
       filter: brightness(1.06);
-      box-shadow: 0 8px 24px rgba(245, 197, 66, 0.45);
     }
     .gold-btn:active:not(:disabled) {
       transform: translateY(1px);
@@ -80,16 +69,16 @@
     }
 
     .emerald-btn {
-      background: linear-gradient(135deg, #156b50 0%, #0b3d2e 100%);
+      background: #0d4a25;
       border: 1px solid rgba(245, 197, 66, 0.45);
       color: #fff;
       font-weight: 700;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
       transition: transform 0.15s ease, background 0.15s ease;
     }
     .emerald-btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      background: linear-gradient(135deg, #1b8262 0%, #0f4f3c 100%);
+      background: #105a2e;
     }
 
     /* Playing Card Styling */
@@ -99,7 +88,7 @@
       background: var(--card-bg);
       border-radius: 12px;
       border: 2px solid #d9c89e;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 0 0 3px #fffdf5, inset 0 0 0 4.5px rgba(184, 134, 11, 0.35);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 3px #fffdf5, inset 0 0 0 4.5px rgba(184, 134, 11, 0.35);
       position: relative;
       display: flex;
       flex-direction: column;
@@ -111,10 +100,10 @@
     }
 
     .karta-card.card-lg {
-      width: 124px;
-      height: 186px;
-      border-radius: 15px;
-      padding: 8px;
+      width: 132px;
+      height: 196px;
+      border-radius: 16px;
+      padding: 9px;
     }
 
     .karta-card.card-sm {
@@ -135,41 +124,47 @@
     }
 
     .karta-card.unplayable {
-      opacity: 0.58;
+      opacity: 0.55;
       filter: saturate(0.7);
       cursor: not-allowed;
     }
 
     /* Card Back */
     .karta-back {
-      background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);
+      background: linear-gradient(135deg, #881337 0%, #4c0519 100%);
       border: 2px solid #f5c542;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 0 0 4px #450a0a, inset 0 0 0 5px rgba(245, 197, 66, 0.6);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 0 0 4px #4c0519, inset 0 0 0 5px rgba(245, 197, 66, 0.6);
       background-image:
         repeating-linear-gradient(45deg, rgba(245, 197, 66, 0.14) 0px, rgba(245, 197, 66, 0.14) 2px, transparent 2px, transparent 10px),
         repeating-linear-gradient(-45deg, rgba(245, 197, 66, 0.14) 0px, rgba(245, 197, 66, 0.14) 2px, transparent 2px, transparent 10px);
     }
 
-    /* Turn Glow Animation */
-    @keyframes turnPulse {
-      0%, 100% { box-shadow: 0 0 0 2px #f5c542, 0 0 18px rgba(245, 197, 66, 0.55); }
-      50% { box-shadow: 0 0 0 4px #fde047, 0 0 32px rgba(245, 197, 66, 0.9); }
+    /* Prominent Active Turn Effect for Bottom Player Seat */
+    @keyframes activeSeatGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 3px #f5c542, 0 10px 28px rgba(245, 197, 66, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 0 5px #fef08a, 0 14px 38px rgba(245, 197, 66, 0.9);
+      }
     }
-    .active-turn-ring {
-      animation: turnPulse 1.6s infinite ease-in-out;
+    .active-player-seat {
+      transform: translateY(-14px) scale(1.06);
       border-color: #f5c542 !important;
-      background: rgba(245, 197, 66, 0.14) !important;
+      background: rgba(14, 68, 36, 0.96) !important;
+      animation: activeSeatGlow 1.5s infinite ease-in-out;
+      z-index: 10;
     }
 
     @keyframes cardDrop {
-      0% { transform: scale(1.3) translateY(-30px) rotate(-12deg); opacity: 0; }
+      0% { transform: scale(1.28) translateY(-28px) rotate(-10deg); opacity: 0; }
       100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
     }
     .animate-card-drop {
       animation: cardDrop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
     }
 
-    /* Custom Scrollbar for Phone Hand */
+    /* Custom Scrollbar for Phone Hand & Bottom Players Bar */
     .hand-scroll::-webkit-scrollbar {
       height: 6px;
     }
@@ -188,67 +183,61 @@
     }
   </style>
 </head>
-<body class="moroccan-felt flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen relative">
 
-  <!-- Top Bar -->
-  <header class="w-full px-4 py-3 flex items-center justify-between glass-panel sticky top-0 z-40">
-    <div class="flex items-center gap-2.5 cursor-pointer" id="brandLogo">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center shadow-lg text-slate-900 font-black text-lg">
-        2+
-      </div>
-      <div>
-        <h1 class="text-base sm:text-lg font-extrabold text-amber-300 leading-tight">هز 2 — الكارطة المغربية</h1>
-        <p class="text-[11px] text-emerald-200/80 hidden sm:block">لعب جماعي عبر الشاشة الثانية (2 إلى 8 لاعبين)</p>
+  <!-- Floating Top-Right Controls (Red Exit Icon + Room Code + Mute Button) — Shown inside Room/Table -->
+  <div id="floatingRoomControls" class="hidden fixed top-4 right-4 z-40 flex items-center gap-2">
+    <div class="flex items-center gap-2.5 bg-black/35 backdrop-blur-md border border-white/15 rounded-full py-1.5 px-2.5 shadow-lg">
+      <!-- Sleek Red Exit Icon Button -->
+      <button id="btnFloatingExit" class="w-9 h-9 rounded-full bg-red-600 hover:bg-red-500 active:scale-95 text-white flex items-center justify-center shadow-md transition" title="خروج من الغرفة">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+        </svg>
+      </button>
+      <!-- Room Code right next to Exit Icon -->
+      <div class="flex items-center gap-1.5 pl-2">
+        <span class="text-[11px] text-white/70 font-bold hidden sm:inline">الغرفة</span>
+        <span id="floatingRoomCode" class="text-base sm:text-lg font-black tracking-widest text-amber-300">----</span>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <span id="connectionBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-900/80 border border-emerald-500/40 text-emerald-200 flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span>جاري الاتصال...</span>
-      </span>
-
-      <button id="muteBtn" class="p-2 rounded-xl bg-emerald-950/80 border border-amber-400/30 text-amber-300 hover:bg-emerald-900 transition" title="كتم / تشغيل الصوت">
-        🔊
-      </button>
-
-      <button id="leaveBtn" class="hidden text-xs sm:text-sm px-3 py-1.5 rounded-xl bg-red-900/70 hover:bg-red-800 border border-red-400/40 text-red-100 font-bold transition">
-        خروج
-      </button>
-    </div>
-  </header>
+    <!-- Discrete Sound Mute/Unmute Icon Button -->
+    <button id="muteBtn" class="w-11 h-11 rounded-full bg-black/35 hover:bg-black/50 backdrop-blur-md border border-white/15 text-amber-300 flex items-center justify-center shadow-lg transition text-lg" title="كتم / تشغيل الصوت">
+      🔊
+    </button>
+  </div>
 
   <!-- Global Toast Notification -->
-  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[92%] max-w-md"></div>
+  <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[92%] max-w-md"></div>
 
   <!-- Main Content Container -->
-  <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-5 flex flex-col justify-center">
+  <main class="flex-1 w-full flex flex-col justify-center">
 
     <!-- ================= VIEW 1: HOME SCREEN ================= -->
-    <section id="viewHome" class="w-full max-w-3xl mx-auto flex flex-col items-center text-center gap-6 py-4">
+    <section id="viewHome" class="w-full max-w-3xl mx-auto p-4 sm:p-6 flex flex-col items-center text-center gap-6">
       <div class="space-y-2">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs sm:text-sm font-bold">
-          <span>✨</span>
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/25 border border-amber-300/35 text-amber-300 text-xs sm:text-sm font-bold">
+          <span>🃏</span>
           <span>بدون تحميل تطبيقات • عبر المتصفح فقط</span>
         </div>
-        <h2 class="text-3xl sm:text-5xl font-black text-white drop-shadow-md">
-          طاولة <span class="text-amber-400">هز 2</span> المغربية
-        </h2>
-        <p class="text-emerald-100/85 text-sm sm:text-base max-w-xl mx-auto">
+        <h1 class="text-3xl sm:text-5xl font-black text-white drop-shadow-md">
+          طاولة <span class="text-amber-300">هز 2</span> المغربية
+        </h1>
+        <p class="text-white/85 text-sm sm:text-base max-w-xl mx-auto">
           افتح الطاولة على التلفاز أو الحاسوب، وامسح كود الـ QR بهواتف اللاعبين لتلعبوا الكارطة المغربية معاً بشكل متزامن!
         </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         <!-- Create Table Card -->
-        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between items-center text-center gap-4 hover:border-amber-400/60 transition">
+        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between items-center text-center gap-4 hover:border-amber-300/60 transition">
           <div class="w-16 h-16 rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-4xl">
             🖥️
           </div>
           <div>
-            <h3 class="text-xl font-extrabold text-amber-300 mb-1">إنشاء طاولة (شاشة العرض)</h3>
-            <p class="text-xs sm:text-sm text-emerald-100/75">
-              للحاسوب أو التلفاز. تعرض الأوراق الملعوبة، كود الـ QR، الإحصائيات ودور كل لاعب.
+            <h2 class="text-xl font-extrabold text-amber-300 mb-1">إنشاء طاولة جديدة (التلفاز / الحاسوب)</h2>
+            <p class="text-xs sm:text-sm text-white/75">
+              تعرض الأوراق الملعوبة، كود الـ QR، أسماء اللاعبين وعدد أوراقهم في الأسفل.
             </p>
           </div>
           <button id="btnCreateRoom" class="gold-btn w-full py-3.5 rounded-xl text-base">
@@ -257,20 +246,20 @@
         </div>
 
         <!-- Join as Player Card -->
-        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between items-center text-center gap-4 hover:border-amber-400/60 transition">
-          <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-4xl">
+        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between items-center text-center gap-4 hover:border-amber-300/60 transition">
+          <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center text-4xl">
             📱
           </div>
           <div class="w-full">
-            <h3 class="text-xl font-extrabold text-white mb-1">انضمام كلاعب (هاتف)</h3>
-            <p class="text-xs sm:text-sm text-emerald-100/75 mb-3">
+            <h2 class="text-xl font-extrabold text-white mb-1">الانضمام كلاعب (الهاتف)</h2>
+            <p class="text-xs sm:text-sm text-white/75 mb-3">
               أدخل اسمك ورمز الغرفة الظاهر على الشاشة لتظهر أوراقك الخاصة على هاتفك.
             </p>
             <div class="space-y-2.5 text-right">
               <input id="inputPlayerName" type="text" maxlength="16" placeholder="اسمك (مثلاً: أمين)"
-                class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-white placeholder-emerald-300/40 focus:outline-none focus:border-amber-400 text-sm font-bold" />
+                class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-white/20 text-white placeholder-white/45 focus:outline-none focus:border-amber-300 text-sm font-bold" />
               <input id="inputRoomCode" type="text" maxlength="6" placeholder="رمز الغرفة (مثلاً: A4K9)"
-                class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-amber-300 placeholder-emerald-300/40 focus:outline-none focus:border-amber-400 text-sm font-extrabold uppercase tracking-widest text-center" />
+                class="w-full px-4 py-2.5 rounded-xl bg-black/35 border border-white/20 text-amber-300 placeholder-white/45 focus:outline-none focus:border-amber-300 text-sm font-extrabold uppercase tracking-widest text-center" />
             </div>
           </div>
           <button id="btnJoinRoom" class="emerald-btn w-full py-3.5 rounded-xl text-base">
@@ -281,34 +270,34 @@
 
       <!-- Quick Rules Strip -->
       <div class="glass-panel rounded-2xl p-4 w-full grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
-        <div class="bg-emerald-950/60 rounded-xl p-2.5 border border-emerald-700/40">
-          <div class="text-amber-400 font-black text-base mb-0.5">2️⃣ هز 2</div>
-          <div class="text-emerald-100/80">تُجبر التالي على سحب ورقتين أو وضع 2 فوقها</div>
+        <div class="bg-black/25 rounded-xl p-2.5 border border-white/10">
+          <div class="text-amber-300 font-black text-base mb-0.5">2️⃣ هز 2</div>
+          <div class="text-white/80">تُجبر التالي على سحب ورقتين أو وضع 2 فوقها</div>
         </div>
-        <div class="bg-emerald-950/60 rounded-xl p-2.5 border border-emerald-700/40">
-          <div class="text-amber-400 font-black text-base mb-0.5">1️⃣ الآص</div>
-          <div class="text-emerald-100/80">يقفز عن دور اللاعب الموالي مباشرة</div>
+        <div class="bg-black/25 rounded-xl p-2.5 border border-white/10">
+          <div class="text-amber-300 font-black text-base mb-0.5">1️⃣ الآص</div>
+          <div class="text-white/80">يقفز عن دور اللاعب الموالي مباشرة</div>
         </div>
-        <div class="bg-emerald-950/60 rounded-xl p-2.5 border border-emerald-700/40">
-          <div class="text-amber-400 font-black text-base mb-0.5">7️⃣ السبعة</div>
-          <div class="text-emerald-100/80">تغيّر اللون المطلوب (ذهب، كؤوس، سيوف، هراوات)</div>
+        <div class="bg-black/25 rounded-xl p-2.5 border border-white/10">
+          <div class="text-amber-300 font-black text-base mb-0.5">7️⃣ السبعة</div>
+          <div class="text-white/80">تغيّر اللون المطلوب (ذهب، كؤوس، سيوف، هراوات)</div>
         </div>
-        <div class="bg-emerald-950/60 rounded-xl p-2.5 border border-emerald-700/40">
-          <div class="text-amber-400 font-black text-base mb-0.5">🃏 80 ورقة</div>
-          <div class="text-emerald-100/80">دمج مجموعتين تلقائياً عند لعب 5 إلى 8 لاعبين</div>
+        <div class="bg-black/25 rounded-xl p-2.5 border border-white/10">
+          <div class="text-amber-300 font-black text-base mb-0.5">🃏 80 ورقة</div>
+          <div class="text-white/80">دمج مجموعتين تلقائياً عند لعب 5 إلى 8 لاعبين</div>
         </div>
       </div>
     </section>
 
     <!-- ================= VIEW 2: HOST LOBBY (TV / PC) ================= -->
-    <section id="viewHostLobby" class="hidden w-full max-w-5xl mx-auto">
+    <section id="viewHostLobby" class="hidden w-full max-w-5xl mx-auto p-4 sm:p-6 pt-20">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
         <!-- Left: QR Code & Room Info -->
         <div class="lg:col-span-5 glass-panel rounded-3xl p-6 flex flex-col items-center justify-between text-center gap-4">
           <div>
-            <p class="text-xs text-emerald-200/80 font-bold mb-1">امسح الكود بهاتفك للانضمام</p>
-            <div class="text-4xl sm:text-5xl font-black tracking-[0.2em] text-amber-400 bg-emerald-950/90 px-6 py-2.5 rounded-2xl border border-amber-400/40 inline-block" id="lobbyRoomCode">
+            <p class="text-xs text-white/80 font-bold mb-1">امسح الكود بهاتفك للانضمام</p>
+            <div class="text-4xl sm:text-5xl font-black tracking-[0.2em] text-amber-300 bg-black/35 px-6 py-2.5 rounded-2xl border border-amber-300/40 inline-block" id="lobbyRoomCode">
               ----
             </div>
           </div>
@@ -318,10 +307,10 @@
           </div>
 
           <div class="w-full space-y-2">
-            <button id="btnCopyLink" class="w-full py-2.5 px-4 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-500/40 text-xs sm:text-sm font-bold text-emerald-100 transition">
+            <button id="btnCopyLink" class="w-full py-2.5 px-4 rounded-xl bg-black/35 hover:bg-black/50 border border-white/20 text-xs sm:text-sm font-bold text-white transition">
               📋 نسخ رابط الانضمام
             </button>
-            <p class="text-[11px] text-emerald-200/70">
+            <p class="text-[11px] text-white/75">
               يُقبل من 2 إلى 8 لاعبين في نفس الغرفة
             </p>
           </div>
@@ -332,30 +321,30 @@
           <div>
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-xl sm:text-2xl font-extrabold text-white">
-                اللاعبون في الغرفة <span id="lobbyPlayerCount" class="text-amber-400">(0 / 8)</span>
+                اللاعبون في الغرفة <span id="lobbyPlayerCount" class="text-amber-300">(0 / 8)</span>
               </h2>
-              <span id="deckModeBadge" class="text-xs px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 font-bold">
+              <span id="deckModeBadge" class="text-xs px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-300 font-bold">
                 مجموعة واحدة (40 ورقة)
               </span>
             </div>
 
             <!-- Players Grid -->
-            <div id="lobbyPlayersList" class="grid grid-cols-2 sm:grid-cols-2 gap-3 min-h-[180px] content-start">
+            <div id="lobbyPlayersList" class="grid grid-cols-2 gap-3 min-h-[180px] content-start">
               <!-- Dynamically filled -->
             </div>
           </div>
 
           <!-- Settings & Actions -->
-          <div class="space-y-4 pt-4 border-t border-emerald-700/40">
+          <div class="space-y-4 pt-4 border-t border-white/15">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2 text-sm">
-                <span class="text-emerald-200 font-bold">عدد أوراق البداية:</span>
+                <span class="text-white/85 font-bold">أوراق البداية:</span>
                 <button id="opt4Cards" class="px-3.5 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-900 transition">4 أوراق</button>
-                <button id="opt5Cards" class="px-3.5 py-1.5 rounded-lg font-bold bg-emerald-950 text-emerald-200 border border-emerald-700 transition">5 أوراق</button>
+                <button id="opt5Cards" class="px-3.5 py-1.5 rounded-lg font-bold bg-black/35 text-white border border-white/20 transition">5 أوراق</button>
               </div>
 
               <button id="btnAddBot" class="emerald-btn px-4 py-2 rounded-xl text-xs sm:text-sm">
-                🤖 إضافة لاعب ذكي (للتجربة)
+                🤖 إضافة لاعب ذكاء اصطناعي (Bot)
               </button>
             </div>
 
@@ -367,79 +356,76 @@
       </div>
     </section>
 
-    <!-- ================= VIEW 3: HOST TABLE (TV / PC GAMEPLAY) ================= -->
-    <section id="viewHostTable" class="hidden w-full flex flex-col gap-4">
+    <!-- ================= VIEW 3: HOST TABLE (SOLID GREEN, NO HEADER, PLAYERS AT BOTTOM) ================= -->
+    <section id="viewHostTable" class="hidden w-full min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-16 pb-5">
 
-      <!-- Top Event Banner & Room Code -->
-      <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="px-3 py-1 rounded-lg bg-emerald-950 border border-amber-400/40 text-amber-300 font-black tracking-widest text-sm" id="tableRoomCodeBadge">----</span>
-          <span class="text-xs sm:text-sm text-emerald-200 font-bold" id="tableRoundBadge">الجولة 1</span>
-        </div>
-
-        <div id="tableEventBanner" class="flex-1 text-center text-sm sm:text-base font-extrabold text-amber-300">
+      <!-- Subtle Center Event Caption & Active +2 Penalty Badge -->
+      <div class="flex flex-col items-center justify-center gap-2 text-center min-h-[56px]">
+        <div id="tableEventBanner" class="px-5 py-1.5 rounded-full bg-black/25 border border-white/15 text-sm sm:text-base font-extrabold text-amber-300">
           بدأت اللعبة!
         </div>
-
-        <div id="tablePendingPenalty" class="hidden px-4 py-1.5 rounded-xl bg-red-600 text-white font-black text-sm sm:text-base animate-bounce shadow-lg">
-          عقوبة هز +2!
+        <div id="tablePendingPenalty" class="hidden px-5 py-1.5 rounded-full bg-red-600 text-white font-black text-base sm:text-lg animate-bounce shadow-xl border-2 border-red-300">
+          ⚠️ عقوبة هز +2!
         </div>
       </div>
 
-      <!-- Players Row (Around the Table) -->
-      <div id="tablePlayersGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <!-- Dynamically rendered player seats -->
-      </div>
-
-      <!-- Center Table Felt Area -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-10 flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-14 relative overflow-hidden min-h-[280px]">
+      <!-- Center Table Playing Area (Draw Pile, Active Suit, Discard Pile) -->
+      <div class="flex-1 flex flex-col sm:flex-row items-center justify-center gap-10 sm:gap-16 py-6">
 
         <!-- Draw Pile -->
-        <div class="flex flex-col items-center gap-2">
+        <div class="flex flex-col items-center gap-2.5">
           <div class="relative">
             <div class="karta-card card-lg karta-back flex items-center justify-center">
-              <div class="w-12 h-12 rounded-full bg-amber-400/20 border border-amber-400/60 flex items-center justify-center text-amber-300 font-black text-xl">
+              <div class="w-14 h-14 rounded-full bg-amber-400/20 border border-amber-400/60 flex items-center justify-center text-amber-300 font-black text-xl">
                 هز 2
               </div>
             </div>
-            <span id="tableDrawCount" class="absolute -bottom-2 -left-2 px-2.5 py-0.5 rounded-full bg-slate-900 border border-amber-400 text-amber-300 font-black text-xs shadow">
+            <span id="tableDrawCount" class="absolute -bottom-2.5 -left-2.5 px-3 py-1 rounded-full bg-slate-900 border-2 border-amber-400 text-amber-300 font-black text-sm shadow-lg">
               40
             </span>
           </div>
-          <span class="text-xs font-bold text-emerald-200/80">كومة السحب</span>
+          <span class="text-xs sm:text-sm font-bold text-white/85">كومة السحب</span>
         </div>
 
         <!-- Active Suit Indicator -->
         <div class="flex flex-col items-center gap-2 text-center">
-          <span class="text-xs font-bold text-emerald-200/80">اللون المطلوب</span>
-          <div id="tableActiveSuitBox" class="w-20 h-20 rounded-2xl bg-emerald-950/90 border-2 border-amber-400/60 flex flex-col items-center justify-center shadow-xl">
+          <span class="text-xs sm:text-sm font-bold text-white/85">اللون المطلوب</span>
+          <div id="tableActiveSuitBox" class="w-24 h-24 rounded-2xl bg-black/25 border-2 border-amber-300/60 flex flex-col items-center justify-center shadow-xl">
             <!-- SVG + Label -->
           </div>
         </div>
 
         <!-- Discard Pile -->
-        <div class="flex flex-col items-center gap-2">
-          <div id="tableDiscardSlot" class="relative flex items-center justify-center">
+        <div class="flex flex-col items-center gap-2.5">
+          <div id="tableDiscardSlot" class="relative flex items-center justify-center min-w-[132px] min-h-[196px]">
             <!-- Top Played Card -->
           </div>
-          <span class="text-xs font-bold text-emerald-200/80">الورقة الملعوبة</span>
+          <span class="text-xs sm:text-sm font-bold text-white/85">الورقة الملعوبة</span>
         </div>
 
       </div>
+
+      <!-- Bottom Players Bar (All Players lined up cleanly at the bottom) -->
+      <div class="w-full max-w-7xl mx-auto pt-4">
+        <div id="tablePlayersGrid" class="hand-scroll flex items-end justify-center gap-3 sm:gap-4 overflow-x-auto pt-6 pb-2 px-2">
+          <!-- Dynamically rendered player seats at bottom -->
+        </div>
+      </div>
+
     </section>
 
     <!-- ================= VIEW 4: PLAYER HAND (PHONE CONTROLLER) ================= -->
-    <section id="viewPlayer" class="hidden w-full max-w-lg mx-auto flex flex-col gap-4 pb-6">
+    <section id="viewPlayer" class="hidden w-full max-w-lg mx-auto flex flex-col gap-4 p-4 pt-20 pb-6">
 
       <!-- Waiting Lobby State for Player -->
       <div id="playerWaitingBox" class="hidden glass-panel rounded-3xl p-8 text-center space-y-4">
         <div class="text-5xl animate-bounce">🃏</div>
         <h2 class="text-2xl font-black text-amber-300">أهلاً بك، <span id="playerWaitName"></span>!</h2>
-        <p class="text-sm text-emerald-100/85">
-          أنت الآن في الغرفة <span id="playerWaitCode" class="font-black text-amber-400 tracking-widest"></span>.
+        <p class="text-sm text-white/85">
+          أنت الآن في الغرفة <span id="playerWaitCode" class="font-black text-amber-300 tracking-widest"></span>.
           <br />بانتظار المضيف لبدء اللعبة على الشاشة الرئيسية...
         </p>
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-950/80 border border-emerald-600/40 text-xs text-emerald-200">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/30 border border-white/15 text-xs text-white/90">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
           <span>متصل بالطاولة بنجاح</span>
         </div>
@@ -447,15 +433,6 @@
 
       <!-- Active Gameplay State for Player -->
       <div id="playerGameBox" class="hidden flex flex-col gap-3.5">
-
-        <!-- Player Top Info Strip (Room Code & Name) -->
-        <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span id="playerHudName" class="font-extrabold text-white">---</span>
-          </div>
-          <span class="px-2.5 py-0.5 rounded-lg bg-emerald-950 border border-amber-400/40 text-amber-300 font-black tracking-widest" id="playerHudCode">----</span>
-        </div>
 
         <!-- Turn Status Banner -->
         <div id="playerTurnBanner" class="rounded-2xl p-4 text-center font-black text-lg transition-all border">
@@ -466,9 +443,9 @@
         <div class="glass-panel rounded-2xl p-3.5 flex items-center gap-3.5">
           <div id="playerMiniTopCard"></div>
           <div class="text-right flex-1 min-w-0">
-            <div class="text-xs text-emerald-200/75">اللون المطلوب الآن</div>
+            <div class="text-xs text-white/75">اللون المطلوب الآن</div>
             <div id="playerActiveSuitLabel" class="text-base font-extrabold text-amber-300 flex items-center gap-1.5 mt-0.5"></div>
-            <div id="playerLastEvent" class="text-[11px] text-emerald-100/75 mt-1 line-clamp-2"></div>
+            <div id="playerLastEvent" class="text-[11px] text-white/80 mt-1 line-clamp-2"></div>
           </div>
         </div>
 
@@ -476,7 +453,7 @@
         <div class="glass-panel rounded-3xl p-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-extrabold text-amber-300">أوراقك (<span id="playerHandCount">0</span>)</span>
-            <span class="text-[11px] text-emerald-200/75">اضغط على الورقة المضيئة للعبها</span>
+            <span class="text-[11px] text-white/75">اضغط على الورقة المضيئة للعبها</span>
           </div>
 
           <div id="playerHandContainer" class="hand-scroll flex items-end gap-2.5 overflow-x-auto pt-5 pb-3 px-1 min-h-[175px]">
@@ -498,21 +475,21 @@
   <div id="suitPickerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-panel rounded-3xl p-6 w-full max-w-sm text-center space-y-4 border-2 border-amber-400/60">
       <h3 class="text-xl font-black text-amber-300">اختر اللون الجديد (7)</h3>
-      <p class="text-xs text-emerald-100/80">سيُطلب من اللاعب التالي اللعب بهذا اللون</p>
+      <p class="text-xs text-white/80">سيُطلب من اللاعب التالي اللعب بهذا اللون</p>
       <div class="grid grid-cols-2 gap-3">
-        <button data-suit="oros" class="suit-choice-btn p-4 rounded-2xl bg-emerald-950/90 hover:bg-amber-500/20 border border-amber-400/40 flex flex-col items-center gap-2 transition">
+        <button data-suit="oros" class="suit-choice-btn p-4 rounded-2xl bg-black/35 hover:bg-amber-500/25 border border-amber-400/40 flex flex-col items-center gap-2 transition">
           <div class="w-10 h-10" id="pickIconOros"></div>
           <span class="font-extrabold text-amber-300">الذهب</span>
         </button>
-        <button data-suit="copas" class="suit-choice-btn p-4 rounded-2xl bg-emerald-950/90 hover:bg-red-500/20 border border-red-400/40 flex flex-col items-center gap-2 transition">
+        <button data-suit="copas" class="suit-choice-btn p-4 rounded-2xl bg-black/35 hover:bg-red-500/25 border border-red-400/40 flex flex-col items-center gap-2 transition">
           <div class="w-10 h-10" id="pickIconCopas"></div>
           <span class="font-extrabold text-red-300">الكؤوس</span>
         </button>
-        <button data-suit="espadas" class="suit-choice-btn p-4 rounded-2xl bg-emerald-950/90 hover:bg-sky-500/20 border border-sky-400/40 flex flex-col items-center gap-2 transition">
+        <button data-suit="espadas" class="suit-choice-btn p-4 rounded-2xl bg-black/35 hover:bg-sky-500/25 border border-sky-400/40 flex flex-col items-center gap-2 transition">
           <div class="w-10 h-10" id="pickIconEspadas"></div>
           <span class="font-extrabold text-sky-300">السيوف</span>
         </button>
-        <button data-suit="bastos" class="suit-choice-btn p-4 rounded-2xl bg-emerald-950/90 hover:bg-emerald-500/20 border border-emerald-400/40 flex flex-col items-center gap-2 transition">
+        <button data-suit="bastos" class="suit-choice-btn p-4 rounded-2xl bg-black/35 hover:bg-emerald-500/25 border border-emerald-400/40 flex flex-col items-center gap-2 transition">
           <div class="w-10 h-10" id="pickIconBastos"></div>
           <span class="font-extrabold text-emerald-300">الهراوات</span>
         </button>
@@ -525,19 +502,19 @@
     <div class="glass-panel rounded-3xl p-7 w-full max-w-md text-center space-y-5 border-2 border-amber-400">
       <div class="text-6xl">🏆</div>
       <div>
-        <p class="text-sm text-emerald-200 font-bold">انتهت الجولة!</p>
-        <h2 id="victoryWinnerName" class="text-3xl font-black text-amber-400 mt-1">---</h2>
-        <p class="text-xs text-emerald-100/80 mt-1">أنهى جميع أوراقه وفاز بالجولة</p>
+        <p class="text-sm text-white/80 font-bold">انتهت الجولة!</p>
+        <h2 id="victoryWinnerName" class="text-3xl font-black text-amber-300 mt-1">---</h2>
+        <p class="text-xs text-white/80 mt-1">أنهى جميع أوراقه وفاز بالجولة</p>
       </div>
 
-      <div id="victoryScoreboard" class="bg-emerald-950/80 rounded-2xl p-3 space-y-2 max-h-48 overflow-y-auto text-sm">
+      <div id="victoryScoreboard" class="bg-black/35 rounded-2xl p-3 space-y-2 max-h-48 overflow-y-auto text-sm">
         <!-- Scoreboard rows -->
       </div>
 
       <button id="btnPlayAgain" class="gold-btn w-full py-3.5 rounded-xl text-base hidden">
         جولة جديدة 🔁
       </button>
-      <p id="victoryWaitHostMsg" class="text-xs text-emerald-200/80 hidden">
+      <p id="victoryWaitHostMsg" class="text-xs text-white/80 hidden">
         بانتظار المضيف لبدء جولة جديدة...
       </p>
     </div>
@@ -559,70 +536,82 @@
     };
 
     let rtdb = null;
-    const SESSION_KEY = 'hez2_moroccan_session_v1';
-
     function initFirebase() {
-      const badge = document.getElementById('connectionBadge');
       try {
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
         }
         rtdb = firebase.database();
-
-        // Monitor live connection status
-        rtdb.ref('.info/connected').on('value', (snap) => {
-          if (snap.val() === true) {
-            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>متصل مباشر</span>`;
-          } else {
-            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>جاري الاتصال...</span>`;
-          }
-        });
       } catch (err) {
-        console.error('Firebase init error:', err);
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span><span>خطأ في الاتصال</span>`;
-        showToast('تعذر الاتصال بقاعدة البيانات، تأكد من اتصالك بالإنترنت.', 'error');
-      }
-    }
-
-    function handleFirebaseError(err, fallbackMsg) {
-      console.error('Firebase RTDB Error:', err);
-      const code = (err && (err.code || err.message || '')).toString().toLowerCase();
-      if (code.includes('permission_denied') || code.includes('permission denied')) {
-        showToast('⚠️ تم رفض الصلاحية! يرجى تفعيل وضع التجربة (Test Mode) في قواعد Firebase Realtime Database.', 'error', 7000);
-      } else {
-        showToast(fallbackMsg || 'حدث خطأ في الاتصال بالسيرفر', 'error');
+        console.error('Firebase Init Error:', err);
+        showToast('تعذر الاتصال بقاعدة البيانات', 'error');
       }
     }
 
     function getRoomRef(code) {
-      return rtdb.ref('rooms/' + code);
+      return rtdb.ref('hez2_rooms/' + code);
+    }
+
+    function handleFirebaseError(err, fallbackMsg) {
+      console.error(fallbackMsg, err);
+      showToast(fallbackMsg, 'error');
     }
 
     // ==========================================
-    // 2. SCREEN WAKE LOCK API (MOBILE)
+    // 2. MOROCCAN DECK CONSTANTS & SVG SUITS
+    // ==========================================
+    const SUITS = {
+      oros: {
+        name: 'الذهب (Oros)',
+        shortName: 'الذهب',
+        color: '#d97706',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="26" fill="#f59e0b" stroke="#92400e" stroke-width="4"/><circle cx="32" cy="32" r="18" fill="#fde047" stroke="#b45309" stroke-width="2.5"/><path d="M32 18 L36 28 L46 32 L36 36 L32 46 L28 36 L18 32 L28 28 Z" fill="#b45309"/></svg>`
+      },
+      copas: {
+        name: 'الكؤوس (Copas)',
+        shortName: 'الكؤوس',
+        color: '#dc2626',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M16 12 H48 V24 C48 35 40 42 32 42 C24 42 16 35 16 24 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/><rect x="28" y="42" width="8" height="10" fill="#b91c1c"/><path d="M20 52 H44 L48 58 H16 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/></svg>`
+      },
+      espadas: {
+        name: 'السيوف (Espadas)',
+        shortName: 'السيوف',
+        color: '#0284c7',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 6 L38 18 L36 44 H28 L26 18 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="2.5"/><rect x="18" y="42" width="28" height="6" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="2"/><rect x="29" y="48" width="6" height="10" rx="2" fill="#0369a1"/></svg>`
+      },
+      bastos: {
+        name: 'الهراوات (Bastos)',
+        shortName: 'الهراوات',
+        color: '#15803d',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M26 10 C26 7 38 7 38 10 L42 52 C42 56 22 56 22 52 Z" fill="#16a34a" stroke="#14532d" stroke-width="3"/><path d="M24 22 H40 M23 36 H41" stroke="#bbf7d0" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="14" r="3" fill="#fde047"/></svg>`
+      }
+    };
+
+    const RANKS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
+    const RANK_LABELS = {
+      1: 'الآص', 2: 'جوج', 3: 'تلاتة', 4: 'ربعة', 5: 'خمسة',
+      6: 'ستة', 7: 'سبعة', 10: 'سوطة', 11: 'كابال', 12: 'الراي'
+    };
+    const BOT_NAMES = ['كريم 🤖', 'سارة 🤖', 'يوسف 🤖', 'سلمى 🤖', 'عمر 🤖', 'نادية 🤖', 'حمزة 🤖'];
+    const SESSION_KEY = 'hez2_moroccan_session_v2';
+
+    // ==========================================
+    // 3. SCREEN WAKE LOCK API (KEEP PHONE AWAKE)
     // ==========================================
     let wakeLockSentinel = null;
-
     async function requestWakeLock() {
       try {
-        if ('wakeLock' in navigator && !wakeLockSentinel) {
+        if ('wakeLock' in navigator) {
           wakeLockSentinel = await navigator.wakeLock.request('screen');
-          wakeLockSentinel.addEventListener('release', () => {
-            wakeLockSentinel = null;
-          });
         }
-      } catch (err) {
-        // Ignore if battery saver or browser blocks wake lock
-      }
+      } catch (e) {}
     }
-
     function releaseWakeLock() {
       if (wakeLockSentinel) {
         wakeLockSentinel.release().catch(() => {});
         wakeLockSentinel = null;
       }
     }
-
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && activeRoomCode) {
         requestWakeLock();
@@ -630,60 +619,11 @@
     });
 
     // ==========================================
-    // 3. SUITS, RANKS & SVG ARTWORK (الكارطة المغربية)
-    // ==========================================
-    const SUITS = {
-      oros: {
-        id: 'oros',
-        name: 'الذهب (الفلوس)',
-        shortName: 'الذهب',
-        color: '#d97706',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="26" fill="#fbbf24" stroke="#b45309" stroke-width="4"/><circle cx="32" cy="32" r="18" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-dasharray="4 3"/><polygon points="32,16 36,27 48,27 38,34 42,46 32,39 22,46 26,34 16,27 28,27" fill="#b45309"/></svg>`
-      },
-      copas: {
-        id: 'copas',
-        name: 'الكؤوس',
-        shortName: 'الكؤوس',
-        color: '#dc2626',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M16 12 H48 V24 C48 35 40 42 32 42 C24 42 16 35 16 24 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3.5"/><rect x="28" y="42" width="8" height="10" fill="#fbbf24" stroke="#991b1b" stroke-width="2.5"/><path d="M20 52 H44 L48 56 H16 Z" fill="#fbbf24" stroke="#991b1b" stroke-width="2.5"/><path d="M22 18 H42" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/></svg>`
-      },
-      espadas: {
-        id: 'espadas',
-        name: 'السيوف',
-        shortName: 'السيوف',
-        color: '#0284c7',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 6 L39 18 L36 42 H28 L25 18 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/><line x1="32" y1="10" x2="32" y2="41" stroke="#e0f2fe" stroke-width="2"/><rect x="18" y="41" width="28" height="6" rx="3" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/><rect x="29" y="47" width="6" height="10" fill="#78350f"/><circle cx="32" cy="58" r="4" fill="#fbbf24" stroke="#92400e" stroke-width="2"/></svg>`
-      },
-      bastos: {
-        id: 'bastos',
-        name: 'الهراوات',
-        shortName: 'الهراوات',
-        color: '#15803d',
-        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M26 10 C26 6 38 6 38 10 L42 50 C42 56 22 56 22 50 Z" fill="#22c55e" stroke="#14532d" stroke-width="3.5"/><path d="M24 22 L40 26 M23 36 L41 40" stroke="#86efac" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="18" r="3" fill="#15803d"/><circle cx="41" cy="30" r="3" fill="#15803d"/></svg>`
-      }
-    };
-
-    const RANKS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
-    const RANK_LABELS = {
-      1: 'آص',
-      2: '2',
-      3: '3',
-      4: '4',
-      5: '5',
-      6: '6',
-      7: '7',
-      10: 'سوطا',
-      11: 'كاباي',
-      12: 'ري'
-    };
-
-    const BOT_NAMES = ['أمين 🤖', 'سارة 🤖', 'يوسف 🤖', 'خديجة 🤖', 'حمزة 🤖', 'مريم 🤖', 'كريم 🤖', 'سلمى 🤖'];
-
-    // ==========================================
-    // 4. WEB AUDIO API SOUND EFFECTS
+    // 4. WEB AUDIO API SOUND EFFECTS (محرك الأصوات)
     // ==========================================
     let isMuted = false;
     let audioCtx = null;
+    let noiseBuffer = null;
 
     function getAudioCtx() {
       if (!audioCtx) {
@@ -691,9 +631,31 @@
         if (AudioContext) audioCtx = new AudioContext();
       }
       if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        audioCtx.resume().catch(() => {});
       }
       return audioCtx;
+    }
+
+    function unlockAudio() {
+      const ctx = getAudioCtx();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+    }
+    ['click', 'touchstart', 'pointerdown'].forEach(evt => {
+      window.addEventListener(evt, unlockAudio, { passive: true });
+    });
+
+    function getNoiseBuffer(ctx) {
+      if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.5);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      noiseBuffer = buffer;
+      return buffer;
     }
 
     function playSound(type) {
@@ -702,56 +664,160 @@
       if (!ctx) return;
 
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
 
       if (type === 'play') {
+        const noise = ctx.createBufferSource();
+        noise.buffer = getNoiseBuffer(ctx);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1800, now);
+        filter.Q.setValueAtTime(1.2, now);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.45, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.08);
+
+        const thump = ctx.createOscillator();
+        const tGain = ctx.createGain();
+        thump.type = 'triangle';
+        thump.frequency.setValueAtTime(190, now);
+        thump.frequency.exponentialRampToValueAtTime(65, now + 0.065);
+        tGain.gain.setValueAtTime(0.32, now);
+        tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        thump.connect(tGain);
+        tGain.connect(ctx.destination);
+        thump.start(now);
+        thump.stop(now + 0.075);
+
+      } else if (type === 'draw') {
+        const noise = ctx.createBufferSource();
+        noise.buffer = getNoiseBuffer(ctx);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(700, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + 0.14);
+        filter.Q.setValueAtTime(2.0, now);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.02, now);
+        nGain.gain.linearRampToValueAtTime(0.28, now + 0.05);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.17);
+
+        const click = ctx.createOscillator();
+        const cGain = ctx.createGain();
+        click.type = 'sine';
+        click.frequency.setValueAtTime(520, now + 0.02);
+        click.frequency.exponentialRampToValueAtTime(280, now + 0.06);
+        cGain.gain.setValueAtTime(0.12, now + 0.02);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        click.connect(cGain);
+        cGain.connect(ctx.destination);
+        click.start(now + 0.02);
+        click.stop(now + 0.075);
+
+      } else if (type === 'plus2' || type === 'penalty') {
+        const bass = ctx.createOscillator();
+        const bGain = ctx.createGain();
+        bass.type = 'sine';
+        bass.frequency.setValueAtTime(140, now);
+        bass.frequency.exponentialRampToValueAtTime(42, now + 0.24);
+        bGain.gain.setValueAtTime(0.55, now);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        bass.connect(bGain);
+        bGain.connect(ctx.destination);
+        bass.start(now);
+        bass.stop(now + 0.27);
+
+        const tones = [
+          { freq: 440, start: 0, dur: 0.12 },
+          { freq: 587.33, start: 0.11, dur: 0.22 }
+        ];
+        tones.forEach(t => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(1600, now + t.start);
+          osc.frequency.setValueAtTime(t.freq, now + t.start);
+          osc.frequency.exponentialRampToValueAtTime(t.freq * 0.92, now + t.start + t.dur);
+          gain.gain.setValueAtTime(0.26, now + t.start);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + t.start + t.dur);
+          osc.connect(lp);
+          lp.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + t.start);
+          osc.stop(now + t.start + t.dur + 0.02);
+        });
+
+      } else if (type === 'skip') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.13);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.12);
-      } else if (type === 'draw') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(380, now + 0.1);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        osc.start(now);
-        osc.stop(now + 0.11);
-      } else if (type === 'penalty') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(260, now);
-        osc.frequency.setValueAtTime(190, now + 0.12);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        osc.start(now);
-        osc.stop(now + 0.28);
+        osc.stop(now + 0.16);
+
+      } else if (type === 'changeSuit') {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+          gain.gain.setValueAtTime(0.2, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.2);
+        });
+
       } else if (type === 'turn') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.09);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.22);
+        osc.stop(now + 0.25);
+
       } else if (type === 'win') {
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, i) => {
+        const melody = [
+          { f: 523.25, t: 0.00, d: 0.14 },
+          { f: 659.25, t: 0.10, d: 0.14 },
+          { f: 783.99, t: 0.20, d: 0.14 },
+          { f: 1046.50, t: 0.32, d: 0.45 },
+          { f: 783.99, t: 0.32, d: 0.45 },
+          { f: 659.25, t: 0.32, d: 0.45 }
+        ];
+        melody.forEach(n => {
           const o = ctx.createOscillator();
           const g = ctx.createGain();
           o.type = 'triangle';
+          o.frequency.setValueAtTime(n.f, now + n.t);
+          g.gain.setValueAtTime(0.22, now + n.t);
+          g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
           o.connect(g);
           g.connect(ctx.destination);
-          o.frequency.setValueAtTime(freq, now + i * 0.11);
-          g.gain.setValueAtTime(0.18, now + i * 0.11);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.25);
-          o.start(now + i * 0.11);
-          o.stop(now + i * 0.11 + 0.25);
+          o.start(now + n.t);
+          o.stop(now + n.t + n.d + 0.02);
         });
       }
     }
@@ -767,6 +833,7 @@
     let pendingWildCardId = null;
     let botTimer = null;
     let lastPlayedTurnMarker = null;
+    let lastPlayedActionTimestamp = 0;
 
     function getOrCreatePlayerId() {
       try {
@@ -791,12 +858,12 @@
     // ==========================================
     // 6. UI HELPERS & CARD RENDERING
     // ==========================================
-    function showToast(msg, type = 'info', duration = 3500) {
+    function showToast(msg, type = 'info', duration = 3200) {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
       const bg = type === 'error'
         ? 'bg-red-900/95 border-red-400 text-red-100'
-        : 'bg-emerald-950/95 border-amber-400 text-amber-200';
+        : 'bg-black/80 border-amber-400 text-amber-200';
       el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-bold text-center transition-all duration-300 ${bg}`;
       el.textContent = msg;
       container.appendChild(el);
@@ -813,9 +880,15 @@
       });
       document.getElementById(viewId).classList.remove('hidden');
 
-      const leaveBtn = document.getElementById('leaveBtn');
-      if (viewId === 'viewHome') leaveBtn.classList.add('hidden');
-      else leaveBtn.classList.remove('hidden');
+      const floatingControls = document.getElementById('floatingRoomControls');
+      if (viewId === 'viewHome') {
+        floatingControls.classList.add('hidden');
+      } else {
+        floatingControls.classList.remove('hidden');
+        if (activeRoomCode) {
+          document.getElementById('floatingRoomCode').textContent = activeRoomCode;
+        }
+      }
     }
 
     function renderCardHTML(card, size = 'md', extraClass = '') {
@@ -945,6 +1018,7 @@
         activeSuit: 'oros',
         pendingDraw: 0,
         lastEvent: 'بانتظار انضمام اللاعبين...',
+        lastAction: { type: 'none', timestamp: Date.now() },
         lastMoveTimestamp: Date.now(),
         winnerId: null
       };
@@ -1099,6 +1173,7 @@
           pendingDraw: 0,
           winnerId: null,
           lastEvent: `بدأت الجولة ${nextRound}! دور ${updatedPlayers[0].name}`,
+          lastAction: { type: 'play', timestamp: Date.now() },
           lastMoveTimestamp: Date.now()
         });
         playSound('turn');
@@ -1124,6 +1199,7 @@
 
       if (newHand.length === 0) {
         updatedPlayers[pIdx].wins = (updatedPlayers[pIdx].wins || 0) + 1;
+        const nowTs = Date.now();
         await getRoomRef(activeRoomCode).update({
           players: updatedPlayers,
           discardPile: newDiscard,
@@ -1132,7 +1208,8 @@
           winnerId: player.id,
           pendingDraw: 0,
           lastEvent: `🏆 ${player.name} فاز بالجولة!`,
-          lastMoveTimestamp: Date.now()
+          lastAction: { type: 'win', timestamp: nowTs },
+          lastMoveTimestamp: nowTs
         });
         return;
       }
@@ -1140,21 +1217,26 @@
       let pendingDraw = currentRoomData.pendingDraw;
       let activeSuit = card.suit;
       let step = 1;
+      let actionType = 'play';
       let eventMsg = `${player.name} لعب ${RANK_LABELS[card.rank]} ${SUITS[card.suit].shortName}`;
 
       if (card.rank === 2) {
         pendingDraw += 2;
+        actionType = 'plus2';
         eventMsg = `🔥 ${player.name} لعب 2 ${SUITS[card.suit].shortName}! (هز +${pendingDraw})`;
       } else if (card.rank === 1) {
         step = 2;
+        actionType = 'skip';
         const skippedPlayer = updatedPlayers[(pIdx + 1) % updatedPlayers.length];
         eventMsg = `⚡ ${player.name} لعب الآص وتجاوز ${skippedPlayer.name}!`;
       } else if (card.rank === 7) {
         activeSuit = chosenSuit || card.suit;
+        actionType = 'changeSuit';
         eventMsg = `🎨 ${player.name} لعب 7 وغيّر اللون إلى ${SUITS[activeSuit].shortName}`;
       }
 
       const nextTurnIndex = (pIdx + step) % updatedPlayers.length;
+      const nowTs = Date.now();
 
       try {
         await getRoomRef(activeRoomCode).update({
@@ -1164,7 +1246,8 @@
           pendingDraw,
           currentTurnIndex: nextTurnIndex,
           lastEvent: eventMsg,
-          lastMoveTimestamp: Date.now()
+          lastAction: { type: actionType, timestamp: nowTs },
+          lastMoveTimestamp: nowTs
         });
       } catch (err) {
         handleFirebaseError(err, 'تعذر إرسال الورقة');
@@ -1193,6 +1276,7 @@
       const eventMsg = currentRoomData.pendingDraw > 0
         ? `😅 ${player.name} هزّ ${drawn.length} أوراق!`
         : `🃏 ${player.name} سحب ورقة`;
+      const nowTs = Date.now();
 
       try {
         await getRoomRef(activeRoomCode).update({
@@ -1202,7 +1286,8 @@
           pendingDraw: 0,
           currentTurnIndex: nextTurnIndex,
           lastEvent: eventMsg,
-          lastMoveTimestamp: Date.now()
+          lastAction: { type: 'draw', timestamp: nowTs },
+          lastMoveTimestamp: nowTs
         });
       } catch (err) {
         handleFirebaseError(err, 'تعذر سحب الأوراق');
@@ -1229,16 +1314,13 @@
           const prevData = currentRoomData;
           currentRoomData = normalizeRoom(snap.val());
 
-          if (prevData && currentRoomData.lastMoveTimestamp !== prevData.lastMoveTimestamp) {
-            if (currentRoomData.status === 'finished') {
-              playSound('win');
-            } else if (currentRoomData.pendingDraw > (prevData.pendingDraw || 0)) {
-              playSound('penalty');
-            } else if (currentRoomData.discardPile.length > (prevData.discardPile?.length || 0)) {
-              playSound('play');
-            } else {
-              playSound('draw');
+          // Synchronized sound playback via Firebase lastAction without duplicates
+          const action = currentRoomData.lastAction;
+          if (action && action.timestamp && action.timestamp > lastPlayedActionTimestamp) {
+            if (prevData && action.type && action.type !== 'none') {
+              playSound(action.type);
             }
+            lastPlayedActionTimestamp = action.timestamp;
           }
 
           if (appRole === 'host') {
@@ -1282,6 +1364,7 @@
 
     function setupQRCode(code) {
       document.getElementById('lobbyRoomCode').textContent = code;
+      document.getElementById('floatingRoomCode').textContent = code;
       const qrContainer = document.getElementById('qrcode');
       qrContainer.innerHTML = '';
       const joinUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
@@ -1289,13 +1372,15 @@
         text: joinUrl,
         width: 184,
         height: 184,
-        colorDark: '#051f17',
+        colorDark: '#0d4a25',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
     }
 
     function renderHostUI(room) {
+      document.getElementById('floatingRoomCode').textContent = room.code;
+
       if (room.status === 'lobby') {
         switchView('viewHostLobby');
         document.getElementById('lobbyPlayerCount').textContent = `(${room.players.length} / 8)`;
@@ -1306,13 +1391,13 @@
         const list = document.getElementById('lobbyPlayersList');
         if (room.players.length === 0) {
           list.innerHTML = `
-            <div class="col-span-2 text-center py-10 text-emerald-200/60 text-sm border border-dashed border-emerald-700/60 rounded-2xl">
+            <div class="col-span-2 text-center py-10 text-white/65 text-sm border border-dashed border-white/25 rounded-2xl">
               امسح كود الـ QR بهاتفك أو أضف لاعبين ذكيين للبدء...
             </div>
           `;
         } else {
           list.innerHTML = room.players.map((p, idx) => `
-            <div class="flex items-center justify-between bg-emerald-950/80 border border-emerald-600/40 rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center justify-between bg-black/30 border border-white/15 rounded-xl px-3.5 py-2.5">
               <div class="flex items-center gap-2.5">
                 <span class="w-7 h-7 rounded-full bg-amber-400/20 text-amber-300 font-black text-xs flex items-center justify-center">${idx + 1}</span>
                 <span class="font-bold text-white text-sm">${p.name}</span>
@@ -1336,37 +1421,51 @@
         }
       } else {
         switchView('viewHostTable');
-        document.getElementById('tableRoomCodeBadge').textContent = room.code;
-        document.getElementById('tableRoundBadge').textContent = `الجولة ${room.roundNumber || 1}`;
         document.getElementById('tableEventBanner').textContent = room.lastEvent || '';
 
         const penBadge = document.getElementById('tablePendingPenalty');
         if (room.pendingDraw > 0) {
           penBadge.classList.remove('hidden');
-          penBadge.textContent = `⚠️ هز +${room.pendingDraw}!`;
+          penBadge.textContent = `⚠️ عقوبة هز +${room.pendingDraw}!`;
         } else {
           penBadge.classList.add('hidden');
         }
 
+        // Bottom Players Bar with prominent active-turn visual effect
         const pGrid = document.getElementById('tablePlayersGrid');
         pGrid.innerHTML = room.players.map((p, idx) => {
           const isTurn = idx === room.currentTurnIndex && room.status === 'playing';
-          const dangerCards = p.hand.length === 1 ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-950 text-amber-300 border border-amber-400/40';
+          const isLastCard = p.hand.length === 1;
+          const badgeClass = isLastCard
+            ? 'bg-red-600 text-white animate-pulse border-red-300'
+            : isTurn
+            ? 'bg-amber-400 text-slate-900 border-amber-200'
+            : 'bg-black/40 text-amber-300 border-white/20';
+
           return `
-            <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between transition-all ${isTurn ? 'active-turn-ring' : ''}">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-sm">${p.isBot ? '🤖' : '👤'}</span>
-                  <span class="font-extrabold text-sm sm:text-base truncate ${isTurn ? 'text-amber-300' : 'text-white'}">${p.name}</span>
+            <div class="relative min-w-[138px] sm:min-w-[160px] rounded-2xl px-4 py-3 border-2 transition-all duration-300 flex flex-col items-center gap-1.5 ${
+              isTurn
+                ? 'active-player-seat'
+                : 'bg-black/30 border-white/15 opacity-85'
+            }">
+              ${isTurn ? `
+                <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[11px] shadow-lg whitespace-nowrap flex items-center gap-1">
+                  <span>▼</span>
+                  <span>دوره الآن</span>
                 </div>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <span class="text-[11px] text-emerald-200/75">🏆 ${p.wins || 0}</span>
-                  ${isTurn ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-black">دوره الآن</span>' : ''}
-                </div>
+              ` : ''}
+
+              <div class="flex items-center gap-1.5 max-w-full">
+                <span class="text-sm">${p.isBot ? '🤖' : '👤'}</span>
+                <span class="font-extrabold text-sm sm:text-base truncate ${isTurn ? 'text-amber-300' : 'text-white'}">${p.name}</span>
               </div>
-              <div class="flex flex-col items-center">
-                <span class="px-3 py-1 rounded-xl font-black text-sm ${dangerCards}">${p.hand.length} 🃏</span>
-                ${p.hand.length === 1 ? '<span class="text-[10px] text-red-300 font-bold mt-0.5">ورقة أخيرة!</span>' : ''}
+
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full border font-black text-sm ${badgeClass}">
+                  <span>🃏</span>
+                  <span>${p.hand.length}</span>
+                </span>
+                ${isLastCard ? '<span class="text-[10px] font-black text-red-300">آخر ورقة!</span>' : ''}
               </div>
             </div>
           `;
@@ -1376,8 +1475,8 @@
 
         const suit = SUITS[room.activeSuit] || SUITS.oros;
         document.getElementById('tableActiveSuitBox').innerHTML = `
-          <div class="w-10 h-10">${suit.svg}</div>
-          <span class="text-xs font-extrabold mt-1" style="color:${suit.color === '#dc2626' ? '#fca5a5' : '#fde68a'}">${suit.shortName}</span>
+          <div class="w-12 h-12">${suit.svg}</div>
+          <span class="text-xs font-extrabold mt-1 text-amber-200">${suit.shortName}</span>
         `;
 
         const topCard = room.discardPile[room.discardPile.length - 1];
@@ -1389,6 +1488,8 @@
     }
 
     function renderPlayerUI(room) {
+      document.getElementById('floatingRoomCode').textContent = room.code;
+
       const me = room.players.find(p => p.id === myPlayerId);
       if (!me) {
         showToast('لم تعد موجوداً في هذه الغرفة', 'error');
@@ -1406,8 +1507,6 @@
 
       document.getElementById('playerWaitingBox').classList.add('hidden');
       document.getElementById('playerGameBox').classList.remove('hidden');
-      document.getElementById('playerHudName').textContent = me.name;
-      document.getElementById('playerHudCode').textContent = room.code;
 
       const currentPlayer = room.players[room.currentTurnIndex];
       const isMyTurn = currentPlayer && currentPlayer.id === me.id && room.status === 'playing';
@@ -1426,7 +1525,7 @@
           ? `🔥 دورك الآن! ضع (2) أو اسحب ${room.pendingDraw} أوراق`
           : '✨ دورك الآن! العب ورقة';
       } else {
-        banner.className = 'rounded-2xl p-3.5 text-center font-bold text-sm transition-all border border-emerald-700/50 bg-emerald-950/70 text-emerald-200';
+        banner.className = 'rounded-2xl p-3.5 text-center font-bold text-sm transition-all border border-white/15 bg-black/30 text-white/85';
         banner.textContent = `⏳ بانتظار دور ${currentPlayer ? currentPlayer.name : '...'}`;
       }
 
@@ -1485,13 +1584,12 @@
       const winner = room.players.find(p => p.id === room.winnerId);
       document.getElementById('victoryWinnerName').textContent = winner ? winner.name : 'الفائز';
 
-      // Rank players by remaining cards (fewest first)
       const sorted = [...room.players].sort((a, b) => a.hand.length - b.hand.length);
       document.getElementById('victoryScoreboard').innerHTML = sorted.map((p, i) => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-900/50 border border-emerald-700/40">
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/10 border border-white/10">
           <span class="font-bold text-white">${i === 0 ? '👑' : `${i + 1}.`} ${p.name}</span>
           <div class="flex items-center gap-2.5 text-xs">
-            <span class="text-emerald-200">${p.hand.length} أوراق</span>
+            <span class="text-white/80">${p.hand.length} أوراق</span>
             <span class="font-black text-amber-300">🏆 ${p.wins || 0}</span>
           </div>
         </div>
@@ -1541,7 +1639,7 @@
     document.getElementById('btnAddBot').addEventListener('click', addBotPlayer);
     document.getElementById('btnStartGame').addEventListener('click', startNewRound);
     document.getElementById('btnPlayAgain').addEventListener('click', startNewRound);
-    document.getElementById('leaveBtn').addEventListener('click', leaveRoom);
+    document.getElementById('btnFloatingExit').addEventListener('click', leaveRoom);
 
     document.getElementById('btnPlayerDraw').addEventListener('click', () => {
       if (myPlayerId) executeDrawCards(myPlayerId);
@@ -1555,14 +1653,14 @@
     document.getElementById('opt4Cards').addEventListener('click', async () => {
       if (!activeRoomCode || appRole !== 'host') return;
       document.getElementById('opt4Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-900 transition';
-      document.getElementById('opt5Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-emerald-950 text-emerald-200 border border-emerald-700 transition';
+      document.getElementById('opt5Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-black/35 text-white border border-white/20 transition';
       await getRoomRef(activeRoomCode).update({ cardsPerPlayer: 4 });
     });
 
     document.getElementById('opt5Cards').addEventListener('click', async () => {
       if (!activeRoomCode || appRole !== 'host') return;
       document.getElementById('opt5Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-900 transition';
-      document.getElementById('opt4Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-emerald-950 text-emerald-200 border border-emerald-700 transition';
+      document.getElementById('opt4Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-black/35 text-white border border-white/20 transition';
       await getRoomRef(activeRoomCode).update({ cardsPerPlayer: 5 });
     });
 
@@ -1604,7 +1702,6 @@
         return;
       }
 
-      // Auto-reconnect if player refreshed their mobile browser
       try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
         if (saved && saved.roomCode && saved.playerName) {
