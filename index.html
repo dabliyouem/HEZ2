@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>هز 2 — الكارطة المغربية</title>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Firebase Compat SDK (App + Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --felt-light: #0d4a38;
+      --felt-dark: #051f17;
+      --gold: #f5c542;
+      --gold-deep: #b8860b;
+      --card-bg: #fffdf5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: radial-gradient(circle at center, var(--felt-light) 0%, var(--felt-dark) 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Subtle Moroccan geometric felt overlay */
+    .moroccan-felt {
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(16, 102, 76, 0.45) 0%, rgba(4, 24, 18, 0.92) 85%),
+        repeating-linear-gradient(45deg, rgba(245, 197, 66, 0.03) 0px, rgba(245, 197, 66, 0.03) 2px, transparent 2px, transparent 24px),
+        repeating-linear-gradient(-45deg, rgba(245, 197, 66, 0.03) 0px, rgba(245, 197, 66, 0.03) 2px, transparent 2px, transparent 24px);
+    }
+
+    .glass-panel {
+      background: rgba(6, 28, 22, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 197, 66, 0.25);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #f7d358 0%, #d49b1a 100%);
+      color: #141414;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(212, 155, 26, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .gold-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 8px 24px rgba(245, 197, 66, 0.45);
+    }
+    .gold-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .gold-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .emerald-btn {
+      background: linear-gradient(135deg, #156b50 0%, #0b3d2e 100%);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .emerald-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #1b8262 0%, #0f4f3c 100%);
+    }
+
+    /* Playing Card Styling */
+    .karta-card {
+      width: 96px;
+      height: 144px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 2px solid #d9c89e;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 0 0 3px #fffdf5, inset 0 0 0 4.5px rgba(184, 134, 11, 0.35);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px;
+      color: #1e293b;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.2s ease;
+    }
+
+    .karta-card.card-lg {
+      width: 124px;
+      height: 186px;
+      border-radius: 15px;
+      padding: 8px;
+    }
+
+    .karta-card.card-sm {
+      width: 68px;
+      height: 102px;
+      border-radius: 9px;
+      padding: 4px;
+    }
+
+    .karta-card.playable {
+      cursor: pointer;
+      transform: translateY(-10px);
+      border-color: #f5c542;
+      box-shadow: 0 12px 26px rgba(245, 197, 66, 0.45), 0 0 0 2px #f5c542;
+    }
+    .karta-card.playable:hover {
+      transform: translateY(-18px) scale(1.04);
+    }
+
+    .karta-card.unplayable {
+      opacity: 0.58;
+      filter: saturate(0.7);
+      cursor: not-allowed;
+    }
+
+    /* Card Back */
+    .karta-back {
+      background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);
+      border: 2px solid #f5c542;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 0 0 4px #450a0a, inset 0 0 0 5px rgba(245, 197, 66, 0.6);
+      background-image:
+        repeating-linear-gradient(45deg, rgba(245, 197, 66, 0.14) 0px, rgba(245, 197, 66, 0.14) 2px, transparent 2px, transparent 10px),
+        repeating-linear-gradient(-45deg, rgba(245, 197, 66, 0.14) 0px, rgba(245, 197, 66, 0.14) 2px, transparent 2px, transparent 10px);
+    }
+
+    /* Turn Glow Animation */
+    @keyframes turnPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #f5c542, 0 0 18px rgba(245, 197, 66, 0.55); }
+      50% { box-shadow: 0 0 0 4px #fde047, 0 0 32px rgba(245, 197, 66, 0.9); }
+    }
+    .active-turn-ring {
+      animation: turnPulse 1.6s infinite ease-in-out;
+      border-color: #f5c542 !important;
+      background: rgba(245, 197, 66, 0.14) !important;
+    }
+
+    @keyframes cardDrop {
+      0% { transform: scale(1.3) translateY(-30px) rotate(-12deg); opacity: 0; }
+      100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+    }
+    .animate-card-drop {
+      animation: cardDrop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+    }
+
+    /* Custom Scrollbar for Phone Hand */
+    .hand-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .hand-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 99px;
+    }
+    .hand-scroll::-webkit-scrollbar-thumb {
+      background: rgba(245, 197, 66, 0.45);
+      border-radius: 99px;
+    }
+
+    #qrcode img, #qrcode canvas {
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="moroccan-felt flex flex-col min-h-screen">
+
+  <!-- Top Bar -->
+  <header class="w-full px-4 py-3 flex items-center justify-between glass-panel sticky top-0 z-40">
+    <div class="flex items-center gap-2.5 cursor-pointer" id="brandLogo">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center shadow-lg text-slate-900 font-black text-lg">
+        2+
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold text-amber-300 leading-tight">هز 2 — الكارطة المغربية</h1>
+        <p class="text-[11px] text-emerald-200/80 hidden sm:block">لعب جماعي عبر الشاشة الثانية (2 إلى 8 لاعبين)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="connectionBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-900/80 border border-emerald-500/40 text-emerald-200 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span>جاري الاتصال...</span>
+      </span>
+
+      <button id="muteBtn" class="p-2 rounded-xl bg-emerald-950/80 border border-amber-400/30 text-amber-300 hover:bg-emerald-900 transition" title="كتم / تشغيل الصوت">
+        🔊
+      </button>
+
+      <button id="leaveBtn" class="hidden text-xs sm:text-sm px-3 py-1.5 rounded-xl bg-red-900/70 hover:bg-red-800 border border-red-400/40 text-red-100 font-bold transition">
+        خروج
+      </button>
+    </div>
+  </header>
+
+  <!-- Global Toast Notification -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[92%] max-w-md"></div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-5 flex flex-col justify-center">
+
+    <!-- ================= VIEW 1: HOME SCREEN ================= -->
+    <section id="viewHome" class="w-full max-w-3xl mx-auto flex flex-col items-center text-center gap-6 py-4">
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs sm:text-sm font-bold">
+          <span>✨</span>
+          <span>بدون تحميل تطبيقات • عبر المتصفح فقط</span>
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-black text-white drop-shadow-md">
+          طاولة <span class="text-amber-400">هز 2</span> المغربية
+        </h2>
+        <p class="text-emerald-100/85 text-sm sm:text-base max-w-xl mx-auto">
+          افتح الطاولة على التلفاز أو الحاسوب، وامسح كود الـ QR بهواتف اللاعبين لتلعبوا الكارطة المغربية معاً بشكل متزامن!
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+        <!-- Create Table Card -->
+        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between items-center text-center gap-4 hover:border-amber-400/60 transition">
+          <div class="w-16 h-16 rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-4xl">
+            🖥️
+          </div>
+          <div>
+            <h3 class="text-xl font-extrabold text-amber-300 mb-1">إنشاء طاولة (شاشة العرض)</h3>
+            <p class="text-xs sm:text-sm text-emerald-100/75">
+              للحاسوب أو التلفاز. تعرض الأوراق الملعوبة، كود الـ QR، الإحصائيات ودور كل لاعب.
+            </p>
+          </div>
+          <button id="btnCreateRoom" class="gold-btn w-full py-3.5 rounded-xl text-base">
+            إنشاء طاولة جديدة
+          </button>
+        </div>
+
+        <!-- Join as Player Card -->
+        <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between items-center text-center gap-4 hover:border-amber-400/60 transition">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-4xl">
+            📱
+          </div>
+          <div class="w-full">
+            <h3 class="text-xl font-extrabold text-white mb-1">انضمام كلاعب (هاتف)</h3>
+            <p class="text-xs sm:text-sm text-emerald-100/75 mb-3">
+              أدخل اسمك ورمز الغرفة الظاهر على الشاشة لتظهر أوراقك الخاصة على هاتفك.
+            </p>
+            <div class="space-y-2.5 text-right">
+              <input id="inputPlayerName" type="text" maxlength="16" placeholder="اسمك (مثلاً: أمين)"
+                class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-white placeholder-emerald-300/40 focus:outline-none focus:border-amber-400 text-sm font-bold" />
+              <input id="inputRoomCode" type="text" maxlength="6" placeholder="رمز الغرفة (مثلاً: A4K9)"
+                class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-amber-300 placeholder-emerald-300/40 focus:outline-none focus:border-amber-400 text-sm font-extrabold uppercase tracking-widest text-center" />
+            </div>
+          </div>
+          <button id="btnJoinRoom" class="emerald-btn w-full py-3.5 rounded-xl text-base">
+            دخول إلى الغرفة
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Rules Strip -->
+      <div class="glass-panel rounded-2xl p-4 w-full grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+        <div class="bg-emerald-950/60 rounded-xl p-2.5 border border-emerald-700/40">
+          <div class="text-amber-400 font-black text-base mb-0.5">2️⃣ هز 2</div>
+          <div class="text-emerald-100/80">تُجبر التالي على سحب ورقتين أو وضع 2 فوقها</div>
+        </div>
+        <div class="bg-emerald-950/60 rounded-xl p-2.5 border border-emerald-700/40">
+          <div class="text-amber-400 font-black text-base mb-0.5">1️⃣ الآص</div>
+          <div class="text-emerald-100/80">يقفز عن دور اللاعب الموالي مباشرة</div>
+        </div>
+        <div class="bg-emerald-950/60 rounded-xl p-2.5 border border-emerald-700/40">
+          <div class="text-amber-400 font-black text-base mb-0.5">7️⃣ السبعة</div>
+          <div class="text-emerald-100/80">تغيّر اللون المطلوب (ذهب، كؤوس، سيوف، هراوات)</div>
+        </div>
+        <div class="bg-emerald-950/60 rounded-xl p-2.5 border border-emerald-700/40">
+          <div class="text-amber-400 font-black text-base mb-0.5">🃏 80 ورقة</div>
+          <div class="text-emerald-100/80">دمج مجموعتين تلقائياً عند لعب 5 إلى 8 لاعبين</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: HOST LOBBY (TV / PC) ================= -->
+    <section id="viewHostLobby" class="hidden w-full max-w-5xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left: QR Code & Room Info -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-6 flex flex-col items-center justify-between text-center gap-4">
+          <div>
+            <p class="text-xs text-emerald-200/80 font-bold mb-1">امسح الكود بهاتفك للانضمام</p>
+            <div class="text-4xl sm:text-5xl font-black tracking-[0.2em] text-amber-400 bg-emerald-950/90 px-6 py-2.5 rounded-2xl border border-amber-400/40 inline-block" id="lobbyRoomCode">
+              ----
+            </div>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-2xl shadow-xl">
+            <div id="qrcode"></div>
+          </div>
+
+          <div class="w-full space-y-2">
+            <button id="btnCopyLink" class="w-full py-2.5 px-4 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-500/40 text-xs sm:text-sm font-bold text-emerald-100 transition">
+              📋 نسخ رابط الانضمام
+            </button>
+            <p class="text-[11px] text-emerald-200/70">
+              يُقبل من 2 إلى 8 لاعبين في نفس الغرفة
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Players List & Game Settings -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+                اللاعبون في الغرفة <span id="lobbyPlayerCount" class="text-amber-400">(0 / 8)</span>
+              </h2>
+              <span id="deckModeBadge" class="text-xs px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 font-bold">
+                مجموعة واحدة (40 ورقة)
+              </span>
+            </div>
+
+            <!-- Players Grid -->
+            <div id="lobbyPlayersList" class="grid grid-cols-2 sm:grid-cols-2 gap-3 min-h-[180px] content-start">
+              <!-- Dynamically filled -->
+            </div>
+          </div>
+
+          <!-- Settings & Actions -->
+          <div class="space-y-4 pt-4 border-t border-emerald-700/40">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-sm">
+                <span class="text-emerald-200 font-bold">عدد أوراق البداية:</span>
+                <button id="opt4Cards" class="px-3.5 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-900 transition">4 أوراق</button>
+                <button id="opt5Cards" class="px-3.5 py-1.5 rounded-lg font-bold bg-emerald-950 text-emerald-200 border border-emerald-700 transition">5 أوراق</button>
+              </div>
+
+              <button id="btnAddBot" class="emerald-btn px-4 py-2 rounded-xl text-xs sm:text-sm">
+                🤖 إضافة لاعب ذكي (للتجربة)
+              </button>
+            </div>
+
+            <button id="btnStartGame" disabled class="gold-btn w-full py-4 rounded-2xl text-lg">
+              ابدأ اللعبة (يلزم لاعبان على الأقل)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: HOST TABLE (TV / PC GAMEPLAY) ================= -->
+    <section id="viewHostTable" class="hidden w-full flex flex-col gap-4">
+
+      <!-- Top Event Banner & Room Code -->
+      <div class="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-lg bg-emerald-950 border border-amber-400/40 text-amber-300 font-black tracking-widest text-sm" id="tableRoomCodeBadge">----</span>
+          <span class="text-xs sm:text-sm text-emerald-200 font-bold" id="tableRoundBadge">الجولة 1</span>
+        </div>
+
+        <div id="tableEventBanner" class="flex-1 text-center text-sm sm:text-base font-extrabold text-amber-300">
+          بدأت اللعبة!
+        </div>
+
+        <div id="tablePendingPenalty" class="hidden px-4 py-1.5 rounded-xl bg-red-600 text-white font-black text-sm sm:text-base animate-bounce shadow-lg">
+          عقوبة هز +2!
+        </div>
+      </div>
+
+      <!-- Players Row (Around the Table) -->
+      <div id="tablePlayersGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- Dynamically rendered player seats -->
+      </div>
+
+      <!-- Center Table Felt Area -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-10 flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-14 relative overflow-hidden min-h-[280px]">
+
+        <!-- Draw Pile -->
+        <div class="flex flex-col items-center gap-2">
+          <div class="relative">
+            <div class="karta-card card-lg karta-back flex items-center justify-center">
+              <div class="w-12 h-12 rounded-full bg-amber-400/20 border border-amber-400/60 flex items-center justify-center text-amber-300 font-black text-xl">
+                هز 2
+              </div>
+            </div>
+            <span id="tableDrawCount" class="absolute -bottom-2 -left-2 px-2.5 py-0.5 rounded-full bg-slate-900 border border-amber-400 text-amber-300 font-black text-xs shadow">
+              40
+            </span>
+          </div>
+          <span class="text-xs font-bold text-emerald-200/80">كومة السحب</span>
+        </div>
+
+        <!-- Active Suit Indicator -->
+        <div class="flex flex-col items-center gap-2 text-center">
+          <span class="text-xs font-bold text-emerald-200/80">اللون المطلوب</span>
+          <div id="tableActiveSuitBox" class="w-20 h-20 rounded-2xl bg-emerald-950/90 border-2 border-amber-400/60 flex flex-col items-center justify-center shadow-xl">
+            <!-- SVG + Label -->
+          </div>
+        </div>
+
+        <!-- Discard Pile -->
+        <div class="flex flex-col items-center gap-2">
+          <div id="tableDiscardSlot" class="relative flex items-center justify-center">
+            <!-- Top Played Card -->
+          </div>
+          <span class="text-xs font-bold text-emerald-200/80">الورقة الملعوبة</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: PLAYER HAND (PHONE CONTROLLER) ================= -->
+    <section id="viewPlayer" class="hidden w-full max-w-lg mx-auto flex flex-col gap-4 pb-6">
+
+      <!-- Waiting Lobby State for Player -->
+      <div id="playerWaitingBox" class="hidden glass-panel rounded-3xl p-8 text-center space-y-4">
+        <div class="text-5xl animate-bounce">🃏</div>
+        <h2 class="text-2xl font-black text-amber-300">أهلاً بك، <span id="playerWaitName"></span>!</h2>
+        <p class="text-sm text-emerald-100/85">
+          أنت الآن في الغرفة <span id="playerWaitCode" class="font-black text-amber-400 tracking-widest"></span>.
+          <br />بانتظار المضيف لبدء اللعبة على الشاشة الرئيسية...
+        </p>
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-950/80 border border-emerald-600/40 text-xs text-emerald-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>متصل بالطاولة بنجاح</span>
+        </div>
+      </div>
+
+      <!-- Active Gameplay State for Player -->
+      <div id="playerGameBox" class="hidden flex flex-col gap-3.5">
+
+        <!-- Player Top Info Strip (Room Code & Name) -->
+        <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="playerHudName" class="font-extrabold text-white">---</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-lg bg-emerald-950 border border-amber-400/40 text-amber-300 font-black tracking-widest" id="playerHudCode">----</span>
+        </div>
+
+        <!-- Turn Status Banner -->
+        <div id="playerTurnBanner" class="rounded-2xl p-4 text-center font-black text-lg transition-all border">
+          بانتظار دورك...
+        </div>
+
+        <!-- Mini Table Info (Top Card + Active Suit + Last Event) -->
+        <div class="glass-panel rounded-2xl p-3.5 flex items-center gap-3.5">
+          <div id="playerMiniTopCard"></div>
+          <div class="text-right flex-1 min-w-0">
+            <div class="text-xs text-emerald-200/75">اللون المطلوب الآن</div>
+            <div id="playerActiveSuitLabel" class="text-base font-extrabold text-amber-300 flex items-center gap-1.5 mt-0.5"></div>
+            <div id="playerLastEvent" class="text-[11px] text-emerald-100/75 mt-1 line-clamp-2"></div>
+          </div>
+        </div>
+
+        <!-- Player's Hand -->
+        <div class="glass-panel rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-extrabold text-amber-300">أوراقك (<span id="playerHandCount">0</span>)</span>
+            <span class="text-[11px] text-emerald-200/75">اضغط على الورقة المضيئة للعبها</span>
+          </div>
+
+          <div id="playerHandContainer" class="hand-scroll flex items-end gap-2.5 overflow-x-auto pt-5 pb-3 px-1 min-h-[175px]">
+            <!-- Player's cards rendered here -->
+          </div>
+        </div>
+
+        <!-- Bottom Thumb-Friendly Action Button -->
+        <button id="btnPlayerDraw" class="emerald-btn w-full py-4 rounded-2xl text-base font-black flex items-center justify-center gap-2 shadow-xl">
+          <span class="text-xl">🃏</span>
+          <span id="btnPlayerDrawText">سحب ورقة</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL: SUIT PICKER (FOR CARD 7) ================= -->
+  <div id="suitPickerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 w-full max-w-sm text-center space-y-4 border-2 border-amber-400/60">
+      <h3 class="text-xl font-black text-amber-300">اختر اللون الجديد (7)</h3>
+      <p class="text-xs text-emerald-100/80">سيُطلب من اللاعب التالي اللعب بهذا اللون</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button data-suit="oros" class="suit-choice-btn p-4 rounded-2xl bg-emerald-950/90 hover:bg-amber-500/20 border border-amber-400/40 flex flex-col items-center gap-2 transition">
+          <div class="w-10 h-10" id="pickIconOros"></div>
+          <span class="font-extrabold text-amber-300">الذهب</span>
+        </button>
+        <button data-suit="copas" class="suit-choice-btn p-4 rounded-2xl bg-emerald-950/90 hover:bg-red-500/20 border border-red-400/40 flex flex-col items-center gap-2 transition">
+          <div class="w-10 h-10" id="pickIconCopas"></div>
+          <span class="font-extrabold text-red-300">الكؤوس</span>
+        </button>
+        <button data-suit="espadas" class="suit-choice-btn p-4 rounded-2xl bg-emerald-950/90 hover:bg-sky-500/20 border border-sky-400/40 flex flex-col items-center gap-2 transition">
+          <div class="w-10 h-10" id="pickIconEspadas"></div>
+          <span class="font-extrabold text-sky-300">السيوف</span>
+        </button>
+        <button data-suit="bastos" class="suit-choice-btn p-4 rounded-2xl bg-emerald-950/90 hover:bg-emerald-500/20 border border-emerald-400/40 flex flex-col items-center gap-2 transition">
+          <div class="w-10 h-10" id="pickIconBastos"></div>
+          <span class="font-extrabold text-emerald-300">الهراوات</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: VICTORY OVERLAY ================= -->
+  <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-7 w-full max-w-md text-center space-y-5 border-2 border-amber-400">
+      <div class="text-6xl">🏆</div>
+      <div>
+        <p class="text-sm text-emerald-200 font-bold">انتهت الجولة!</p>
+        <h2 id="victoryWinnerName" class="text-3xl font-black text-amber-400 mt-1">---</h2>
+        <p class="text-xs text-emerald-100/80 mt-1">أنهى جميع أوراقه وفاز بالجولة</p>
+      </div>
+
+      <div id="victoryScoreboard" class="bg-emerald-950/80 rounded-2xl p-3 space-y-2 max-h-48 overflow-y-auto text-sm">
+        <!-- Scoreboard rows -->
+      </div>
+
+      <button id="btnPlayAgain" class="gold-btn w-full py-3.5 rounded-xl text-base hidden">
+        جولة جديدة 🔁
+      </button>
+      <p id="victoryWaitHostMsg" class="text-xs text-emerald-200/80 hidden">
+        بانتظار المضيف لبدء جولة جديدة...
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= FIREBASE & GAME LOGIC ================= -->
+  <script>
+    // ==========================================
+    // 1. FIREBASE REALTIME DATABASE CONFIG
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD82tkt061MsJVTHLfzXWxGaO9IDj-C_zM",
+      authDomain: "dabliyou-hez2.firebaseapp.com",
+      databaseURL: "https://dabliyou-hez2-default-rtdb.firebaseio.com",
+      projectId: "dabliyou-hez2",
+      storageBucket: "dabliyou-hez2.firebasestorage.app",
+      messagingSenderId: "766877027086",
+      appId: "1:766877027086:web:e80b7c5756b6c900d0e55f"
+    };
+
+    let rtdb = null;
+    const SESSION_KEY = 'hez2_moroccan_session_v1';
+
+    function initFirebase() {
+      const badge = document.getElementById('connectionBadge');
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        rtdb = firebase.database();
+
+        // Monitor live connection status
+        rtdb.ref('.info/connected').on('value', (snap) => {
+          if (snap.val() === true) {
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>متصل مباشر</span>`;
+          } else {
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>جاري الاتصال...</span>`;
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span><span>خطأ في الاتصال</span>`;
+        showToast('تعذر الاتصال بقاعدة البيانات، تأكد من اتصالك بالإنترنت.', 'error');
+      }
+    }
+
+    function handleFirebaseError(err, fallbackMsg) {
+      console.error('Firebase RTDB Error:', err);
+      const code = (err && (err.code || err.message || '')).toString().toLowerCase();
+      if (code.includes('permission_denied') || code.includes('permission denied')) {
+        showToast('⚠️ تم رفض الصلاحية! يرجى تفعيل وضع التجربة (Test Mode) في قواعد Firebase Realtime Database.', 'error', 7000);
+      } else {
+        showToast(fallbackMsg || 'حدث خطأ في الاتصال بالسيرفر', 'error');
+      }
+    }
+
+    function getRoomRef(code) {
+      return rtdb.ref('rooms/' + code);
+    }
+
+    // ==========================================
+    // 2. SCREEN WAKE LOCK API (MOBILE)
+    // ==========================================
+    let wakeLockSentinel = null;
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } catch (err) {
+        // Ignore if battery saver or browser blocks wake lock
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && activeRoomCode) {
+        requestWakeLock();
+      }
+    });
+
+    // ==========================================
+    // 3. SUITS, RANKS & SVG ARTWORK (الكارطة المغربية)
+    // ==========================================
+    const SUITS = {
+      oros: {
+        id: 'oros',
+        name: 'الذهب (الفلوس)',
+        shortName: 'الذهب',
+        color: '#d97706',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="26" fill="#fbbf24" stroke="#b45309" stroke-width="4"/><circle cx="32" cy="32" r="18" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-dasharray="4 3"/><polygon points="32,16 36,27 48,27 38,34 42,46 32,39 22,46 26,34 16,27 28,27" fill="#b45309"/></svg>`
+      },
+      copas: {
+        id: 'copas',
+        name: 'الكؤوس',
+        shortName: 'الكؤوس',
+        color: '#dc2626',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M16 12 H48 V24 C48 35 40 42 32 42 C24 42 16 35 16 24 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3.5"/><rect x="28" y="42" width="8" height="10" fill="#fbbf24" stroke="#991b1b" stroke-width="2.5"/><path d="M20 52 H44 L48 56 H16 Z" fill="#fbbf24" stroke="#991b1b" stroke-width="2.5"/><path d="M22 18 H42" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      espadas: {
+        id: 'espadas',
+        name: 'السيوف',
+        shortName: 'السيوف',
+        color: '#0284c7',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 6 L39 18 L36 42 H28 L25 18 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/><line x1="32" y1="10" x2="32" y2="41" stroke="#e0f2fe" stroke-width="2"/><rect x="18" y="41" width="28" height="6" rx="3" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/><rect x="29" y="47" width="6" height="10" fill="#78350f"/><circle cx="32" cy="58" r="4" fill="#fbbf24" stroke="#92400e" stroke-width="2"/></svg>`
+      },
+      bastos: {
+        id: 'bastos',
+        name: 'الهراوات',
+        shortName: 'الهراوات',
+        color: '#15803d',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M26 10 C26 6 38 6 38 10 L42 50 C42 56 22 56 22 50 Z" fill="#22c55e" stroke="#14532d" stroke-width="3.5"/><path d="M24 22 L40 26 M23 36 L41 40" stroke="#86efac" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="18" r="3" fill="#15803d"/><circle cx="41" cy="30" r="3" fill="#15803d"/></svg>`
+      }
+    };
+
+    const RANKS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
+    const RANK_LABELS = {
+      1: 'آص',
+      2: '2',
+      3: '3',
+      4: '4',
+      5: '5',
+      6: '6',
+      7: '7',
+      10: 'سوطا',
+      11: 'كاباي',
+      12: 'ري'
+    };
+
+    const BOT_NAMES = ['أمين 🤖', 'سارة 🤖', 'يوسف 🤖', 'خديجة 🤖', 'حمزة 🤖', 'مريم 🤖', 'كريم 🤖', 'سلمى 🤖'];
+
+    // ==========================================
+    // 4. WEB AUDIO API SOUND EFFECTS
+    // ==========================================
+    let isMuted = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'play') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === 'draw') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(380, now + 0.1);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      } else if (type === 'penalty') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.setValueAtTime(190, now + 0.12);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } else if (type === 'turn') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.09);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } else if (type === 'win') {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.frequency.setValueAtTime(freq, now + i * 0.11);
+          g.gain.setValueAtTime(0.18, now + i * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.25);
+          o.start(now + i * 0.11);
+          o.stop(now + i * 0.11 + 0.25);
+        });
+      }
+    }
+
+    // ==========================================
+    // 5. APPLICATION STATE & LOCALSTORAGE
+    // ==========================================
+    let appRole = null; // 'host' | 'player'
+    let activeRoomCode = null;
+    let activeRoomListener = null;
+    let currentRoomData = null;
+    let myPlayerId = null;
+    let pendingWildCardId = null;
+    let botTimer = null;
+    let lastPlayedTurnMarker = null;
+
+    function getOrCreatePlayerId() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (saved && saved.playerId) return saved.playerId;
+      } catch (e) {}
+      return 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    }
+
+    function savePlayerSession(roomCode, playerId, playerName) {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ roomCode, playerId, playerName }));
+      } catch (e) {}
+    }
+
+    function clearPlayerSession() {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 6. UI HELPERS & CARD RENDERING
+    // ==========================================
+    function showToast(msg, type = 'info', duration = 3500) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'error'
+        ? 'bg-red-900/95 border-red-400 text-red-100'
+        : 'bg-emerald-950/95 border-amber-400 text-amber-200';
+      el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-bold text-center transition-all duration-300 ${bg}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, duration);
+    }
+
+    function switchView(viewId) {
+      ['viewHome', 'viewHostLobby', 'viewHostTable', 'viewPlayer'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+
+      const leaveBtn = document.getElementById('leaveBtn');
+      if (viewId === 'viewHome') leaveBtn.classList.add('hidden');
+      else leaveBtn.classList.remove('hidden');
+    }
+
+    function renderCardHTML(card, size = 'md', extraClass = '') {
+      const suit = SUITS[card.suit];
+      const rankNum = card.rank;
+      const rankLabel = RANK_LABELS[rankNum];
+      const sizeClass = size === 'lg' ? 'card-lg' : (size === 'sm' ? 'card-sm' : '');
+      const textTopSize = size === 'sm' ? 'text-xs' : (size === 'lg' ? 'text-xl' : 'text-base');
+      const iconCornerSize = size === 'sm' ? 'w-3.5 h-3.5' : (size === 'lg' ? 'w-5 h-5' : 'w-4 h-4');
+      const centerIconSize = size === 'sm' ? 'w-8 h-8' : (size === 'lg' ? 'w-16 h-16' : 'w-12 h-12');
+
+      const specialBadge = rankNum === 2
+        ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black">+2</span>`
+        : rankNum === 7
+        ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-amber-500 text-slate-900 text-[9px] font-black">لون</span>`
+        : rankNum === 1
+        ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-sky-600 text-white text-[9px] font-black">قفز</span>`
+        : '';
+
+      return `
+        <div class="karta-card ${sizeClass} ${extraClass}" data-card-id="${card.id}">
+          ${specialBadge}
+          <div class="flex flex-col items-center self-start leading-none" style="color:${suit.color}">
+            <span class="${textTopSize} font-black">${rankNum}</span>
+            <div class="${iconCornerSize} mt-0.5">${suit.svg}</div>
+          </div>
+
+          <div class="flex flex-col items-center justify-center my-auto">
+            <div class="${centerIconSize}">${suit.svg}</div>
+            ${size !== 'sm' ? `<span class="text-[10px] font-extrabold mt-0.5" style="color:${suit.color}">${rankLabel}</span>` : ''}
+          </div>
+
+          <div class="flex flex-col items-center self-end leading-none rotate-180" style="color:${suit.color}">
+            <span class="${textTopSize} font-black">${rankNum}</span>
+            <div class="${iconCornerSize} mt-0.5">${suit.svg}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 7. CORE HEZ 2 GAME ENGINE
+    // ==========================================
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function createDeck(numDecks = 1) {
+      const deck = [];
+      let counter = 1;
+      for (let d = 0; d < numDecks; d++) {
+        for (const suitKey of Object.keys(SUITS)) {
+          for (const rank of RANKS) {
+            deck.push({ id: `c_${d}_${counter++}`, suit: suitKey, rank });
+          }
+        }
+      }
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function normalizeRoom(raw) {
+      if (!raw) return null;
+      const players = Array.isArray(raw.players) ? raw.players : [];
+      return {
+        ...raw,
+        players: players.map(p => ({ ...p, hand: Array.isArray(p.hand) ? p.hand : [] })),
+        drawPile: Array.isArray(raw.drawPile) ? raw.drawPile : [],
+        discardPile: Array.isArray(raw.discardPile) ? raw.discardPile : []
+      };
+    }
+
+    function canPlayCard(card, room) {
+      const topCard = room.discardPile[room.discardPile.length - 1];
+      if (!topCard) return true;
+
+      if (room.pendingDraw > 0) {
+        return card.rank === 2;
+      }
+
+      return card.rank === 7 || card.suit === room.activeSuit || card.rank === topCard.rank;
+    }
+
+    function ensureDrawPile(drawPile, discardPile, needed) {
+      if (drawPile.length >= needed) return { drawPile, discardPile };
+      if (discardPile.length <= 1) return { drawPile, discardPile };
+
+      const top = discardPile[discardPile.length - 1];
+      const recycled = discardPile.slice(0, -1);
+      for (let i = recycled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [recycled[i], recycled[j]] = [recycled[j], recycled[i]];
+      }
+      return {
+        drawPile: [...drawPile, ...recycled],
+        discardPile: [top]
+      };
+    }
+
+    // ==========================================
+    // 8. ROOM ACTIONS (FIREBASE RTDB)
+    // ==========================================
+    async function createRoom() {
+      if (!rtdb) {
+        showToast('انتظر لحظة حتى يكتمل الاتصال بالسيرفر', 'error');
+        return;
+      }
+
+      const code = generateRoomCode();
+      const roomData = {
+        code,
+        status: 'lobby',
+        cardsPerPlayer: 4,
+        roundNumber: 1,
+        players: [],
+        drawPile: [],
+        discardPile: [],
+        currentTurnIndex: 0,
+        activeSuit: 'oros',
+        pendingDraw: 0,
+        lastEvent: 'بانتظار انضمام اللاعبين...',
+        lastMoveTimestamp: Date.now(),
+        winnerId: null
+      };
+
+      try {
+        await getRoomRef(code).set(roomData);
+        appRole = 'host';
+        activeRoomCode = code;
+        setupQRCode(code);
+        subscribeToRoom(code);
+        switchView('viewHostLobby');
+        requestWakeLock();
+        playSound('turn');
+      } catch (err) {
+        handleFirebaseError(err, 'حدث خطأ أثناء إنشاء الغرفة');
+      }
+    }
+
+    async function joinRoom(codeInput, playerName, isReconnect = false) {
+      if (!rtdb) {
+        showToast('انتظر لحظة حتى يكتمل الاتصال بالسيرفر', 'error');
+        return;
+      }
+
+      const code = codeInput.trim().toUpperCase();
+      const name = playerName.trim();
+      if (!name) {
+        showToast('الرجاء إدخال اسمك أولاً', 'error');
+        return;
+      }
+      if (code.length < 4) {
+        showToast('الرجاء إدخال رمز غرفة صحيح', 'error');
+        return;
+      }
+
+      try {
+        const ref = getRoomRef(code);
+        const snap = await ref.once('value');
+        if (!snap.exists()) {
+          if (isReconnect) clearPlayerSession();
+          else showToast('الغرفة غير موجودة! تأكد من الرمز.', 'error');
+          return;
+        }
+
+        const room = normalizeRoom(snap.val());
+        myPlayerId = getOrCreatePlayerId();
+        const existingIdx = room.players.findIndex(p => p.id === myPlayerId);
+
+        if (existingIdx === -1) {
+          if (room.status !== 'lobby') {
+            if (isReconnect) clearPlayerSession();
+            else showToast('اللعبة قد بدأت بالفعل في هذه الغرفة!', 'error');
+            return;
+          }
+          if (room.players.length >= 8) {
+            showToast('الغرفة ممتلئة (الحد الأقصى 8 لاعبين)', 'error');
+            return;
+          }
+          const updatedPlayers = [
+            ...room.players,
+            { id: myPlayerId, name, isBot: false, wins: 0, hand: [] }
+          ];
+          await ref.update({ players: updatedPlayers });
+        }
+
+        savePlayerSession(code, myPlayerId, name);
+        appRole = 'player';
+        activeRoomCode = code;
+        subscribeToRoom(code);
+        switchView('viewPlayer');
+        requestWakeLock();
+        playSound('turn');
+        if (isReconnect) {
+          showToast(`تمت إعادة الاتصال بغرفة ${code} تلقائياً! 🔄`);
+        }
+      } catch (err) {
+        handleFirebaseError(err, 'تعذر الانضمام للغرفة');
+      }
+    }
+
+    async function addBotPlayer() {
+      if (!currentRoomData || appRole !== 'host') return;
+      if (currentRoomData.players.length >= 8) {
+        showToast('الحد الأقصى 8 لاعبين', 'error');
+        return;
+      }
+
+      const usedNames = new Set(currentRoomData.players.map(p => p.name));
+      const botName = BOT_NAMES.find(n => !usedNames.has(n)) || `لاعب ذكي ${currentRoomData.players.length + 1}`;
+      const newBot = {
+        id: `bot_${Date.now()}_${Math.floor(Math.random() * 999)}`,
+        name: botName,
+        isBot: true,
+        wins: 0,
+        hand: []
+      };
+
+      try {
+        await getRoomRef(activeRoomCode).update({
+          players: [...currentRoomData.players, newBot]
+        });
+        playSound('draw');
+      } catch (err) {
+        handleFirebaseError(err, 'تعذر إضافة لاعب ذكي');
+      }
+    }
+
+    async function removePlayerFromLobby(playerId) {
+      if (!currentRoomData || appRole !== 'host') return;
+      const updated = currentRoomData.players.filter(p => p.id !== playerId);
+      try {
+        await getRoomRef(activeRoomCode).update({ players: updated });
+      } catch (err) {
+        handleFirebaseError(err, 'تعذر حذف اللاعب');
+      }
+    }
+
+    async function startNewRound() {
+      if (!currentRoomData || appRole !== 'host') return;
+      const playersCount = currentRoomData.players.length;
+      if (playersCount < 2) {
+        showToast('يجب وجود لاعبين على الأقل لبدء اللعبة', 'error');
+        return;
+      }
+
+      const numDecks = playersCount >= 5 ? 2 : 1;
+      const deck = createDeck(numDecks);
+      const dealCount = currentRoomData.cardsPerPlayer || 4;
+
+      const updatedPlayers = currentRoomData.players.map(p => ({
+        ...p,
+        hand: deck.splice(0, dealCount)
+      }));
+
+      let firstCardIdx = deck.findIndex(c => c.rank !== 2 && c.rank !== 7 && c.rank !== 1);
+      if (firstCardIdx === -1) firstCardIdx = 0;
+      const [firstCard] = deck.splice(firstCardIdx, 1);
+
+      const nextRound = currentRoomData.status === 'finished'
+        ? (currentRoomData.roundNumber || 1) + 1
+        : (currentRoomData.roundNumber || 1);
+
+      try {
+        await getRoomRef(activeRoomCode).update({
+          status: 'playing',
+          roundNumber: nextRound,
+          players: updatedPlayers,
+          drawPile: deck,
+          discardPile: [firstCard],
+          currentTurnIndex: 0,
+          activeSuit: firstCard.suit,
+          pendingDraw: 0,
+          winnerId: null,
+          lastEvent: `بدأت الجولة ${nextRound}! دور ${updatedPlayers[0].name}`,
+          lastMoveTimestamp: Date.now()
+        });
+        playSound('turn');
+      } catch (err) {
+        handleFirebaseError(err, 'تعذر بدء الجولة');
+      }
+    }
+
+    async function executePlayCard(playerId, cardId, chosenSuit = null) {
+      if (!currentRoomData || currentRoomData.status !== 'playing') return;
+      const pIdx = currentRoomData.players.findIndex(p => p.id === playerId);
+      if (pIdx !== currentRoomData.currentTurnIndex) return;
+
+      const player = currentRoomData.players[pIdx];
+      const card = player.hand.find(c => c.id === cardId);
+      if (!card || !canPlayCard(card, currentRoomData)) return;
+
+      const newHand = player.hand.filter(c => c.id !== cardId);
+      const updatedPlayers = currentRoomData.players.map((p, idx) =>
+        idx === pIdx ? { ...p, hand: newHand } : p
+      );
+      const newDiscard = [...currentRoomData.discardPile, card];
+
+      if (newHand.length === 0) {
+        updatedPlayers[pIdx].wins = (updatedPlayers[pIdx].wins || 0) + 1;
+        await getRoomRef(activeRoomCode).update({
+          players: updatedPlayers,
+          discardPile: newDiscard,
+          activeSuit: chosenSuit || card.suit,
+          status: 'finished',
+          winnerId: player.id,
+          pendingDraw: 0,
+          lastEvent: `🏆 ${player.name} فاز بالجولة!`,
+          lastMoveTimestamp: Date.now()
+        });
+        return;
+      }
+
+      let pendingDraw = currentRoomData.pendingDraw;
+      let activeSuit = card.suit;
+      let step = 1;
+      let eventMsg = `${player.name} لعب ${RANK_LABELS[card.rank]} ${SUITS[card.suit].shortName}`;
+
+      if (card.rank === 2) {
+        pendingDraw += 2;
+        eventMsg = `🔥 ${player.name} لعب 2 ${SUITS[card.suit].shortName}! (هز +${pendingDraw})`;
+      } else if (card.rank === 1) {
+        step = 2;
+        const skippedPlayer = updatedPlayers[(pIdx + 1) % updatedPlayers.length];
+        eventMsg = `⚡ ${player.name} لعب الآص وتجاوز ${skippedPlayer.name}!`;
+      } else if (card.rank === 7) {
+        activeSuit = chosenSuit || card.suit;
+        eventMsg = `🎨 ${player.name} لعب 7 وغيّر اللون إلى ${SUITS[activeSuit].shortName}`;
+      }
+
+      const nextTurnIndex = (pIdx + step) % updatedPlayers.length;
+
+      try {
+        await getRoomRef(activeRoomCode).update({
+          players: updatedPlayers,
+          discardPile: newDiscard,
+          activeSuit,
+          pendingDraw,
+          currentTurnIndex: nextTurnIndex,
+          lastEvent: eventMsg,
+          lastMoveTimestamp: Date.now()
+        });
+      } catch (err) {
+        handleFirebaseError(err, 'تعذر إرسال الورقة');
+      }
+    }
+
+    async function executeDrawCards(playerId) {
+      if (!currentRoomData || currentRoomData.status !== 'playing') return;
+      const pIdx = currentRoomData.players.findIndex(p => p.id === playerId);
+      if (pIdx !== currentRoomData.currentTurnIndex) return;
+
+      const countToDraw = currentRoomData.pendingDraw > 0 ? currentRoomData.pendingDraw : 1;
+      const { drawPile, discardPile } = ensureDrawPile(
+        [...currentRoomData.drawPile],
+        [...currentRoomData.discardPile],
+        countToDraw
+      );
+
+      const drawn = drawPile.splice(0, Math.min(countToDraw, drawPile.length));
+      const updatedPlayers = currentRoomData.players.map((p, idx) =>
+        idx === pIdx ? { ...p, hand: [...p.hand, ...drawn] } : p
+      );
+
+      const nextTurnIndex = (pIdx + 1) % updatedPlayers.length;
+      const player = currentRoomData.players[pIdx];
+      const eventMsg = currentRoomData.pendingDraw > 0
+        ? `😅 ${player.name} هزّ ${drawn.length} أوراق!`
+        : `🃏 ${player.name} سحب ورقة`;
+
+      try {
+        await getRoomRef(activeRoomCode).update({
+          players: updatedPlayers,
+          drawPile,
+          discardPile,
+          pendingDraw: 0,
+          currentTurnIndex: nextTurnIndex,
+          lastEvent: eventMsg,
+          lastMoveTimestamp: Date.now()
+        });
+      } catch (err) {
+        handleFirebaseError(err, 'تعذر سحب الأوراق');
+      }
+    }
+
+    // ==========================================
+    // 9. REAL-TIME SUBSCRIPTION & RENDERERS
+    // ==========================================
+    function subscribeToRoom(code) {
+      if (activeRoomListener && activeRoomCode) {
+        getRoomRef(activeRoomCode).off('value', activeRoomListener);
+      }
+
+      const ref = getRoomRef(code);
+      activeRoomListener = ref.on(
+        'value',
+        (snap) => {
+          if (!snap.exists()) {
+            showToast('تم إغلاق الغرفة من طرف المضيف', 'error');
+            leaveRoom();
+            return;
+          }
+          const prevData = currentRoomData;
+          currentRoomData = normalizeRoom(snap.val());
+
+          if (prevData && currentRoomData.lastMoveTimestamp !== prevData.lastMoveTimestamp) {
+            if (currentRoomData.status === 'finished') {
+              playSound('win');
+            } else if (currentRoomData.pendingDraw > (prevData.pendingDraw || 0)) {
+              playSound('penalty');
+            } else if (currentRoomData.discardPile.length > (prevData.discardPile?.length || 0)) {
+              playSound('play');
+            } else {
+              playSound('draw');
+            }
+          }
+
+          if (appRole === 'host') {
+            renderHostUI(currentRoomData);
+            scheduleBotTurnIfNeeded(currentRoomData);
+          } else if (appRole === 'player') {
+            renderPlayerUI(currentRoomData);
+          }
+
+          renderVictoryModal(currentRoomData);
+        },
+        (error) => {
+          handleFirebaseError(error, 'انقطع الاتصال بالغرفة');
+        }
+      );
+    }
+
+    function scheduleBotTurnIfNeeded(room) {
+      if (botTimer) clearTimeout(botTimer);
+      if (appRole !== 'host' || room.status !== 'playing') return;
+
+      const currentPlayer = room.players[room.currentTurnIndex];
+      if (!currentPlayer || !currentPlayer.isBot) return;
+
+      botTimer = setTimeout(() => {
+        const playable = currentPlayer.hand.filter(c => canPlayCard(c, room));
+        if (playable.length > 0) {
+          const chosen = playable.find(c => c.rank !== 7) || playable[0];
+          let chosenSuit = chosen.suit;
+          if (chosen.rank === 7) {
+            const counts = { oros: 0, copas: 0, espadas: 0, bastos: 0 };
+            currentPlayer.hand.forEach(c => { if (c.id !== chosen.id) counts[c.suit]++; });
+            chosenSuit = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+          }
+          executePlayCard(currentPlayer.id, chosen.id, chosenSuit);
+        } else {
+          executeDrawCards(currentPlayer.id);
+        }
+      }, 1200);
+    }
+
+    function setupQRCode(code) {
+      document.getElementById('lobbyRoomCode').textContent = code;
+      const qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = '';
+      const joinUrl = `${window.location.origin}${window.location.pathname}?room=${code}`;
+      new QRCode(qrContainer, {
+        text: joinUrl,
+        width: 184,
+        height: 184,
+        colorDark: '#051f17',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function renderHostUI(room) {
+      if (room.status === 'lobby') {
+        switchView('viewHostLobby');
+        document.getElementById('lobbyPlayerCount').textContent = `(${room.players.length} / 8)`;
+        document.getElementById('deckModeBadge').textContent = room.players.length >= 5
+          ? 'مجموعتان (80 ورقة)'
+          : 'مجموعة واحدة (40 ورقة)';
+
+        const list = document.getElementById('lobbyPlayersList');
+        if (room.players.length === 0) {
+          list.innerHTML = `
+            <div class="col-span-2 text-center py-10 text-emerald-200/60 text-sm border border-dashed border-emerald-700/60 rounded-2xl">
+              امسح كود الـ QR بهاتفك أو أضف لاعبين ذكيين للبدء...
+            </div>
+          `;
+        } else {
+          list.innerHTML = room.players.map((p, idx) => `
+            <div class="flex items-center justify-between bg-emerald-950/80 border border-emerald-600/40 rounded-xl px-3.5 py-2.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-amber-400/20 text-amber-300 font-black text-xs flex items-center justify-center">${idx + 1}</span>
+                <span class="font-bold text-white text-sm">${p.name}</span>
+              </div>
+              <button class="remove-player-btn text-xs text-red-400 hover:text-red-300 px-2 py-1" data-pid="${p.id}">✕</button>
+            </div>
+          `).join('');
+
+          list.querySelectorAll('.remove-player-btn').forEach(btn => {
+            btn.addEventListener('click', () => removePlayerFromLobby(btn.dataset.pid));
+          });
+        }
+
+        const startBtn = document.getElementById('btnStartGame');
+        if (room.players.length >= 2) {
+          startBtn.disabled = false;
+          startBtn.textContent = `ابدأ اللعبة (${room.players.length} لاعبين) 🚀`;
+        } else {
+          startBtn.disabled = true;
+          startBtn.textContent = 'ابدأ اللعبة (يلزم لاعبان على الأقل)';
+        }
+      } else {
+        switchView('viewHostTable');
+        document.getElementById('tableRoomCodeBadge').textContent = room.code;
+        document.getElementById('tableRoundBadge').textContent = `الجولة ${room.roundNumber || 1}`;
+        document.getElementById('tableEventBanner').textContent = room.lastEvent || '';
+
+        const penBadge = document.getElementById('tablePendingPenalty');
+        if (room.pendingDraw > 0) {
+          penBadge.classList.remove('hidden');
+          penBadge.textContent = `⚠️ هز +${room.pendingDraw}!`;
+        } else {
+          penBadge.classList.add('hidden');
+        }
+
+        const pGrid = document.getElementById('tablePlayersGrid');
+        pGrid.innerHTML = room.players.map((p, idx) => {
+          const isTurn = idx === room.currentTurnIndex && room.status === 'playing';
+          const dangerCards = p.hand.length === 1 ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-950 text-amber-300 border border-amber-400/40';
+          return `
+            <div class="glass-panel rounded-2xl p-3.5 flex items-center justify-between transition-all ${isTurn ? 'active-turn-ring' : ''}">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm">${p.isBot ? '🤖' : '👤'}</span>
+                  <span class="font-extrabold text-sm sm:text-base truncate ${isTurn ? 'text-amber-300' : 'text-white'}">${p.name}</span>
+                </div>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="text-[11px] text-emerald-200/75">🏆 ${p.wins || 0}</span>
+                  ${isTurn ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-black">دوره الآن</span>' : ''}
+                </div>
+              </div>
+              <div class="flex flex-col items-center">
+                <span class="px-3 py-1 rounded-xl font-black text-sm ${dangerCards}">${p.hand.length} 🃏</span>
+                ${p.hand.length === 1 ? '<span class="text-[10px] text-red-300 font-bold mt-0.5">ورقة أخيرة!</span>' : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('tableDrawCount').textContent = room.drawPile.length;
+
+        const suit = SUITS[room.activeSuit] || SUITS.oros;
+        document.getElementById('tableActiveSuitBox').innerHTML = `
+          <div class="w-10 h-10">${suit.svg}</div>
+          <span class="text-xs font-extrabold mt-1" style="color:${suit.color === '#dc2626' ? '#fca5a5' : '#fde68a'}">${suit.shortName}</span>
+        `;
+
+        const topCard = room.discardPile[room.discardPile.length - 1];
+        const discardSlot = document.getElementById('tableDiscardSlot');
+        if (topCard) {
+          discardSlot.innerHTML = renderCardHTML(topCard, 'lg', 'animate-card-drop');
+        }
+      }
+    }
+
+    function renderPlayerUI(room) {
+      const me = room.players.find(p => p.id === myPlayerId);
+      if (!me) {
+        showToast('لم تعد موجوداً في هذه الغرفة', 'error');
+        leaveRoom();
+        return;
+      }
+
+      if (room.status === 'lobby') {
+        document.getElementById('playerWaitingBox').classList.remove('hidden');
+        document.getElementById('playerGameBox').classList.add('hidden');
+        document.getElementById('playerWaitName').textContent = me.name;
+        document.getElementById('playerWaitCode').textContent = room.code;
+        return;
+      }
+
+      document.getElementById('playerWaitingBox').classList.add('hidden');
+      document.getElementById('playerGameBox').classList.remove('hidden');
+      document.getElementById('playerHudName').textContent = me.name;
+      document.getElementById('playerHudCode').textContent = room.code;
+
+      const currentPlayer = room.players[room.currentTurnIndex];
+      const isMyTurn = currentPlayer && currentPlayer.id === me.id && room.status === 'playing';
+
+      const turnMarker = `${room.lastMoveTimestamp}_${room.currentTurnIndex}`;
+      if (isMyTurn && lastPlayedTurnMarker !== turnMarker) {
+        lastPlayedTurnMarker = turnMarker;
+        playSound('turn');
+        if (navigator.vibrate) navigator.vibrate(120);
+      }
+
+      const banner = document.getElementById('playerTurnBanner');
+      if (isMyTurn) {
+        banner.className = 'rounded-2xl p-4 text-center font-black text-lg transition-all border-2 border-amber-400 bg-amber-400/20 text-amber-300 shadow-lg';
+        banner.textContent = room.pendingDraw > 0
+          ? `🔥 دورك الآن! ضع (2) أو اسحب ${room.pendingDraw} أوراق`
+          : '✨ دورك الآن! العب ورقة';
+      } else {
+        banner.className = 'rounded-2xl p-3.5 text-center font-bold text-sm transition-all border border-emerald-700/50 bg-emerald-950/70 text-emerald-200';
+        banner.textContent = `⏳ بانتظار دور ${currentPlayer ? currentPlayer.name : '...'}`;
+      }
+
+      const topCard = room.discardPile[room.discardPile.length - 1];
+      document.getElementById('playerMiniTopCard').innerHTML = topCard ? renderCardHTML(topCard, 'sm') : '';
+
+      const suit = SUITS[room.activeSuit] || SUITS.oros;
+      document.getElementById('playerActiveSuitLabel').innerHTML = `
+        <span class="w-5 h-5 inline-block">${suit.svg}</span>
+        <span>${suit.name}</span>
+      `;
+      document.getElementById('playerLastEvent').textContent = room.lastEvent || '';
+
+      const drawBtn = document.getElementById('btnPlayerDraw');
+      const drawTxt = document.getElementById('btnPlayerDrawText');
+      drawBtn.disabled = !isMyTurn;
+      if (room.pendingDraw > 0 && isMyTurn) {
+        drawBtn.className = 'w-full py-4 rounded-2xl text-base font-black flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white shadow-xl animate-pulse';
+        drawTxt.textContent = `اسحب ${room.pendingDraw} أوراق (هز +${room.pendingDraw})`;
+      } else {
+        drawBtn.className = `emerald-btn w-full py-4 rounded-2xl text-base font-black flex items-center justify-center gap-2 shadow-xl ${!isMyTurn ? 'opacity-45 cursor-not-allowed' : ''}`;
+        drawTxt.textContent = 'سحب ورقة';
+      }
+
+      document.getElementById('playerHandCount').textContent = me.hand.length;
+      const handContainer = document.getElementById('playerHandContainer');
+      handContainer.innerHTML = me.hand.map(card => {
+        const playable = isMyTurn && canPlayCard(card, room);
+        const cls = playable ? 'playable' : 'unplayable';
+        return renderCardHTML(card, 'md', cls);
+      }).join('');
+
+      handContainer.querySelectorAll('.karta-card.playable').forEach(el => {
+        el.addEventListener('click', () => {
+          const cid = el.dataset.cardId;
+          const cardObj = me.hand.find(c => c.id === cid);
+          if (!cardObj) return;
+          if (cardObj.rank === 7) {
+            pendingWildCardId = cid;
+            document.getElementById('suitPickerModal').classList.remove('hidden');
+          } else {
+            executePlayCard(me.id, cid);
+          }
+        });
+      });
+    }
+
+    function renderVictoryModal(room) {
+      const modal = document.getElementById('victoryModal');
+      if (room.status !== 'finished') {
+        modal.classList.add('hidden');
+        return;
+      }
+
+      modal.classList.remove('hidden');
+      const winner = room.players.find(p => p.id === room.winnerId);
+      document.getElementById('victoryWinnerName').textContent = winner ? winner.name : 'الفائز';
+
+      // Rank players by remaining cards (fewest first)
+      const sorted = [...room.players].sort((a, b) => a.hand.length - b.hand.length);
+      document.getElementById('victoryScoreboard').innerHTML = sorted.map((p, i) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-900/50 border border-emerald-700/40">
+          <span class="font-bold text-white">${i === 0 ? '👑' : `${i + 1}.`} ${p.name}</span>
+          <div class="flex items-center gap-2.5 text-xs">
+            <span class="text-emerald-200">${p.hand.length} أوراق</span>
+            <span class="font-black text-amber-300">🏆 ${p.wins || 0}</span>
+          </div>
+        </div>
+      `).join('');
+
+      if (appRole === 'host') {
+        document.getElementById('btnPlayAgain').classList.remove('hidden');
+        document.getElementById('victoryWaitHostMsg').classList.add('hidden');
+      } else {
+        document.getElementById('btnPlayAgain').classList.add('hidden');
+        document.getElementById('victoryWaitHostMsg').classList.remove('hidden');
+      }
+    }
+
+    function leaveRoom() {
+      if (activeRoomListener && activeRoomCode) {
+        getRoomRef(activeRoomCode).off('value', activeRoomListener);
+      }
+      if (botTimer) clearTimeout(botTimer);
+      releaseWakeLock();
+      clearPlayerSession();
+      activeRoomListener = null;
+      currentRoomData = null;
+      activeRoomCode = null;
+      appRole = null;
+      document.getElementById('victoryModal').classList.add('hidden');
+      document.getElementById('suitPickerModal').classList.add('hidden');
+      switchView('viewHome');
+    }
+
+    // ==========================================
+    // 10. EVENT LISTENERS & BOOTSTRAP
+    // ==========================================
+    document.getElementById('pickIconOros').innerHTML = SUITS.oros.svg;
+    document.getElementById('pickIconCopas').innerHTML = SUITS.copas.svg;
+    document.getElementById('pickIconEspadas').innerHTML = SUITS.espadas.svg;
+    document.getElementById('pickIconBastos').innerHTML = SUITS.bastos.svg;
+
+    document.getElementById('btnCreateRoom').addEventListener('click', createRoom);
+
+    document.getElementById('btnJoinRoom').addEventListener('click', () => {
+      const name = document.getElementById('inputPlayerName').value;
+      const code = document.getElementById('inputRoomCode').value;
+      joinRoom(code, name);
+    });
+
+    document.getElementById('btnAddBot').addEventListener('click', addBotPlayer);
+    document.getElementById('btnStartGame').addEventListener('click', startNewRound);
+    document.getElementById('btnPlayAgain').addEventListener('click', startNewRound);
+    document.getElementById('leaveBtn').addEventListener('click', leaveRoom);
+
+    document.getElementById('btnPlayerDraw').addEventListener('click', () => {
+      if (myPlayerId) executeDrawCards(myPlayerId);
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', (e) => {
+      isMuted = !isMuted;
+      e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('opt4Cards').addEventListener('click', async () => {
+      if (!activeRoomCode || appRole !== 'host') return;
+      document.getElementById('opt4Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-900 transition';
+      document.getElementById('opt5Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-emerald-950 text-emerald-200 border border-emerald-700 transition';
+      await getRoomRef(activeRoomCode).update({ cardsPerPlayer: 4 });
+    });
+
+    document.getElementById('opt5Cards').addEventListener('click', async () => {
+      if (!activeRoomCode || appRole !== 'host') return;
+      document.getElementById('opt5Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-900 transition';
+      document.getElementById('opt4Cards').className = 'px-3.5 py-1.5 rounded-lg font-bold bg-emerald-950 text-emerald-200 border border-emerald-700 transition';
+      await getRoomRef(activeRoomCode).update({ cardsPerPlayer: 5 });
+    });
+
+    document.getElementById('btnCopyLink').addEventListener('click', () => {
+      if (!activeRoomCode) return;
+      const url = `${window.location.origin}${window.location.pathname}?room=${activeRoomCode}`;
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('تم نسخ رابط الغرفة بنجاح! 📋');
+    });
+
+    document.querySelectorAll('.suit-choice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const chosenSuit = btn.dataset.suit;
+        document.getElementById('suitPickerModal').classList.add('hidden');
+        if (pendingWildCardId && myPlayerId) {
+          executePlayCard(myPlayerId, pendingWildCardId, chosenSuit);
+          pendingWildCardId = null;
+        }
+      });
+    });
+
+    // Auto-fill room code from QR (?room=CODE) or auto-reconnect via localStorage
+    window.addEventListener('DOMContentLoaded', () => {
+      initFirebase();
+
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+
+      if (roomParam) {
+        const cleanCode = roomParam.trim().toUpperCase();
+        document.getElementById('inputRoomCode').value = cleanCode;
+        document.getElementById('inputPlayerName').focus();
+        showToast(`تم التعرف على الغرفة ${cleanCode}! أدخل اسمك للانضمام.`);
+        return;
+      }
+
+      // Auto-reconnect if player refreshed their mobile browser
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (saved && saved.roomCode && saved.playerName) {
+          joinRoom(saved.roomCode, saved.playerName, true);
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
