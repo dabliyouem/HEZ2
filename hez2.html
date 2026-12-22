@@ -1255,7 +1255,8 @@
       if (room.pendingDraw > 0) {
         return room.settings.stackPlus2 ? card.rank === 2 : false;
       }
-      return card.rank === 7 || card.suit === room.activeSuit || card.rank === topCard.rank;
+      // قاعدة 7 الجديدة: تخضع للقواعد العادية (مطابقة اللون المطلوب أو فوق 7 أخرى) ثم تغيّر اللون
+      return card.suit === room.activeSuit || card.rank === topCard.rank;
     }
 
     function ensureDrawPile(drawPile, discardPile, needed) {
