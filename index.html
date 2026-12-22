@@ -195,15 +195,15 @@
               </div>
 
               <!-- Ronda -->
-              <div class="rounded-2xl p-3 bg-black/25 border border-white/15 flex items-center justify-between gap-2 opacity-75">
+              <div class="rounded-2xl p-3 bg-emerald-900/70 border-2 border-amber-400 flex items-center justify-between gap-2 shadow-md">
                 <div class="flex items-center gap-2">
                   <span class="text-2xl">👑</span>
                   <div class="text-right">
-                    <div class="font-extrabold text-sm text-white/90">الروندة</div>
-                    <div class="text-[10px] text-white/60 font-bold">2 أو 4 لاعبين</div>
+                    <div class="font-black text-sm text-white">الروندة</div>
+                    <div class="text-[10px] text-amber-200 font-bold">2 أو 4 لاعبين</div>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full bg-white/15 text-white/80 text-[10px] font-bold shrink-0">قريباً</span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">متاحة الآن</span>
               </div>
 
               <!-- El Kaddoub -->
@@ -339,7 +339,7 @@
           <button id="cardGameHez2" type="button" class="game-card-active rounded-2xl p-3.5 text-right flex flex-col justify-between gap-2 transition active:scale-95">
             <div class="flex items-center justify-between w-full">
               <span class="text-3xl">🃏</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">محددة ✓</span>
+              <span id="badgeGameHez2" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">محددة ✓</span>
             </div>
             <div>
               <div class="font-black text-base text-white">هز 2 (Hez 2)</div>
@@ -348,16 +348,16 @@
             </div>
           </button>
 
-          <!-- 2. Ronda (Coming Soon) -->
-          <button type="button" data-soon="الروندة" class="soon-game-btn game-card-soon rounded-2xl p-3.5 text-right flex flex-col justify-between gap-2 transition active:scale-95">
+          <!-- 2. Ronda (Active) -->
+          <button id="cardGameRonda" type="button" class="game-card-soon rounded-2xl p-3.5 text-right flex flex-col justify-between gap-2 transition active:scale-95 !opacity-100">
             <div class="flex items-center justify-between w-full">
               <span class="text-3xl">👑</span>
-              <span class="px-2 py-0.5 rounded-full bg-white/15 text-white/80 text-[10px] font-bold">قريباً</span>
+              <span id="badgeGameRonda" class="px-2 py-0.5 rounded-full bg-white/15 text-amber-200 text-[10px] font-bold">متاحة</span>
             </div>
             <div>
-              <div class="font-extrabold text-base text-white/90">الروندة</div>
-              <div class="text-[11px] text-white/60 font-bold">2 أو 4 لاعبين</div>
-              <div class="text-[10px] text-white/50 mt-0.5">قريباً على المنصة</div>
+              <div class="font-black text-base text-white">الروندة (Ronda)</div>
+              <div class="text-[11px] text-amber-200 font-bold">2 أو 4 لاعبين</div>
+              <div class="text-[10px] text-white/80 mt-0.5">روندة، تريڭا، إستا وميسة!</div>
             </div>
           </button>
 
@@ -465,6 +465,7 @@
     let inactivityTimer = null;
     let wakeLockSentinel = null;
     let isRedirecting = false;
+    let selectedGame = 'hez2'; // 'hez2' | 'ronda'
 
     function safeGetStorage(key) {
       try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -769,17 +770,18 @@
           const room = snap.val();
           currentRoomData = room;
 
-          if (room.activeGame === 'hez2' && !isRedirecting) {
+          if ((room.activeGame === 'hez2' || room.activeGame === 'ronda') && !isRedirecting) {
+            const targetPage = room.activeGame === 'ronda' ? 'ronda.html' : 'hez2.html';
             if (viewMode === 'tv') {
               isRedirecting = true;
-              window.location.href = `hez2.html?room=${encodeURIComponent(code)}&view=tv`;
+              window.location.href = `${targetPage}?room=${encodeURIComponent(code)}&view=tv`;
               return;
             } else {
               myPlayerId = getOrCreatePlayerId();
               const isJoinedPlayer = Boolean(room.players && room.players[myPlayerId]);
               if (isJoinedPlayer) {
                 isRedirecting = true;
-                window.location.href = `hez2.html?room=${encodeURIComponent(code)}&view=player&pid=${encodeURIComponent(myPlayerId)}`;
+                window.location.href = `${targetPage}?room=${encodeURIComponent(code)}&view=player&pid=${encodeURIComponent(myPlayerId)}`;
                 return;
               } else {
                 showToast('اللعبة بدأت بالفعل في هذه الغرفة، انتظر الجولة القادمة', 'error', 4000);
@@ -1014,11 +1016,7 @@
       document.getElementById('btnGuestLeaveBottom').classList.toggle('hidden', amHost);
 
       if (amHost) {
-        const launchBtn = document.getElementById('btnLaunchHez2');
-        launchBtn.disabled = playersArr.length < 2;
-        launchBtn.textContent = playersArr.length >= 2
-          ? `الدخول إلى لعبة هز 2 (${playersArr.length} لاعبين) 🚀`
-          : 'أضف لاعباً أو بوت للبدء (2 على الأقل)';
+        updateSelectedGameUI(playersArr.length);
       } else {
         document.getElementById('guestWaitingText').textContent = hostPlayer
           ? `في انتظار قائد الغرفة (${hostPlayer.avatar || '🦁'} ${hostPlayer.name}) لاختيار اللعبة...`
@@ -1026,17 +1024,59 @@
       }
     }
 
+    function updateSelectedGameUI(playerCount) {
+      const cardHez2 = document.getElementById('cardGameHez2');
+      const cardRonda = document.getElementById('cardGameRonda');
+      const badgeHez2 = document.getElementById('badgeGameHez2');
+      const badgeRonda = document.getElementById('badgeGameRonda');
+      const launchBtn = document.getElementById('btnLaunchHez2');
+
+      if (selectedGame === 'hez2') {
+        cardHez2.className = 'game-card-active rounded-2xl p-3.5 text-right flex flex-col justify-between gap-2 transition active:scale-95';
+        badgeHez2.className = 'px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black';
+        badgeHez2.textContent = 'محددة ✓';
+
+        cardRonda.className = 'game-card-soon rounded-2xl p-3.5 text-right flex flex-col justify-between gap-2 transition active:scale-95 !opacity-100';
+        badgeRonda.className = 'px-2 py-0.5 rounded-full bg-white/15 text-amber-200 text-[10px] font-bold';
+        badgeRonda.textContent = 'متاحة';
+
+        launchBtn.disabled = playerCount < 2;
+        launchBtn.textContent = playerCount >= 2
+          ? `الدخول إلى لعبة هز 2 (${playerCount} لاعبين) 🚀`
+          : 'أضف لاعباً أو بوت للبدء (2 على الأقل)';
+      } else {
+        cardRonda.className = 'game-card-active rounded-2xl p-3.5 text-right flex flex-col justify-between gap-2 transition active:scale-95';
+        badgeRonda.className = 'px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black';
+        badgeRonda.textContent = 'محددة ✓';
+
+        cardHez2.className = 'game-card-soon rounded-2xl p-3.5 text-right flex flex-col justify-between gap-2 transition active:scale-95 !opacity-100';
+        badgeHez2.className = 'px-2 py-0.5 rounded-full bg-white/15 text-amber-200 text-[10px] font-bold';
+        badgeHez2.textContent = 'متاحة';
+
+        const validRondaCount = playerCount === 2 || playerCount === 4;
+        launchBtn.disabled = !validRondaCount;
+        launchBtn.textContent = validRondaCount
+          ? `الدخول إلى لعبة الروندة (${playerCount === 4 ? 'فريقين 2 ضد 2' : 'لاعبان'}) 👑`
+          : 'الروندة تتطلب لاعبين (2) أو أربعة (4) فقط';
+      }
+    }
+
     async function launchHez2Game() {
       if (!rtdb || !activeRoomCode || !currentRoomData || currentRoomData.hostId !== myPlayerId) return;
       const playersArr = getPlayersArray(currentRoomData.players);
-      if (playersArr.length < 2) {
+
+      if (selectedGame === 'hez2' && playersArr.length < 2) {
         showToast('يجب وجود لاعبين على الأقل (أو أضف بوت) لبدء لعبة هز 2!', 'error');
+        return;
+      }
+      if (selectedGame === 'ronda' && playersArr.length !== 2 && playersArr.length !== 4) {
+        showToast('لعبة الروندة تُلعب بلاعبين (2) أو أربعة لاعبين (4) فقط!', 'error');
         return;
       }
 
       try {
         await getRoomRef(activeRoomCode).update({
-          activeGame: 'hez2',
+          activeGame: selectedGame,
           lastActivity: Date.now()
         });
       } catch (err) {
@@ -1107,6 +1147,18 @@
     document.getElementById('btnLaunchHez2').addEventListener('click', launchHez2Game);
     document.getElementById('btnMobileLeave').addEventListener('click', leaveRoomFromMobile);
     document.getElementById('btnGuestLeaveBottom').addEventListener('click', leaveRoomFromMobile);
+
+    document.getElementById('cardGameHez2').addEventListener('click', () => {
+      selectedGame = 'hez2';
+      const count = currentRoomData ? getPlayersArray(currentRoomData.players).length : 0;
+      updateSelectedGameUI(count);
+    });
+
+    document.getElementById('cardGameRonda').addEventListener('click', () => {
+      selectedGame = 'ronda';
+      const count = currentRoomData ? getPlayersArray(currentRoomData.players).length : 0;
+      updateSelectedGameUI(count);
+    });
 
     document.querySelectorAll('.soon-game-btn').forEach(btn => {
       btn.addEventListener('click', () => {
