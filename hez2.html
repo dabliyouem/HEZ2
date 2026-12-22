@@ -1412,7 +1412,8 @@
       if (cardsToPlay.length === 0) return;
 
       const firstCard = cardsToPlay[0];
-      if (!canPlayCard(firstCard, currentRoom)) return;
+      // التحقق من أن جميع الأوراق الملعوبة مطابقة قانونياً للطاولة (اللون المطلوب أو رقم الورقة العليا)
+      if (!cardsToPlay.every(c => canPlayCard(c, currentRoom))) return;
       if (cardsToPlay.length > 1) {
         if (!currentRoom.settings.comboPlay) return;
         if (!cardsToPlay.every(c => c.rank === firstCard.rank)) return;
@@ -1692,7 +1693,10 @@
           const chosen = playable.find(c => c.rank !== 7) || playable[0];
           let cardsToPlay = [chosen.id];
           if (room.settings.comboPlay) {
-            const sameRank = currentPlayer.hand.filter(c => c.id !== chosen.id && c.rank === chosen.rank);
+            // لا يدمج البوت إلا الأوراق المطابقة قانونياً للطاولة أيضاً
+            const sameRank = currentPlayer.hand.filter(
+              c => c.id !== chosen.id && c.rank === chosen.rank && canPlayCard(c, room)
+            );
             cardsToPlay = [chosen.id, ...sameRank.map(c => c.id)];
           }
           let chosenSuit = chosen.suit;
@@ -2078,14 +2082,8 @@
 
       handContainer.innerHTML = me.hand.map(card => {
         const isSel = selectedComboCardIds.includes(card.id);
-        let playable = false;
-        if (isMyTurn) {
-          if (firstSel) {
-            playable = isSel || (room.settings.comboPlay && card.rank === firstSel.rank);
-          } else {
-            playable = canPlayCard(card, room);
-          }
-        }
+        // لا تضيء ولا تتفعل إلا الأوراق القانونية فعلاً حسب اللون أو الرقم المطلوب على الطاولة
+        const playable = isMyTurn && canPlayCard(card, room);
         const cls = isSel ? 'selected-combo' : (playable ? 'playable' : (isMyTurn ? 'unplayable' : ''));
         return renderCardHTML(card, 'md', cls);
       }).join('');
@@ -2094,7 +2092,7 @@
         el.addEventListener('click', () => {
           const cid = el.dataset.cardId;
           const cardObj = me.hand.find(c => c.id === cid);
-          if (!cardObj || !isMyTurn) return;
+          if (!cardObj || !isMyTurn || !canPlayCard(cardObj, currentRoom)) return;
 
           if (selectedComboCardIds.includes(cid)) {
             const firstSelectedCard = me.hand.find(c => c.id === selectedComboCardIds[0]) || cardObj;
@@ -2104,7 +2102,7 @@
 
           if (selectedComboCardIds.length === 0) {
             selectedComboCardIds = [cid];
-          } else if (room.settings.comboPlay && firstSel && cardObj.rank === firstSel.rank) {
+          } else if (room.settings.comboPlay && firstSel && cardObj.rank === firstSel.rank && canPlayCard(cardObj, currentRoom)) {
             selectedComboCardIds.push(cid);
           } else {
             selectedComboCardIds = [cid];
