@@ -105,6 +105,13 @@
       border-radius: 14px;
     }
 
+    .karta-card.card-pro-center {
+      width: 144px;
+      height: 218px;
+      border-radius: 15px;
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(245, 197, 66, 0.35), inset 0 0 0 2px #fdfaf0;
+    }
+
     .karta-card.card-sm {
       width: 66px;
       height: 102px;
@@ -113,25 +120,22 @@
 
     .karta-card.playable {
       cursor: pointer;
-      transform: translateY(-10px);
+      transform: translateY(-8px);
       border-color: #f5c542;
-      box-shadow: 0 12px 24px rgba(245, 197, 66, 0.4), 0 0 0 2px #f5c542;
-    }
-    .karta-card.playable:hover {
-      transform: translateY(-16px) scale(1.03);
+      box-shadow: 0 10px 22px rgba(245, 197, 66, 0.38), 0 0 0 2px #f5c542;
     }
 
     .karta-card.selected-combo {
       cursor: pointer;
       transform: translateY(-24px) scale(1.06) !important;
-      border-color: #38bdf8 !important;
-      box-shadow: 0 16px 32px rgba(56, 189, 248, 0.65), 0 0 0 3px #38bdf8 !important;
-      z-index: 15;
+      border-color: #fef08a !important;
+      box-shadow: 0 18px 34px rgba(245, 197, 66, 0.65), 0 0 0 3px #f5c542 !important;
+      z-index: 20;
     }
 
     .karta-card.unplayable {
-      opacity: 0.55;
-      filter: saturate(0.75);
+      opacity: 0.48;
+      filter: saturate(0.65);
       cursor: not-allowed;
     }
 
@@ -197,6 +201,36 @@
       animation: emoteFloatUp 2.6s ease-out forwards;
     }
 
+    /* ================= PRO MOBILE PHONE UI STYLES ================= */
+    .pro-mobile-felt {
+      background: radial-gradient(circle at 50% 35%, #165f33 0%, #0d4222 65%, #072914 100%);
+    }
+
+    .pro-hand-carousel {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scroll-behavior: smooth;
+    }
+    .pro-hand-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pro-hand-fade {
+      mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+    }
+
+    @keyframes turnScreenPulse {
+      0% { box-shadow: inset 0 0 0 0 rgba(245, 197, 66, 0); }
+      30% { box-shadow: inset 0 0 0 5px rgba(245, 197, 66, 0.95), inset 0 0 36px rgba(245, 197, 66, 0.45); }
+      100% { box-shadow: inset 0 0 0 0 rgba(245, 197, 66, 0); }
+    }
+    .turn-screen-pulse {
+      animation: turnScreenPulse 1.1s ease-out;
+    }
+
     .hand-scroll::-webkit-scrollbar { height: 6px; }
     .hand-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 99px; }
     .hand-scroll::-webkit-scrollbar-thumb { background: rgba(245, 197, 66, 0.45); border-radius: 99px; }
@@ -209,7 +243,7 @@
 </head>
 <body class="flex flex-col min-h-screen relative">
 
-  <!-- Floating Top-Right Pill (No Top Header): Red Exit/New-Room Icon + Room Code + Mute Toggle -->
+  <!-- Floating Top-Right Pill (Table & Phone Lobby/Join): Red Exit/New-Room Icon + Room Code + Mute Toggle -->
   <div id="floatingRoomControls" class="hidden fixed top-4 right-4 z-40 flex items-center gap-2">
     <div class="flex items-center gap-2.5 bg-black/35 backdrop-blur-md border border-white/15 rounded-full py-1.5 px-2.5 shadow-lg">
       <!-- Red Exit / New Room Icon -->
@@ -241,7 +275,7 @@
   <!-- Main Content Container -->
   <main class="flex-1 w-full flex flex-col justify-center">
 
-    <!-- ================= VIEW 1: PURE DISPLAY TABLE — LOBBY (AUTO-OPEN ON BROWSER) ================= -->
+    <!-- ================= VIEW 1: PURE DISPLAY TABLE — LOBBY (UNCHANGED) ================= -->
     <section id="viewTableLobby" class="hidden w-full min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-20 pb-6">
       <div class="flex-1 flex flex-col items-center justify-center gap-6 max-w-4xl mx-auto w-full text-center">
 
@@ -296,7 +330,7 @@
       </div>
     </section>
 
-    <!-- ================= VIEW 2: PURE DISPLAY TABLE — ACTIVE GAMEPLAY ================= -->
+    <!-- ================= VIEW 2: PURE DISPLAY TABLE — ACTIVE GAMEPLAY (UNCHANGED) ================= -->
     <section id="viewTableGame" class="hidden w-full min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-16 pb-5">
 
       <!-- Center Event Banner, Timer & +2 Penalty -->
@@ -395,10 +429,10 @@
     </section>
 
     <!-- ================= VIEW 4: PHONE PLAYER & HOST CONTROLLER ================= -->
-    <section id="viewPlayer" class="hidden w-full max-w-lg mx-auto min-h-screen flex flex-col justify-between p-4 pt-20 pb-5 gap-3">
+    <section id="viewPlayer" class="hidden w-full max-w-lg mx-auto min-h-screen flex flex-col justify-between">
 
       <!-- A) LOBBY STATE ON PHONE (HOST CONTROLS vs GUEST WAITING) -->
-      <div id="playerLobbyBox" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <div id="playerLobbyBox" class="hidden flex-1 flex flex-col justify-between gap-4 p-4 pt-20 pb-5">
         <div class="space-y-3">
           <!-- Identity & Role Header -->
           <div class="glass-panel rounded-3xl p-4 text-center space-y-1.5">
@@ -489,73 +523,128 @@
       </div>
 
       <!-- B) FINISHED EARLY STATE (SPECTATING) -->
-      <div id="playerFinishedBox" class="hidden glass-panel rounded-3xl p-7 text-center space-y-3 border-2 border-amber-400 my-auto">
-        <div class="text-5xl">🏅</div>
-        <h2 class="text-2xl font-black text-amber-300" id="playerFinishedRankText">أنهيت أوراقك!</h2>
-        <p class="text-sm text-white/85">
-          اللعبة ما زالت مستمرة بين باقي اللاعبين لتحديد الترتيب النهائي...
-        </p>
+      <div id="playerFinishedBox" class="hidden p-4 pt-20 my-auto">
+        <div class="glass-panel rounded-3xl p-7 text-center space-y-3 border-2 border-amber-400">
+          <div class="text-5xl">🏅</div>
+          <h2 class="text-2xl font-black text-amber-300" id="playerFinishedRankText">أنهيت أوراقك!</h2>
+          <p class="text-sm text-white/85">
+            اللعبة ما زالت مستمرة بين باقي اللاعبين لتحديد الترتيب النهائي...
+          </p>
+        </div>
       </div>
 
-      <!-- C) ACTIVE GAMEPLAY STATE ON PHONE -->
-      <div id="playerGameBox" class="hidden flex-1 flex flex-col justify-between gap-3">
-        <div class="space-y-3">
-          <!-- Turn Status Banner -->
-          <div id="playerTurnBanner" class="rounded-2xl p-3.5 text-center font-black text-base transition-all border">
-            بانتظار دورك...
+      <!-- C) PRO MOBILE IN-GAME VIEW (100dvh, ZERO PAGE SCROLL) -->
+      <div id="playerGameBox" class="hidden pro-mobile-felt h-[100dvh] w-full flex flex-col justify-between overflow-hidden relative px-3 pt-2.5 pb-3">
+
+        <!-- 1. COMPACT TOP STATUS STRIP -->
+        <div class="flex items-center justify-between gap-2 z-20 shrink-0">
+          <!-- Player Identity + Room Code + Exit -->
+          <div class="flex items-center gap-1.5 bg-black/35 backdrop-blur-md border border-white/15 rounded-full py-1 px-2">
+            <button id="btnProExit" class="w-7 h-7 rounded-full bg-red-600/90 hover:bg-red-500 text-white flex items-center justify-center transition active:scale-90" title="خروج">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+              </svg>
+            </button>
+            <span id="proTopAvatar" class="text-base leading-none">🦁</span>
+            <span id="proTopName" class="text-xs font-extrabold text-white max-w-[70px] truncate">---</span>
+            <span id="proTopRoomCode" class="text-[10px] font-black tracking-wider text-amber-300 bg-black/40 px-1.5 py-0.5 rounded-full">----</span>
           </div>
 
-          <!-- KARTA! / Catch Opponent Bar -->
-          <div id="playerKartaBar" class="hidden flex items-center justify-center gap-2"></div>
+          <!-- Center Turn Indicator Pill + Timer -->
+          <div id="proTurnPill" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-full text-xs font-black border truncate transition-all">
+            <span>⏳ بانتظار الدور</span>
+          </div>
 
-          <!-- Mini Table Info -->
-          <div class="glass-panel rounded-2xl p-3 flex items-center gap-3">
-            <div id="playerMiniTopCard"></div>
-            <div class="text-right flex-1 min-w-0">
-              <div class="text-[11px] text-white/75">اللون المطلوب الآن</div>
-              <div id="playerActiveSuitLabel" class="text-sm font-extrabold text-amber-300 flex items-center gap-1.5 mt-0.5"></div>
-              <div id="playerLastEvent" class="text-[11px] text-white/80 mt-1 line-clamp-2"></div>
+          <!-- Emote Drawer Toggle & Mute -->
+          <div class="flex items-center gap-1.5">
+            <button id="btnToggleEmotes" class="w-8 h-8 rounded-full bg-black/35 hover:bg-amber-400/25 border border-white/15 text-base flex items-center justify-center transition active:scale-90" title="تفاعلات سريعة">
+              💬
+            </button>
+            <button id="btnProMute" class="w-8 h-8 rounded-full bg-black/35 hover:bg-black/50 border border-white/15 text-amber-300 text-sm flex items-center justify-center transition active:scale-90" title="الصوت">
+              🔊
+            </button>
+          </div>
+        </div>
+
+        <!-- FLOATING EMOTES DRAWER (TOGGLED BY 💬) -->
+        <div id="proEmotesDrawer" class="hidden absolute top-14 left-3 right-3 z-30 glass-panel rounded-2xl p-2.5 shadow-2xl border border-amber-400/40">
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/40 hover:bg-amber-400/25 border border-white/15 text-base transition active:scale-90" data-emote="😂">😂</button>
+            <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/40 hover:bg-amber-400/25 border border-white/15 text-base transition active:scale-90" data-emote="🔥">🔥</button>
+            <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/40 hover:bg-amber-400/25 border border-white/15 text-base transition active:scale-90" data-emote="😱">😱</button>
+            <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/40 hover:bg-amber-400/25 border border-white/15 text-base transition active:scale-90" data-emote="👏">👏</button>
+            <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/40 hover:bg-amber-400/25 border border-white/15 text-xs font-extrabold text-amber-300 transition active:scale-90" data-emote="هز! 😈">هز!</button>
+            <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/40 hover:bg-amber-400/25 border border-white/15 text-xs font-extrabold text-sky-300 transition active:scale-90" data-emote="زرب علينا! ⏱️">زرب علينا!</button>
+            <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/40 hover:bg-amber-400/25 border border-white/15 text-xs font-extrabold text-emerald-300 transition active:scale-90" data-emote="مبروك 👏">مبروك</button>
+          </div>
+        </div>
+
+        <!-- FLOATING KARTA! / CATCH OPPONENT BAR -->
+        <div id="playerKartaBar" class="hidden z-20 flex items-center justify-center gap-2 pt-1.5 shrink-0"></div>
+
+        <!-- 2. LARGE CENTER TABLE CARD AREA -->
+        <div class="flex-1 flex flex-col items-center justify-center relative min-h-0 py-1">
+          <!-- Pulsing +2 Penalty Stack Badge -->
+          <div id="proPenaltyBadge" class="hidden mb-2 px-4 py-1 rounded-full bg-red-600 text-white font-black text-sm shadow-xl border-2 border-red-300 animate-bounce">
+            ⚠️ عقوبة هز +2!
+          </div>
+
+          <!-- Large Played Card + Side/Bottom Info -->
+          <div class="flex items-center justify-center gap-4">
+            <!-- Large Center Top Played Card -->
+            <div id="proCenterCardSlot" class="relative flex items-center justify-center min-w-[144px] min-h-[218px]">
+              <!-- Rendered at card-pro-center size -->
+            </div>
+
+            <!-- Active Suit & Deck Count Stack -->
+            <div class="flex flex-col items-center gap-2.5">
+              <div class="flex flex-col items-center bg-black/35 border border-amber-300/45 rounded-2xl px-3 py-2 shadow-lg min-w-[78px]">
+                <span class="text-[10px] font-bold text-white/70 mb-1">اللون المطلوب</span>
+                <div id="proActiveSuitIcon" class="w-9 h-9"></div>
+                <span id="proActiveSuitName" class="text-[11px] font-black text-amber-300 mt-0.5">الذهب</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 bg-black/35 border border-white/15 rounded-full px-3 py-1 text-xs font-black text-white/90">
+                <span>🃏</span>
+                <span id="proDeckCountPill">40</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. PRO HORIZONTAL SWIPEABLE HAND CAROUSEL -->
+        <div class="shrink-0 flex flex-col gap-1">
+          <!-- Hand Header: Card Count + Double-Tap Hint / Floating Combo Pill -->
+          <div class="flex items-center justify-between px-1 min-h-[28px]">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-black/40 border border-amber-300/35 text-xs font-black text-amber-300">
+                أوراقك: <span id="playerHandCount">0</span>
+              </span>
+              <span id="proSwipeHint" class="text-[11px] text-white/70 font-semibold">اسحب يميناً أو يساراً</span>
+            </div>
+
+            <!-- Dynamic Action Hint / Combo Throw Pill -->
+            <div id="proTapHintSlot" class="flex items-center">
+              <!-- Shows "اضغط مرة أخرى للرمي" or "رمي المجموعة (2)" button -->
             </div>
           </div>
 
-          <!-- Player's Hand -->
-          <div class="glass-panel rounded-3xl p-3.5">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-sm font-extrabold text-amber-300">أوراقك (<span id="playerHandCount">0</span>)</span>
-              <span id="playerComboHint" class="text-[11px] text-white/75">اضغط على الورقة المضيئة للعبها</span>
-            </div>
-
-            <div id="playerHandContainer" class="hand-scroll flex items-end gap-2 overflow-x-auto pt-7 pb-2.5 px-1 min-h-[186px]">
+          <!-- Swipeable Hand Carousel -->
+          <div class="pro-hand-fade w-full">
+            <div id="playerHandContainer" class="pro-hand-carousel flex items-end gap-2.5 pt-8 pb-2 px-4 min-h-[184px]">
               <!-- Cards rendered here -->
             </div>
           </div>
         </div>
 
-        <!-- Bottom Thumb-Friendly Action Buttons -->
-        <div class="flex gap-2.5 pt-1">
-          <button id="btnPlaySelected" class="hidden gold-btn flex-1 py-3.5 rounded-2xl text-base font-black flex items-center justify-center gap-1.5 shadow-xl">
-            <span>🚀</span>
-            <span id="btnPlaySelectedText">ارمِ الورقة</span>
-          </button>
-
-          <button id="btnPlayerDraw" class="emerald-btn flex-1 py-3.5 rounded-2xl text-base font-black flex items-center justify-center gap-2 shadow-xl">
+        <!-- 4. BOTTOM DRAW BUTTON (ONE-HANDED THUMB REACH) -->
+        <div class="shrink-0 pt-1">
+          <button id="btnPlayerDraw" class="emerald-btn w-full py-3.5 rounded-2xl text-base font-black flex items-center justify-center gap-2 shadow-2xl transition-all active:scale-[0.98]">
             <span class="text-xl">🃏</span>
             <span id="btnPlayerDrawText">سحب ورقة</span>
           </button>
         </div>
-      </div>
 
-      <!-- Quick Emotes & Moroccan Phrases Bar -->
-      <div id="playerEmoteBar" class="hidden glass-panel rounded-2xl p-2.5">
-        <div class="flex flex-wrap items-center justify-center gap-1.5">
-          <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/30 hover:bg-amber-400/25 border border-white/15 text-sm font-bold transition active:scale-90" data-emote="😂">😂</button>
-          <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/30 hover:bg-amber-400/25 border border-white/15 text-sm font-bold transition active:scale-90" data-emote="🔥">🔥</button>
-          <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/30 hover:bg-amber-400/25 border border-white/15 text-sm font-bold transition active:scale-90" data-emote="😱">😱</button>
-          <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/30 hover:bg-amber-400/25 border border-white/15 text-sm font-bold transition active:scale-90" data-emote="👏">👏</button>
-          <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/30 hover:bg-amber-400/25 border border-white/15 text-xs font-extrabold text-amber-300 transition active:scale-90" data-emote="هز! 😈">هز!</button>
-          <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/30 hover:bg-amber-400/25 border border-white/15 text-xs font-extrabold text-sky-300 transition active:scale-90" data-emote="زرب علينا! ⏱️">زرب علينا!</button>
-          <button class="emote-btn px-2.5 py-1.5 rounded-xl bg-black/30 hover:bg-amber-400/25 border border-white/15 text-xs font-extrabold text-emerald-300 transition active:scale-90" data-emote="مبروك 👏">مبروك</button>
-        </div>
       </div>
 
     </section>
@@ -783,6 +872,7 @@
     function getCardCenterArtwork(card, size) {
       const suit = SUITS[card.suit];
       const rank = card.rank;
+      const isLarge = (size === 'lg' || size === 'pro');
 
       if (size === 'sm') {
         return `<div class="w-full h-full flex items-center justify-center"><div class="w-8 h-8">${suit.svg}</div></div>`;
@@ -794,9 +884,9 @@
         return `
           <div class="w-full h-full flex flex-col items-center justify-center px-2">
             <div class="w-full py-2 px-1 rounded-xl border-2 flex flex-col items-center justify-center gap-0.5 shadow-inner" style="background:${ringBg}; border-color:${suit.color}">
-              <div class="${size === 'lg' ? 'text-4xl' : 'text-2xl'} leading-none">${courtIcon}</div>
-              <div class="${size === 'lg' ? 'w-10 h-10' : 'w-7 h-7'}">${suit.svg}</div>
-              <span class="${size === 'lg' ? 'text-xs' : 'text-[10px]'} font-black" style="color:${suit.color}">${RANK_LABELS[rank]}</span>
+              <div class="${isLarge ? 'text-4xl' : 'text-2xl'} leading-none">${courtIcon}</div>
+              <div class="${isLarge ? 'w-10 h-10' : 'w-7 h-7'}">${suit.svg}</div>
+              <span class="${isLarge ? 'text-xs' : 'text-[10px]'} font-black" style="color:${suit.color}">${RANK_LABELS[rank]}</span>
             </div>
           </div>
         `;
@@ -805,13 +895,13 @@
       if (rank === 1) {
         return `
           <div class="w-full h-full flex flex-col items-center justify-center">
-            <div class="${size === 'lg' ? 'w-20 h-20' : 'w-14 h-14'} drop-shadow-sm">${suit.svg}</div>
+            <div class="${isLarge ? 'w-20 h-20' : 'w-14 h-14'} drop-shadow-sm">${suit.svg}</div>
             <span class="text-[10px] font-black mt-0.5" style="color:${suit.color}">الآص</span>
           </div>
         `;
       }
 
-      const pipSize = size === 'lg' ? 'w-7 h-7' : 'w-5 h-5';
+      const pipSize = isLarge ? 'w-7 h-7' : 'w-5 h-5';
       const pip = `<div class="${pipSize}">${suit.svg}</div>`;
       const pipFlip = `<div class="${pipSize} rotate-180">${suit.svg}</div>`;
 
@@ -826,8 +916,8 @@
     function renderCardHTML(card, size = 'md', extraClass = '') {
       const suit = SUITS[card.suit];
       const rankNum = card.rank;
-      const sizeClass = size === 'lg' ? 'card-lg' : (size === 'sm' ? 'card-sm' : '');
-      const numSize = size === 'sm' ? 'text-[11px]' : (size === 'lg' ? 'text-lg' : 'text-sm');
+      const sizeClass = size === 'lg' ? 'card-lg' : (size === 'pro' ? 'card-pro-center' : (size === 'sm' ? 'card-sm' : ''));
+      const numSize = size === 'sm' ? 'text-[11px]' : ((size === 'lg' || size === 'pro') ? 'text-lg' : 'text-sm');
 
       const specialBadge = rankNum === 2
         ? `<span class="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black shadow">+2</span>`
@@ -1056,6 +1146,13 @@
       }
     }
 
+    function syncMuteIcons() {
+      const icon = isMuted ? '🔇' : '🔊';
+      document.getElementById('muteBtn').textContent = icon;
+      const proMute = document.getElementById('btnProMute');
+      if (proMute) proMute.textContent = icon;
+    }
+
     // ==========================================
     // 4. APPLICATION STATE
     // ==========================================
@@ -1075,6 +1172,7 @@
     let lastPlayedActionTimestamp = 0;
     let lastEmoteTimestamp = 0;
     let lastDiscardCardId = null;
+    let lastProCenterCardId = null;
 
     function getOrCreatePlayerId() {
       try {
@@ -1094,7 +1192,7 @@
       try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     }
 
-    function showToast(msg, type = 'info', duration = 3200) {
+    function showToast(msg, type = 'info', duration = 3000) {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
       const bg = type === 'error'
@@ -1129,6 +1227,14 @@
       el.classList.remove('shake-screen');
       void el.offsetWidth;
       el.classList.add('shake-screen');
+    }
+
+    function triggerProTurnPulse() {
+      const el = document.getElementById('playerGameBox');
+      if (!el || el.classList.contains('hidden')) return;
+      el.classList.remove('turn-screen-pulse');
+      void el.offsetWidth;
+      el.classList.add('turn-screen-pulse');
     }
 
     function spawnFloatingEmote(playerId, text) {
@@ -1261,7 +1367,6 @@
       document.getElementById('expiredOverlay').classList.add('hidden');
       document.getElementById('victoryModal').classList.add('hidden');
 
-      // Run 1-hour global cleanup sweep in background
       cleanupInactiveRooms();
 
       const code = generateRoomCode();
@@ -1342,7 +1447,7 @@
           currentRoomData = null;
           document.getElementById('expiredOverlay').classList.remove('hidden');
         }
-      }, 120000); // Check every 2 minutes
+      }, 120000);
     }
 
     // ==========================================
@@ -1404,7 +1509,6 @@
           };
           const updatedPlayers = [...room.players, newPlayer];
 
-          // First human player becomes Room Host (👑)
           const hasHumanHost = room.hostId && updatedPlayers.some(p => p.id === room.hostId && !p.isBot);
           const nextHostId = hasHumanHost ? room.hostId : myPlayerId;
 
@@ -1554,7 +1658,6 @@
       const activeRemaining = updatedPlayers.filter(p => !finishedOrder.includes(p.id));
       const nowTs = Date.now();
 
-      // Round ends only when 1 player remains with cards
       if (activeRemaining.length <= 1) {
         if (activeRemaining.length === 1) finishedOrder.push(activeRemaining[0].id);
 
@@ -1723,7 +1826,7 @@
     }
 
     // ==========================================
-    // 8. TURN TIMER & AI BOT LOOP (TABLE AUTHORITATIVE)
+    // 8. TURN TIMER & AI BOT LOOP
     // ==========================================
     function syncTurnTimer(room) {
       if (turnTimerInterval) clearInterval(turnTimerInterval);
@@ -1761,6 +1864,13 @@
             if (activePlayer && !isPlayerFinished(activePlayer.id, currentRoomData.finishedOrder)) {
               executeDrawCards(activePlayer.id, true);
             }
+          }
+        } else if (deviceMode === 'player') {
+          const cur = currentRoomData.players[currentRoomData.currentTurnIndex];
+          const isMyTurn = cur && cur.id === myPlayerId;
+          const timerEl = document.getElementById('proTurnTimerSpan');
+          if (timerEl && isMyTurn) {
+            timerEl.textContent = `⏱️ ${remainSec}ث`;
           }
         }
       };
@@ -1859,6 +1969,7 @@
       );
     }
 
+    // TABLE RENDERER (100% UNCHANGED)
     function renderTableUI(room) {
       document.getElementById('floatingRoomCode').textContent = room.code;
       const roundBadge = document.getElementById('floatingRoundBadge');
@@ -1974,6 +2085,7 @@
       }
     }
 
+    // PRO MOBILE PHONE RENDERER
     function renderPlayerUI(room) {
       document.getElementById('floatingRoomCode').textContent = room.code;
       const me = room.players.find(p => p.id === myPlayerId);
@@ -1988,13 +2100,13 @@
       const lobbyBox = document.getElementById('playerLobbyBox');
       const finBox = document.getElementById('playerFinishedBox');
       const gameBox = document.getElementById('playerGameBox');
-      const emoteBar = document.getElementById('playerEmoteBar');
+      const floatingControls = document.getElementById('floatingRoomControls');
 
       if (room.status === 'lobby') {
+        floatingControls.classList.remove('hidden');
         lobbyBox.classList.remove('hidden');
         finBox.classList.add('hidden');
         gameBox.classList.add('hidden');
-        emoteBar.classList.add('hidden');
 
         document.getElementById('phoneMyAvatar').textContent = me.avatar;
         document.getElementById('phoneMyName').textContent = me.name;
@@ -2026,7 +2138,6 @@
           btn.addEventListener('click', () => hostRemovePlayer(btn.dataset.pid));
         });
 
-        // Show Host Control Panel vs Guest Read-Only Panel
         document.getElementById('hostControlPanel').classList.toggle('hidden', !amHost);
         document.getElementById('hostStartFooter').classList.toggle('hidden', !amHost);
         document.getElementById('guestReadOnlyPanel').classList.toggle('hidden', amHost);
@@ -2060,10 +2171,10 @@
       }
 
       lobbyBox.classList.add('hidden');
-      emoteBar.classList.remove('hidden');
 
       const myFinishRank = room.finishedOrder.indexOf(me.id);
       if (myFinishRank !== -1) {
+        floatingControls.classList.remove('hidden');
         finBox.classList.remove('hidden');
         gameBox.classList.add('hidden');
         const medal = myFinishRank === 0 ? '🥇' : myFinishRank === 1 ? '🥈' : myFinishRank === 2 ? '🥉' : '🏅';
@@ -2071,48 +2182,60 @@
         return;
       }
 
+      // ACTIVE PRO MOBILE GAMEPLAY
+      floatingControls.classList.add('hidden');
       finBox.classList.add('hidden');
       gameBox.classList.remove('hidden');
+
+      document.getElementById('proTopAvatar').textContent = me.avatar;
+      document.getElementById('proTopName').textContent = me.name;
+      document.getElementById('proTopRoomCode').textContent = room.code;
 
       const currentPlayer = room.players[room.currentTurnIndex];
       const isMyTurn = currentPlayer && currentPlayer.id === me.id && room.status === 'playing';
 
+      // Haptic vibration + Golden screen pulse + Chime on turn transition
       const turnMarker = `${room.lastMoveTimestamp}_${room.currentTurnIndex}`;
       if (isMyTurn && lastPlayedTurnMarker !== turnMarker) {
         lastPlayedTurnMarker = turnMarker;
         selectedComboCardIds = [];
         playSound('turn');
-        if (navigator.vibrate) navigator.vibrate(room.pendingDraw > 0 ? [120, 60, 120] : 120);
+        triggerProTurnPulse();
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate([140, 70, 140]);
+          }
+        } catch (e) {}
       } else if (!isMyTurn) {
         selectedComboCardIds = [];
       }
 
       selectedComboCardIds = selectedComboCardIds.filter(id => me.hand.some(c => c.id === id));
 
-      const banner = document.getElementById('playerTurnBanner');
+      // 1. Compact Turn Indicator Pill
+      const turnPill = document.getElementById('proTurnPill');
       if (isMyTurn) {
-        banner.className = 'rounded-2xl p-3.5 text-center font-black text-base transition-all border-2 border-amber-400 bg-amber-400/20 text-amber-300 shadow-lg';
-        banner.textContent = room.pendingDraw > 0
-          ? (room.settings.stackPlus2
-            ? `🔥 دورك الآن! ضع (2) أو اسحب ${room.pendingDraw} أوراق`
-            : `🔥 دورك الآن! اسحب ${room.pendingDraw} أوراق`)
-          : '✨ دورك الآن! العب ورقة';
+        const remainSec = room.settings.turnTimer && room.turnDeadline
+          ? Math.max(0, Math.ceil((room.turnDeadline - Date.now()) / 1000))
+          : null;
+        turnPill.className = 'flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-full text-xs font-black border-2 border-amber-300 bg-amber-400/25 text-amber-200 shadow-[0_0_16px_rgba(245,197,66,0.45)] truncate';
+        turnPill.innerHTML = `<span>✨ دورك الآن</span>${remainSec !== null ? `<span id="proTurnTimerSpan" class="px-1.5 py-0.5 rounded-full bg-black/40 text-amber-300 text-[10px]">⏱️ ${remainSec}ث</span>` : ''}`;
       } else {
-        banner.className = 'rounded-2xl p-3 text-center font-bold text-sm transition-all border border-white/15 bg-black/30 text-white/85';
-        banner.textContent = `⏳ بانتظار دور ${currentPlayer ? currentPlayer.name : '...'}`;
+        turnPill.className = 'flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-full text-xs font-bold border border-white/15 bg-black/35 text-white/80 truncate';
+        turnPill.innerHTML = `<span>⏳ دور ${currentPlayer ? currentPlayer.name : '...'}</span>`;
       }
 
-      // KARTA! / Catch Opponent Bar
+      // Floating KARTA! / Catch Opponent Bar
       const kartaBar = document.getElementById('playerKartaBar');
       const vulnerable = room.players.filter(p => p.kartaPending && !isPlayerFinished(p.id, room.finishedOrder));
       if (me.kartaPending) {
         kartaBar.classList.remove('hidden');
-        kartaBar.innerHTML = `<button id="btnSayKarta" class="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-lg shadow-xl border-2 border-red-300 animate-pulse">✋ كارتا! (اضغط بسرعة)</button>`;
+        kartaBar.innerHTML = `<button id="btnSayKarta" class="w-full py-2.5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-base shadow-xl border-2 border-red-300 animate-pulse">✋ كارتا! (اضغط بسرعة)</button>`;
         document.getElementById('btnSayKarta').addEventListener('click', () => declareKartaSafe(me.id));
       } else if (vulnerable.length > 0) {
         kartaBar.classList.remove('hidden');
         kartaBar.innerHTML = vulnerable.map(vp => `
-          <button class="catch-karta-btn flex-1 py-2.5 px-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg border-2 border-amber-200 animate-bounce" data-target="${vp.id}">
+          <button class="catch-karta-btn flex-1 py-2 px-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg border-2 border-amber-200 animate-bounce" data-target="${vp.id}">
             🚨 صيدو! ${vp.name} (+2)
           </button>
         `).join('');
@@ -2124,20 +2247,54 @@
         kartaBar.innerHTML = '';
       }
 
+      // 2. LARGE Center Table Card Area
+      const proPenalty = document.getElementById('proPenaltyBadge');
+      if (room.pendingDraw > 0) {
+        proPenalty.classList.remove('hidden');
+        proPenalty.textContent = `⚠️ عقوبة هز +${room.pendingDraw}!`;
+      } else {
+        proPenalty.classList.add('hidden');
+      }
+
       const topCard = room.discardPile[room.discardPile.length - 1];
-      document.getElementById('playerMiniTopCard').innerHTML = topCard ? renderCardHTML(topCard, 'sm') : '';
+      const proCenterSlot = document.getElementById('proCenterCardSlot');
+      if (topCard) {
+        const animCls = topCard.id !== lastProCenterCardId ? 'animate-card-fly' : '';
+        lastProCenterCardId = topCard.id;
+        proCenterSlot.innerHTML = renderCardHTML(topCard, 'pro', animCls);
+      }
 
       const suit = SUITS[room.activeSuit] || SUITS.oros;
-      document.getElementById('playerActiveSuitLabel').innerHTML = `<span class="w-5 h-5 inline-block">${suit.svg}</span><span>${suit.name}</span>`;
-      document.getElementById('playerLastEvent').textContent = room.lastEvent || '';
+      document.getElementById('proActiveSuitIcon').innerHTML = suit.svg;
+      document.getElementById('proActiveSuitName').textContent = suit.shortName;
+      document.getElementById('proDeckCountPill').textContent = room.drawPile.length;
 
-      document.getElementById('playerComboHint').textContent = room.settings.comboPlay
-        ? 'اختر ورقة أو أكثر من نفس الرقم ثم ارمِ'
-        : 'اضغط على الورقة المضيئة للعبها';
-
+      // 3. Pro Horizontal Swipeable Hand Carousel + Double-Tap to Play
       document.getElementById('playerHandCount').textContent = me.hand.length;
       const handContainer = document.getElementById('playerHandContainer');
       const firstSel = selectedComboCardIds.length > 0 ? me.hand.find(c => c.id === selectedComboCardIds[0]) : null;
+
+      // Dynamic Tap Hint / Combo Throw Pill
+      const hintSlot = document.getElementById('proTapHintSlot');
+      if (isMyTurn && selectedComboCardIds.length > 1) {
+        hintSlot.innerHTML = `
+          <button id="btnProThrowCombo" class="gold-btn px-3 py-1 rounded-full text-xs font-black shadow-lg animate-pulse">
+            🚀 رمي المجموعة (${selectedComboCardIds.length})
+          </button>
+        `;
+        document.getElementById('btnProThrowCombo').addEventListener('click', () => {
+          if (!firstSel) return;
+          triggerPlayOrSuitModal(me.id, [...selectedComboCardIds], firstSel.rank);
+        });
+      } else if (isMyTurn && selectedComboCardIds.length === 1) {
+        hintSlot.innerHTML = `
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/60 text-[11px] font-black text-amber-200 animate-pulse">
+            اضغط مرة أخرى للرمي 👆
+          </span>
+        `;
+      } else {
+        hintSlot.innerHTML = '';
+      }
 
       handContainer.innerHTML = me.hand.map(card => {
         const isSel = selectedComboCardIds.includes(card.id);
@@ -2149,47 +2306,47 @@
             playable = canPlayCard(card, room);
           }
         }
-        const cls = isSel ? 'selected-combo' : (playable ? 'playable' : 'unplayable');
+        const cls = isSel ? 'selected-combo' : (playable ? 'playable' : (isMyTurn ? 'unplayable' : ''));
         return renderCardHTML(card, 'md', cls);
       }).join('');
 
+      // Double-Tap to Play Interaction (safe from accidental swipe plays)
       handContainer.querySelectorAll('.karta-card.playable, .karta-card.selected-combo').forEach(el => {
         el.addEventListener('click', () => {
           const cid = el.dataset.cardId;
           const cardObj = me.hand.find(c => c.id === cid);
-          if (!cardObj) return;
+          if (!cardObj || !isMyTurn) return;
 
-          if (!room.settings.comboPlay) {
-            triggerPlayOrSuitModal(me.id, [cid], cardObj.rank);
+          // SECOND TAP on an already selected card => IMMEDIATELY THROW!
+          if (selectedComboCardIds.includes(cid)) {
+            const firstSelectedCard = me.hand.find(c => c.id === selectedComboCardIds[0]) || cardObj;
+            triggerPlayOrSuitModal(me.id, [...selectedComboCardIds], firstSelectedCard.rank);
             return;
           }
 
-          if (selectedComboCardIds.includes(cid)) {
-            selectedComboCardIds = selectedComboCardIds.filter(id => id !== cid);
-          } else {
+          // FIRST TAP => Select / Raise card smoothly
+          if (selectedComboCardIds.length === 0) {
+            selectedComboCardIds = [cid];
+          } else if (room.settings.comboPlay && firstSel && cardObj.rank === firstSel.rank) {
+            // Add same-rank card to combo stack
             selectedComboCardIds.push(cid);
+          } else {
+            // Switch selection to newly tapped playable card
+            selectedComboCardIds = [cid];
           }
           renderPlayerUI(currentRoomData);
         });
       });
 
-      const playSelBtn = document.getElementById('btnPlaySelected');
-      const playSelTxt = document.getElementById('btnPlaySelectedText');
-      if (isMyTurn && room.settings.comboPlay && selectedComboCardIds.length > 0) {
-        playSelBtn.classList.remove('hidden');
-        playSelTxt.textContent = selectedComboCardIds.length > 1 ? `ارمِ ${selectedComboCardIds.length} أوراق` : 'ارمِ الورقة';
-      } else {
-        playSelBtn.classList.add('hidden');
-      }
-
+      // 4. Bottom Draw Button
       const drawBtn = document.getElementById('btnPlayerDraw');
       const drawTxt = document.getElementById('btnPlayerDrawText');
       drawBtn.disabled = !isMyTurn;
       if (room.pendingDraw > 0 && isMyTurn) {
-        drawBtn.className = 'flex-1 py-3.5 rounded-2xl text-base font-black flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white shadow-xl animate-pulse';
-        drawTxt.textContent = `اسحب ${room.pendingDraw} (+${room.pendingDraw})`;
+        drawBtn.className = 'w-full py-3.5 rounded-2xl text-base font-black flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white shadow-2xl border-2 border-red-300 animate-pulse transition-all active:scale-[0.98]';
+        drawTxt.textContent = `اسحب +${room.pendingDraw} أوراق`;
       } else {
-        drawBtn.className = 'emerald-btn flex-1 py-3.5 rounded-2xl text-base font-black flex items-center justify-center gap-2 shadow-xl';
+        drawBtn.className = 'emerald-btn w-full py-3.5 rounded-2xl text-base font-black flex items-center justify-center gap-2 shadow-2xl transition-all active:scale-[0.98]';
         drawTxt.textContent = 'سحب ورقة';
       }
     }
@@ -2250,7 +2407,7 @@
       }
     }
 
-    // Handle Exit Button (Table opens fresh room; Player leaves & transfers Host if needed)
+    // Handle Exit Button
     async function handleExitAction() {
       if (deviceMode === 'table') {
         if (activeRoomListener && activeRoomCode) {
@@ -2317,11 +2474,20 @@
     document.getElementById('pickIconBastos').innerHTML = SUITS.bastos.svg;
 
     document.getElementById('btnFloatingExit').addEventListener('click', handleExitAction);
+    document.getElementById('btnProExit').addEventListener('click', handleExitAction);
     document.getElementById('btnOpenFreshRoom').addEventListener('click', autoCreateTableRoom);
 
-    document.getElementById('muteBtn').addEventListener('click', (e) => {
+    document.getElementById('muteBtn').addEventListener('click', () => {
       isMuted = !isMuted;
-      e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+      syncMuteIcons();
+    });
+    document.getElementById('btnProMute').addEventListener('click', () => {
+      isMuted = !isMuted;
+      syncMuteIcons();
+    });
+
+    document.getElementById('btnToggleEmotes').addEventListener('click', () => {
+      document.getElementById('proEmotesDrawer').classList.toggle('hidden');
     });
 
     document.getElementById('btnJoinRoom').addEventListener('click', () => {
@@ -2336,15 +2502,6 @@
 
     document.getElementById('btnPlayerDraw').addEventListener('click', () => {
       if (myPlayerId) executeDrawCards(myPlayerId);
-    });
-
-    document.getElementById('btnPlaySelected').addEventListener('click', () => {
-      if (!myPlayerId || !currentRoomData || selectedComboCardIds.length === 0) return;
-      const me = currentRoomData.players.find(p => p.id === myPlayerId);
-      if (!me) return;
-      const firstCard = me.hand.find(c => c.id === selectedComboCardIds[0]);
-      if (!firstCard) return;
-      triggerPlayOrSuitModal(myPlayerId, [...selectedComboCardIds], firstCard.rank);
     });
 
     // Host Phone Settings Buttons
@@ -2365,11 +2522,12 @@
       });
     });
 
-    // Quick Emotes
+    // Quick Emotes (close drawer automatically after sending)
     document.querySelectorAll('.emote-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         sendQuickEmote(btn.dataset.emote);
         playSound('emote');
+        document.getElementById('proEmotesDrawer').classList.add('hidden');
       });
     });
 
@@ -2394,13 +2552,11 @@
       const roomParam = params.get('room');
 
       if (roomParam) {
-        // PHONE PLAYER MODE
         deviceMode = 'player';
         activeRoomCode = roomParam.trim().toUpperCase();
         document.getElementById('joinRoomCodeBadge').textContent = activeRoomCode;
         document.getElementById('floatingRoomCode').textContent = activeRoomCode;
 
-        // Auto-reconnect if same room saved in localStorage
         try {
           const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
           if (saved && saved.roomCode === activeRoomCode && saved.playerName) {
@@ -2412,7 +2568,6 @@
         switchView('viewPlayerJoin');
         document.getElementById('inputPlayerName').focus();
       } else {
-        // PURE DISPLAY TABLE MODE (AUTO-CREATE ROOM IMMEDIATELY)
         autoCreateTableRoom();
       }
     });
