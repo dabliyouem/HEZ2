@@ -675,8 +675,16 @@
     const LS_PLAYER_ID = 'karta_player_id';
     let rtdb = null;
 
+    function safeGetStorage(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+
     function initFirebase() {
       try {
+        if (typeof firebase === 'undefined') {
+          showToast('تعذر تحميل مكتبة Firebase', 'error');
+          return;
+        }
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
         }
@@ -1065,7 +1073,7 @@
     let viewMode = 'tv'; // 'tv' | 'player'
     let activeRoomCode = null;
     let activeRoomListener = null;
-    let currentRoom = null; // Normalized unified object (lobby + hez2)
+    let currentRoom = null;
     let myPlayerId = null;
     let selectedComboCardIds = [];
     let pendingWildCardIds = null;
@@ -1165,10 +1173,6 @@
       return deck;
     }
 
-    /**
-     * Merges shared rooms/{code}/players (Object map from index.html)
-     * with game-specific rooms/{code}/hez2 state so index.html stays 100% intact.
-     */
     function normalizeUnifiedRoom(raw) {
       if (!raw) return null;
       const rawPlayersMap = raw.players && typeof raw.players === 'object' ? raw.players : {};
@@ -1178,7 +1182,6 @@
       const lastPtsMap = hez2.lastRoundPoints || {};
       const kartaMap = hez2.kartaPending || {};
 
-      // Sort players consistently by joinedAt
       const playersArr = Object.values(rawPlayersMap)
         .filter(Boolean)
         .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0))
@@ -1285,11 +1288,13 @@
     // ==========================================
     async function returnEveryoneToUnifiedLobby() {
       if (!activeRoomCode) return;
-      await getRoomRef(activeRoomCode).update({
-        activeGame: 'lobby',
-        'hez2/status': 'setup',
-        lastActivity: Date.now()
-      });
+      try {
+        await getRoomRef(activeRoomCode).update({
+          activeGame: 'lobby',
+          'hez2/status': 'setup',
+          lastActivity: Date.now()
+        });
+      } catch (e) {}
     }
 
     async function initHez2NodeIfNeeded(raw) {
@@ -1301,31 +1306,33 @@
       if (viewMode === 'tv') {
         hasInitializedHez2Node = true;
         const now = Date.now();
-        await getHez2Ref(activeRoomCode).set({
-          status: 'setup',
-          roundNumber: 1,
-          settings: {
-            cardsPerPlayer: 4,
-            turnTimer: 20,
-            stackPlus2: true,
-            comboPlay: true
-          },
-          hands: {},
-          points: {},
-          lastRoundPoints: {},
-          kartaPending: {},
-          finishedOrder: [],
-          drawPile: [],
-          discardPile: [],
-          currentTurnIndex: 0,
-          activeSuit: 'oros',
-          pendingDraw: 0,
-          turnDeadline: 0,
-          lastEvent: 'جاري تجهيز لعبة هز 2...',
-          lastAction: { type: 'none', timestamp: now },
-          lastEmote: null,
-          lastMoveTimestamp: now
-        });
+        try {
+          await getHez2Ref(activeRoomCode).set({
+            status: 'setup',
+            roundNumber: 1,
+            settings: {
+              cardsPerPlayer: 4,
+              turnTimer: 20,
+              stackPlus2: true,
+              comboPlay: true
+            },
+            hands: {},
+            points: {},
+            lastRoundPoints: {},
+            kartaPending: {},
+            finishedOrder: [],
+            drawPile: [],
+            discardPile: [],
+            currentTurnIndex: 0,
+            activeSuit: 'oros',
+            pendingDraw: 0,
+            turnDeadline: 0,
+            lastEvent: 'جاري تجهيز لعبة هز 2...',
+            lastAction: { type: 'none', timestamp: now },
+            lastEmote: null,
+            lastMoveTimestamp: now
+          });
+        } catch (e) {}
       }
     }
 
@@ -1700,6 +1707,7 @@
     // 8. REAL-TIME SUBSCRIPTION & RENDERERS
     // ==========================================
     function subscribeToRoom(code) {
+      if (!rtdb) return;
       if (activeRoomListener && activeRoomCode) {
         getRoomRef(activeRoomCode).off('value', activeRoomListener);
       }
@@ -1715,19 +1723,16 @@
 
           const raw = snap.val();
 
-          // AUTO-REDIRECT BACK TO UNIFIED LOBBY IF activeGame CHANGED
           if (raw.activeGame !== 'hez2') {
             redirectToUnifiedLobby(code, viewMode);
             return;
           }
 
-          // Ensure hez2 sub-node exists
           initHez2NodeIfNeeded(raw);
 
           const prevData = currentRoom;
           currentRoom = normalizeUnifiedRoom(raw);
 
-          // Synchronized sounds + screen shake
           const action = currentRoom.lastAction;
           if (action && action.timestamp && action.timestamp > lastPlayedActionTimestamp) {
             if (prevData && action.type && action.type !== 'none') {
@@ -1737,7 +1742,6 @@
             lastPlayedActionTimestamp = action.timestamp;
           }
 
-          // Synchronized floating emotes on TV
           const emote = currentRoom.lastEmote;
           if (emote && emote.timestamp && emote.timestamp > lastEmoteTimestamp) {
             lastEmoteTimestamp = emote.timestamp;
@@ -1764,7 +1768,6 @@
       );
     }
 
-    // TV TABLE RENDERER
     function renderTableUI(room) {
       document.getElementById('floatingRoomCode').textContent = room.code;
       const roundBadge = document.getElementById('floatingRoundBadge');
@@ -1877,7 +1880,6 @@
       }
     }
 
-    // PRO MOBILE PHONE RENDERER
     function renderPlayerUI(room) {
       switchView('viewPlayer');
       document.getElementById('floatingRoomCode').textContent = room.code;
@@ -1957,7 +1959,6 @@
         return;
       }
 
-      // ACTIVE PRO MOBILE GAMEPLAY
       floatingControls.classList.add('hidden');
       finBox.classList.add('hidden');
       gameBox.classList.remove('hidden');
@@ -1969,7 +1970,6 @@
       const currentPlayer = room.players[room.currentTurnIndex];
       const isMyTurn = currentPlayer && currentPlayer.id === me.id && room.status === 'playing';
 
-      // Haptic vibration + Golden screen pulse + Chime on turn transition
       const turnMarker = `${room.lastMoveTimestamp}_${room.currentTurnIndex}`;
       if (isMyTurn && lastPlayedTurnMarker !== turnMarker) {
         lastPlayedTurnMarker = turnMarker;
@@ -1987,7 +1987,6 @@
 
       selectedComboCardIds = selectedComboCardIds.filter(id => me.hand.some(c => c.id === id));
 
-      // 1. Compact Turn Indicator Pill
       const turnPill = document.getElementById('proTurnPill');
       if (isMyTurn) {
         const remainSec = room.settings.turnTimer && room.turnDeadline
@@ -2000,7 +1999,6 @@
         turnPill.innerHTML = `<span>⏳ دور ${currentPlayer ? currentPlayer.name : '...'}</span>`;
       }
 
-      // Floating KARTA! / Catch Opponent Bar
       const kartaBar = document.getElementById('playerKartaBar');
       const vulnerable = room.players.filter(p => p.kartaPending && !isPlayerFinished(p.id, room.finishedOrder));
       if (me.kartaPending) {
@@ -2022,7 +2020,6 @@
         kartaBar.innerHTML = '';
       }
 
-      // 2. LARGE Center Table Card Area
       const proPenalty = document.getElementById('proPenaltyBadge');
       if (room.pendingDraw > 0) {
         proPenalty.classList.remove('hidden');
@@ -2044,7 +2041,6 @@
       document.getElementById('proActiveSuitName').textContent = suit.shortName;
       document.getElementById('proDeckCountPill').textContent = room.drawPile.length;
 
-      // 3. Pro Horizontal Swipeable Hand Carousel + Double-Tap to Play
       document.getElementById('playerHandCount').textContent = me.hand.length;
       const handContainer = document.getElementById('playerHandContainer');
       const firstSel = selectedComboCardIds.length > 0 ? me.hand.find(c => c.id === selectedComboCardIds[0]) : null;
@@ -2107,7 +2103,6 @@
         });
       });
 
-      // 4. Bottom Draw Button
       const drawBtn = document.getElementById('btnPlayerDraw');
       const drawTxt = document.getElementById('btnPlayerDrawText');
       drawBtn.disabled = !isMyTurn;
@@ -2176,13 +2171,10 @@
       }
     }
 
-    // Handle Red Exit / Return-to-Lobby Button
     async function handleExitAction() {
       if (viewMode === 'tv' || isMeHost(currentRoom)) {
-        // Return the entire room cleanly to the unified lobby (index.html)
         await returnEveryoneToUnifiedLobby();
       } else {
-        // Non-host player returns to lobby screen on their phone
         redirectToUnifiedLobby(activeRoomCode, 'player');
       }
     }
@@ -2224,7 +2216,6 @@
       if (myPlayerId) executeDrawCards(myPlayerId);
     });
 
-    // Host Phone Settings Buttons
     document.querySelectorAll('.setting-btn').forEach(btn => {
       btn.addEventListener('click', async () => {
         if (!activeRoomCode || !isMeHost(currentRoom)) return;
@@ -2242,7 +2233,6 @@
       });
     });
 
-    // Quick Emotes
     document.querySelectorAll('.emote-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         sendQuickEmote(btn.dataset.emote);
@@ -2251,7 +2241,6 @@
       });
     });
 
-    // Suit Picker Modal
     document.querySelectorAll('.suit-choice-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const chosenSuit = btn.dataset.suit;
@@ -2264,7 +2253,6 @@
       });
     });
 
-    // Bootstrap from unified lobby redirect (?room=XXXX&view=tv|player)
     window.addEventListener('DOMContentLoaded', () => {
       initFirebase();
 
@@ -2273,14 +2261,13 @@
       const viewParam = params.get('view');
 
       if (!roomParam) {
-        // No room code => go back to unified lobby to create/join a room
         window.location.href = 'index.html';
         return;
       }
 
       activeRoomCode = roomParam.trim().toUpperCase();
       viewMode = viewParam === 'player' ? 'player' : 'tv';
-      myPlayerId = localStorage.getItem(LS_PLAYER_ID);
+      myPlayerId = safeGetStorage(LS_PLAYER_ID);
 
       if (viewMode === 'player' && !myPlayerId) {
         redirectToUnifiedLobby(activeRoomCode, 'player');
