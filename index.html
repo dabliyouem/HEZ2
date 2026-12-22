@@ -770,10 +770,21 @@
           currentRoomData = room;
 
           if (room.activeGame === 'hez2' && !isRedirecting) {
-            isRedirecting = true;
-            const targetUrl = `hez2.html?room=${encodeURIComponent(code)}&view=${encodeURIComponent(viewMode)}`;
-            window.location.href = targetUrl;
-            return;
+            if (viewMode === 'tv') {
+              isRedirecting = true;
+              window.location.href = `hez2.html?room=${encodeURIComponent(code)}&view=tv`;
+              return;
+            } else {
+              myPlayerId = getOrCreatePlayerId();
+              const isJoinedPlayer = Boolean(room.players && room.players[myPlayerId]);
+              if (isJoinedPlayer) {
+                isRedirecting = true;
+                window.location.href = `hez2.html?room=${encodeURIComponent(code)}&view=player&pid=${encodeURIComponent(myPlayerId)}`;
+                return;
+              } else {
+                showToast('اللعبة بدأت بالفعل في هذه الغرفة، انتظر الجولة القادمة', 'error', 4000);
+              }
+            }
           }
 
           const playersArr = getPlayersArray(room.players);
