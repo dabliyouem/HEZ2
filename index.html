@@ -466,8 +466,20 @@
     let wakeLockSentinel = null;
     let isRedirecting = false;
 
+    function safeGetStorage(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function safeSetStorage(key, value) {
+      try { window.localStorage.setItem(key, value); } catch (e) {}
+    }
+
     function initFirebase() {
       try {
+        if (typeof firebase === 'undefined') {
+          showToast('تعذر تحميل مكتبة Firebase، تحقق من الاتصال بالإنترنت', 'error');
+          return;
+        }
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
         }
@@ -563,10 +575,10 @@
     }
 
     function getOrCreatePlayerId() {
-      let pid = localStorage.getItem(LS_PLAYER_ID);
+      let pid = safeGetStorage(LS_PLAYER_ID);
       if (!pid) {
         pid = 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-        localStorage.setItem(LS_PLAYER_ID, pid);
+        safeSetStorage(LS_PLAYER_ID, pid);
       }
       return pid;
     }
@@ -640,9 +652,14 @@
     // 5. TV ROOM CREATION & RECONNECTION
     // ==========================================
     async function createFreshTvRoom() {
-      if (!rtdb) return;
       viewMode = 'tv';
       document.getElementById('expiredOverlay').classList.add('hidden');
+      switchView('viewTvTable');
+
+      if (!rtdb) {
+        showToast('قاعدة البيانات غير متصلة حالياً', 'error');
+        return;
+      }
       cleanupInactiveRooms();
 
       const code = generateRoomCode();
@@ -659,7 +676,6 @@
       try {
         await getRoomRef(code).set(newRoom);
         activeRoomCode = code;
-        // Safely update URL only on standard HTTP/HTTPS origins (avoid SecurityError in blob: previews)
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
           try {
             const newUrl = `${window.location.pathname}?room=${code}&view=tv`;
@@ -671,11 +687,10 @@
         renderQrCode(code);
         subscribeToRoom(code);
         startTvInactivityMonitor();
-        switchView('viewTvTable');
         requestWakeLock();
       } catch (err) {
         console.error('Create room error:', err);
-        showToast('تعذر إنشاء الغرفة، حاول تحديث الصفحة', 'error');
+        showToast('تعذر إنشاء الغرفة، تحقق من صلاحيات Firebase أو الاتصال', 'error', 4500);
       }
     }
 
@@ -708,23 +723,120 @@
       document.getElementById('tvQrRoomCode').textContent = code;
       const qrEl = document.getElementById('qrcode');
       qrEl.innerHTML = '';
-      const joinUrl = `${window.location.origin}${window.location.pathname}?room=${code}&view=player`;
-      new QRCode(qrEl, {
-        text: joinUrl,
-        width: 210,
-        height: 210,
-        colorDark: '#0d4a25',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
+      if (typeof QRCode === 'undefined') {
+        qrEl.innerHTML = `<div class="text-xs font-bold text-red-600 p-4">تعذر تحميل كود QR</div>`;
+        return;
+      }
+      try {
+        const baseUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+          ? `${window.location.origin}${window.location.pathname}`
+          : 'https://example.com/index.html';
+        const joinUrl = `${baseUrl}?room=${code}&view=player`;
+        new QRCode(qrEl, {
+          text: joinUrl,
+          width: 210,
+          height: 210,
+          colorDark: '#0d4a25',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (err) {
+        console.error('QRCode render error:', err);
+      }
     }
 
     // ==========================================
-    // 6. MOBILE JOIN & HOST CONTROLS
+    // 6. REAL-TIME SUBSCRIPTION & AUTO-REDIRECT
     // ==========================================
-    async function joinRoomAsPlayer(nameInput) {
-      if (!rtdb || !activeRoomCode) return;
-      const name = nameInput.trim();
+    function subscribeToRoom(code) {
+      if (!rtdb) return;
+      if (activeRoomListener && activeRoomCode) {
+        getRoomRef(activeRoomCode).off('value', activeRoomListener);
+      }
+
+      const ref = getRoomRef(code);
+      activeRoomListener = ref.on(
+        'value',
+        (snap) => {
+          if (!snap.exists()) {
+            if (viewMode === 'player') {
+              showToast('الغرفة غير موجودة أو تم إغلاقها', 'error');
+              switchView('viewMobileJoin');
+            }
+            return;
+          }
+
+          const room = snap.val();
+          currentRoomData = room;
+
+          if (room.activeGame === 'hez2' && !isRedirecting) {
+            isRedirecting = true;
+            const targetUrl = `hez2.html?room=${encodeURIComponent(code)}&view=${encodeURIComponent(viewMode)}`;
+            window.location.href = targetUrl;
+            return;
+          }
+
+          const playersArr = getPlayersArray(room.players);
+
+          if (viewMode === 'tv') {
+            if (playersArr.length > prevPlayerCount) {
+              playJoinChime();
+            }
+            prevPlayerCount = playersArr.length;
+            renderTvUI(room, playersArr);
+          } else {
+            renderMobileUI(room, playersArr);
+          }
+        },
+        (err) => {
+          console.error('Room listener error:', err);
+          showToast('انقطع الاتصال بالغرفة', 'error');
+        }
+      );
+    }
+
+    function renderTvUI(room, playersArr) {
+      const code = room.roomCode || activeRoomCode;
+      document.getElementById('tvFloatingRoomCode').textContent = code;
+      document.getElementById('tvQrRoomCode').textContent = code;
+      document.getElementById('tvPlayerCountText').textContent = `${playersArr.length} / 8`;
+
+      const hostPlayer = playersArr.find(p => p.id === room.hostId);
+      const statusEl = document.getElementById('tvLeaderStatusText');
+      if (hostPlayer) {
+        statusEl.textContent = `👑 قائد الغرفة: ${hostPlayer.avatar || '🦁'} ${hostPlayer.name} — يختار اللعبة من هاتفه الآن`;
+      } else {
+        statusEl.textContent = '👑 في انتظار القائد للانضمام واختيار اللعبة...';
+      }
+
+      const bar = document.getElementById('tvPlayersBar');
+      if (playersArr.length === 0) {
+        bar.innerHTML = `<div class="px-6 py-3 rounded-2xl bg-black/25 border border-dashed border-white/25 text-white/75 text-sm font-bold">بانتظار انضمام اللاعبين عبر مسح كود QR...</div>`;
+      } else {
+        bar.innerHTML = playersArr.map(p => {
+          const isH = p.id === room.hostId;
+          return `
+            <div class="flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 shrink-0 ${
+              isH ? 'bg-amber-400/20 border-amber-400 shadow-lg' : 'bg-black/30 border-white/15'
+            }">
+              <span class="text-2xl">${p.avatar || '🦁'}</span>
+              <span class="font-extrabold text-sm sm:text-base text-white">${p.name}</span>
+              ${isH ? '<span class="text-lg" title="قائد الغرفة">👑</span>' : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==========================================
+    // 7. PLAYER JOIN, HOST CONTROLS & LAUNCH
+    // ==========================================
+    async function joinRoomAsPlayer(rawName) {
+      if (!rtdb || !activeRoomCode) {
+        showToast('تعذر الاتصال بالغرفة', 'error');
+        return;
+      }
+      const name = (rawName || '').trim();
       if (!name) {
         showToast('الرجاء إدخال اسمك أولاً', 'error');
         return;
@@ -741,34 +853,32 @@
         const room = snap.val();
         const playersArr = getPlayersArray(room.players);
         myPlayerId = getOrCreatePlayerId();
+        const alreadyInRoom = room.players && room.players[myPlayerId];
 
-        if (!room.players || !room.players[myPlayerId]) {
-          if (playersArr.length >= 8) {
-            showToast('الغرفة ممتلئة (الحد الأقصى 8 لاعبين)', 'error');
-            return;
-          }
-
-          const now = Date.now();
-          const newPlayer = {
-            id: myPlayerId,
-            name,
-            avatar: selectedAvatar,
-            isBot: false,
-            joinedAt: now
-          };
-
-          const hasHumanHost = room.hostId && room.players && room.players[room.hostId] && !room.players[room.hostId].isBot;
-          const nextHostId = hasHumanHost ? room.hostId : myPlayerId;
-
-          await ref.child(`players/${myPlayerId}`).set(newPlayer);
-          await ref.update({
-            hostId: nextHostId,
-            lastActivity: now
-          });
+        if (!alreadyInRoom && playersArr.length >= 8) {
+          showToast('الغرفة ممتلئة (الحد الأقصى 8 لاعبين)', 'error');
+          return;
         }
 
-        localStorage.setItem(LS_PLAYER_NAME, name);
-        localStorage.setItem(LS_PLAYER_AVATAR, selectedAvatar);
+        const now = Date.now();
+        const hasHumanHost = room.hostId && playersArr.some(p => p.id === room.hostId && !p.isBot);
+        const nextHostId = hasHumanHost ? room.hostId : myPlayerId;
+
+        await ref.child(`players/${myPlayerId}`).set({
+          id: myPlayerId,
+          name,
+          avatar: selectedAvatar || '🦁',
+          isBot: false,
+          joinedAt: alreadyInRoom ? (room.players[myPlayerId].joinedAt || now) : now
+        });
+
+        await ref.update({
+          hostId: nextHostId,
+          lastActivity: now
+        });
+
+        safeSetStorage(LS_PLAYER_NAME, name);
+        safeSetStorage(LS_PLAYER_AVATAR, selectedAvatar);
         playJoinChime();
         requestWakeLock();
         switchView('viewMobileLobby');
@@ -779,7 +889,7 @@
     }
 
     async function hostAddBot() {
-      if (!currentRoomData || currentRoomData.hostId !== myPlayerId) return;
+      if (!rtdb || !activeRoomCode || !currentRoomData || currentRoomData.hostId !== myPlayerId) return;
       const playersArr = getPlayersArray(currentRoomData.players);
       if (playersArr.length >= 8) {
         showToast('الحد الأقصى 8 لاعبين في الغرفة', 'error');
@@ -791,26 +901,36 @@
       const botId = `bot_${Date.now()}_${Math.floor(Math.random() * 999)}`;
       const now = Date.now();
 
-      await getRoomRef(activeRoomCode).child(`players/${botId}`).set({
-        id: botId,
-        name: botName,
-        avatar: '🤖',
-        isBot: true,
-        joinedAt: now
-      });
-      await getRoomRef(activeRoomCode).update({ lastActivity: now });
-      playJoinChime();
+      try {
+        await getRoomRef(activeRoomCode).child(`players/${botId}`).set({
+          id: botId,
+          name: botName,
+          avatar: '🤖',
+          isBot: true,
+          joinedAt: now
+        });
+        await getRoomRef(activeRoomCode).update({ lastActivity: now });
+        playJoinChime();
+      } catch (err) {
+        console.error('Add bot error:', err);
+        showToast('تعذر إضافة البوت', 'error');
+      }
     }
 
     async function hostRemovePlayer(targetId) {
-      if (!currentRoomData || currentRoomData.hostId !== myPlayerId) return;
+      if (!rtdb || !activeRoomCode || !currentRoomData || currentRoomData.hostId !== myPlayerId) return;
       if (targetId === myPlayerId) return;
-      await getRoomRef(activeRoomCode).child(`players/${targetId}`).remove();
-      await getRoomRef(activeRoomCode).update({ lastActivity: Date.now() });
+      try {
+        await getRoomRef(activeRoomCode).child(`players/${targetId}`).remove();
+        await getRoomRef(activeRoomCode).update({ lastActivity: Date.now() });
+      } catch (err) {
+        console.error('Remove player error:', err);
+        showToast('تعذر إزالة اللاعب', 'error');
+      }
     }
 
     async function leaveRoomFromMobile() {
-      if (!activeRoomCode || !myPlayerId) return;
+      if (!rtdb || !activeRoomCode || !myPlayerId) return;
       try {
         const ref = getRoomRef(activeRoomCode);
         const snap = await ref.once('value');
@@ -828,107 +948,11 @@
             lastActivity: Date.now()
           });
         }
-      } catch (e) {}
-
-      switchView('viewMobileJoin');
-      showToast('تمت مغادرة الغرفة');
-    }
-
-    async function launchHez2Game() {
-      if (!currentRoomData || currentRoomData.hostId !== myPlayerId) return;
-      const playersArr = getPlayersArray(currentRoomData.players);
-      if (playersArr.length < 2) {
-        showToast('يجب وجود لاعبين على الأقل (أو أضف بوت) لبدء لعبة هز 2!', 'error');
-        return;
-      }
-
-      await getRoomRef(activeRoomCode).update({
-        activeGame: 'hez2',
-        lastActivity: Date.now()
-      });
-    }
-
-    // ==========================================
-    // 7. REAL-TIME SUBSCRIPTION & AUTO-REDIRECT
-    // ==========================================
-    function subscribeToRoom(code) {
-      if (activeRoomListener && activeRoomCode) {
-        getRoomRef(activeRoomCode).off('value', activeRoomListener);
-      }
-
-      const ref = getRoomRef(code);
-      activeRoomListener = ref.on(
-        'value',
-        (snap) => {
-          if (!snap.exists()) {
-            if (viewMode === 'player') {
-              showToast('تم إغلاق الغرفة من الطاولة', 'error');
-              switchView('viewMobileJoin');
-            }
-            return;
-          }
-
-          currentRoomData = snap.val();
-
-          // AUTOMATIC REDIRECT SYNC
-          if (currentRoomData.activeGame === 'hez2' && !isRedirecting) {
-            isRedirecting = true;
-            const targetUrl = `hez2.html?room=${encodeURIComponent(code)}&view=${viewMode}`;
-            window.location.href = targetUrl;
-            return;
-          }
-
-          const playersArr = getPlayersArray(currentRoomData.players);
-
-          if (viewMode === 'tv') {
-            if (playersArr.length > prevPlayerCount) {
-              playJoinChime();
-            }
-            prevPlayerCount = playersArr.length;
-            renderTvLobby(currentRoomData, playersArr);
-          } else {
-            renderMobileUI(currentRoomData, playersArr);
-          }
-        },
-        (err) => {
-          console.error('RTDB listener error:', err);
-          showToast('انقطع الاتصال بالغرفة', 'error');
-        }
-      );
-    }
-
-    function renderTvLobby(room, playersArr) {
-      document.getElementById('tvFloatingRoomCode').textContent = room.roomCode || activeRoomCode;
-      document.getElementById('tvPlayerCountText').textContent = `${playersArr.length} / 8`;
-
-      const hostPlayer = playersArr.find(p => p.id === room.hostId);
-      document.getElementById('tvLeaderStatusText').textContent = hostPlayer
-        ? `👑 في انتظار القائد (${hostPlayer.avatar} ${hostPlayer.name}) لاختيار اللعبة...`
-        : '👑 في انتظار القائد للانضمام واختيار اللعبة...';
-
-      const bar = document.getElementById('tvPlayersBar');
-      if (playersArr.length === 0) {
-        bar.innerHTML = `
-          <div class="px-6 py-3 rounded-2xl bg-black/25 border border-dashed border-white/25 text-white/75 text-sm font-bold">
-            بانتظار مسح الكود من الهواتف...
-          </div>
-        `;
-      } else {
-        bar.innerHTML = playersArr.map(p => {
-          const isHost = p.id === room.hostId;
-          return `
-            <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border-2 shrink-0 transition-all ${
-              isHost
-                ? 'bg-amber-400/20 border-amber-400 shadow-lg scale-105'
-                : 'bg-black/30 border-white/15'
-            }">
-              <span class="text-2xl">${p.avatar || '🦁'}</span>
-              <span class="font-extrabold text-sm sm:text-base text-white">${p.name}</span>
-              ${isHost ? '<span class="text-lg" title="قائد الغرفة">👑</span>' : ''}
-              ${p.isBot ? '<span class="text-xs px-1.5 py-0.5 rounded bg-sky-500/30 border border-sky-400/40 text-sky-200 font-bold">🤖</span>' : ''}
-            </div>
-          `;
-        }).join('');
+        switchView('viewMobileJoin');
+        showToast('تمت مغادرة الغرفة');
+      } catch (err) {
+        console.error('Leave room error:', err);
+        showToast('تعذر مغادرة الغرفة', 'error');
       }
     }
 
@@ -950,11 +974,8 @@
       document.getElementById('mobRoomCode').textContent = room.roomCode || activeRoomCode;
       document.getElementById('mobPlayerCount').textContent = `${playersArr.length} / 8`;
       document.getElementById('mobHostBadge').classList.toggle('hidden', !amHost);
-
-      // Add bot button visible only to host
       document.getElementById('btnAddBot').classList.toggle('hidden', !amHost);
 
-      // Players List
       const listEl = document.getElementById('mobPlayersList');
       listEl.innerHTML = playersArr.map(p => {
         const isH = p.id === room.hostId;
@@ -976,7 +997,6 @@
         btn.addEventListener('click', () => hostRemovePlayer(btn.dataset.pid));
       });
 
-      // Host vs Guest Panels
       document.getElementById('hostGameSelector').classList.toggle('hidden', !amHost);
       document.getElementById('btnLaunchHez2').classList.toggle('hidden', !amHost);
       document.getElementById('guestWaitingPanel').classList.toggle('hidden', amHost);
@@ -987,11 +1007,30 @@
         launchBtn.disabled = playersArr.length < 2;
         launchBtn.textContent = playersArr.length >= 2
           ? `الدخول إلى لعبة هز 2 (${playersArr.length} لاعبين) 🚀`
-          : 'الدخول إلى لعبة هز 2 (يلزم لاعبان على الأقل)';
+          : 'أضف لاعباً أو بوت للبدء (2 على الأقل)';
       } else {
         document.getElementById('guestWaitingText').textContent = hostPlayer
-          ? `في انتظار قائد الغرفة (👑 ${hostPlayer.name}) لاختيار اللعبة...`
+          ? `في انتظار قائد الغرفة (${hostPlayer.avatar || '🦁'} ${hostPlayer.name}) لاختيار اللعبة...`
           : 'في انتظار قائد الغرفة لاختيار اللعبة...';
+      }
+    }
+
+    async function launchHez2Game() {
+      if (!rtdb || !activeRoomCode || !currentRoomData || currentRoomData.hostId !== myPlayerId) return;
+      const playersArr = getPlayersArray(currentRoomData.players);
+      if (playersArr.length < 2) {
+        showToast('يجب وجود لاعبين على الأقل (أو أضف بوت) لبدء لعبة هز 2!', 'error');
+        return;
+      }
+
+      try {
+        await getRoomRef(activeRoomCode).update({
+          activeGame: 'hez2',
+          lastActivity: Date.now()
+        });
+      } catch (err) {
+        console.error('Launch game error:', err);
+        showToast('تعذر بدء اللعبة، حاول مجدداً', 'error');
       }
     }
 
@@ -999,7 +1038,7 @@
     // 8. INIT & EVENT LISTENERS
     // ==========================================
     function setupAvatarPicker() {
-      const savedAvatar = localStorage.getItem(LS_PLAYER_AVATAR);
+      const savedAvatar = safeGetStorage(LS_PLAYER_AVATAR);
       if (savedAvatar && AVATARS.includes(savedAvatar)) {
         selectedAvatar = savedAvatar;
       }
@@ -1064,7 +1103,6 @@
       });
     });
 
-    // Bootstrap
     window.addEventListener('DOMContentLoaded', () => {
       initFirebase();
       setupAvatarPicker();
@@ -1077,13 +1115,14 @@
         viewMode = 'player';
         activeRoomCode = roomParam.trim().toUpperCase();
         document.getElementById('joinRoomCodeDisplay').textContent = activeRoomCode;
+        switchView('viewMobileJoin');
 
-        const savedName = localStorage.getItem(LS_PLAYER_NAME);
+        const savedName = safeGetStorage(LS_PLAYER_NAME);
         if (savedName) {
           document.getElementById('inputJoinName').value = savedName;
         }
 
-        subscribeToRoom(activeRoomCode);
+        if (rtdb) subscribeToRoom(activeRoomCode);
       } else if (roomParam && viewParam === 'tv') {
         reconnectTvRoom(roomParam.trim().toUpperCase());
       } else {
