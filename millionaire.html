@@ -329,6 +329,44 @@
                 <button data-set="qtime" data-val="30" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">30ث</button>
               </div>
             </div>
+
+            <!-- AI Question Generator & Custom Topic -->
+            <div class="bg-indigo-950/75 border border-amber-400/45 rounded-2xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-amber-300 flex items-center gap-1">
+                  <span>✨</span>
+                  <span>الذكاء الاصطناعي (أسئلة متجددة)</span>
+                </span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="toggleUseAi" type="checkbox" class="w-4 h-4 accent-amber-400 rounded" />
+                  <span id="toggleAiLabel" class="text-[11px] font-bold text-white/85">تفعيل AI</span>
+                </label>
+              </div>
+
+              <!-- Custom Topic Input -->
+              <div class="space-y-1">
+                <label for="inputCustomTopic" class="text-[11px] font-bold text-blue-200 block">
+                  موضوع مخصص اختياري (مثلاً: المنتخب المغربي، تاريخ الأندلس، أنمي...)
+                </label>
+                <input id="inputCustomTopic" type="text" maxlength="45" placeholder="اتركه فارغاً لاستخدام القسم المختار أعلاه"
+                  class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white placeholder-white/40 text-xs font-bold focus:outline-none focus:border-amber-400" />
+              </div>
+
+              <!-- Local Gemini API Key Input (Saved ONLY on Host Phone) -->
+              <div class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label for="inputGeminiKey" class="text-[11px] font-bold text-blue-200">مفتاح Google AI (يُحفظ في هاتفك فقط 🔒)</label>
+                  <span id="geminiKeyStatus" class="text-[10px] font-black text-white/60">غير محفوظ</span>
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="inputGeminiKey" type="password" placeholder="AIzaSy..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white placeholder-white/35 text-xs font-mono focus:outline-none focus:border-amber-400" />
+                  <button id="btnSaveGeminiKey" type="button" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shrink-0 transition active:scale-95">
+                    حفظ
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- GUEST SUMMARY -->
@@ -495,7 +533,10 @@
     };
 
     const ROOMS_ROOT = 'rooms';
+    const AI_BANK_ROOT = 'ai_question_bank';
     const LS_PLAYER_ID = 'karta_player_id';
+    const LS_GEMINI_KEY = 'karta_gemini_api_key';
+    const LS_USE_AI = 'karta_millionaire_use_ai';
     let rtdb = null;
 
     function safeGetStorage(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
@@ -741,6 +782,7 @@
     let lastTickSec = -1;
     let lastSoundTs = 0;
     let lastVibratedQKey = null;
+    let isGeneratingAi = false;
 
     function showToast(msg, type = 'info', duration = 3000) {
       const container = document.getElementById('toastContainer');
@@ -812,11 +854,13 @@
         settings: {
           mode: 'group', // 'group' | 'hotseat'
           category: 'all',
+          customTopic: '',
           questionCount: 12,
           timePerQuestion: 20,
           ...(m.settings || {})
         },
         questions: Array.isArray(m.questions) ? m.questions : [],
+        usedQuestions: Array.isArray(m.usedQuestions) ? m.usedQuestions : [],
         currentIndex: m.currentIndex || 0,
         hotSeatPlayerIndex: m.hotSeatPlayerIndex || 0,
         hotSeatStep: m.hotSeatStep || 0,
@@ -838,19 +882,162 @@
       return viewMode === 'player' && room && myPlayerId && room.hostId === myPlayerId;
     }
 
-    function pickQuestions(category, count) {
-      let pool = category === 'all'
-        ? [...QUESTION_BANK]
-        : QUESTION_BANK.filter(q => q.cat === category);
-      // Shuffle
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
+    function normalizeQuestionKey(text) {
+      return String(text || '').trim().replace(/\s+/g, ' ');
+    }
+
+    async function fetchFirebaseAiBank() {
+      if (!rtdb) return [];
+      try {
+        const snap = await rtdb.ref(AI_BANK_ROOT).once('value');
+        if (!snap.exists()) return [];
+        const val = snap.val();
+        return Object.values(val || {}).filter(
+          item => item && typeof item.q === 'string' && Array.isArray(item.opts) && item.opts.length === 4 && typeof item.a === 'number'
+        );
+      } catch (err) {
+        console.warn('Could not load Firebase AI bank:', err);
+        return [];
       }
-      // If category has fewer than requested count, top up from other categories
+    }
+
+    async function saveQuestionsToFirebaseBank(questions) {
+      if (!rtdb || !Array.isArray(questions) || questions.length === 0) return;
+      try {
+        const existing = await fetchFirebaseAiBank();
+        const existingSet = new Set([
+          ...QUESTION_BANK.map(q => normalizeQuestionKey(q.q)),
+          ...existing.map(q => normalizeQuestionKey(q.q))
+        ]);
+
+        const updates = {};
+        const now = Date.now();
+        questions.forEach((item, idx) => {
+          const key = normalizeQuestionKey(item.q);
+          if (!existingSet.has(key)) {
+            existingSet.add(key);
+            const id = `ai_${now}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+            updates[id] = {
+              cat: item.cat || 'culture',
+              q: item.q.trim(),
+              opts: item.opts.map(o => String(o).trim()),
+              a: Number(item.a)
+            };
+          }
+        });
+
+        if (Object.keys(updates).length > 0) {
+          await rtdb.ref(AI_BANK_ROOT).update(updates);
+        }
+      } catch (err) {
+        console.warn('Could not save AI questions to Firebase:', err);
+      }
+    }
+
+    async function generateQuestionsWithGemini(apiKey, category, customTopic, count, excludeQuestions = []) {
+      const catLabel = CATEGORY_LABELS[category] || 'أسئلة شاملة متنوعة (قرآن ودين، ثقافة عامة، علوم، أمثال شعبية مغربية، أفلام)';
+      const topicDirective = customTopic && customTopic.trim()
+        ? `الموضوع المطلوب حصراً: "${customTopic.trim()}". اجعل جميع الأسئلة مرتبطة بهذا الموضوع بشكل ممتع ومتدرج الصعوبة.`
+        : `القسم المطلوب: ${catLabel}. نوّع بين الأسئلة السهلة والمتوسطة والصعبة بأسلوب برنامج من سيربح المليون.`;
+
+      const recentExcluded = excludeQuestions.slice(-25).join(' | ');
+      const prompt = `
+أنت مُعدّ أسئلة محترف لبرنامج "من سيربح المليون" باللغة العربية الفصحى الواضحة (مع إمكانية استخدام الدارجة المغربية إذا كان الموضوع أمثالاً مغربية).
+أنشئ بالضبط ${count} سؤالاً جديداً ومبتكراً ودقيقاً علمياً وتاريخياً.
+${topicDirective}
+${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: ${recentExcluded}` : ''}
+
+أعد النتيجة بصيغة JSON Array فقط بدون أي نص إضافي، حيث يحتوي كل عنصر على:
+- "cat": تصنيف واحد من القيم التالية فقط: "religion" أو "culture" أو "science" أو "proverbs" أو "movies"
+- "q": نص السؤال
+- "opts": مصفوفة من 4 خيارات نصية قصيرة وواضحة
+- "a": رقم فهرس الجواب الصحيح (0 أو 1 أو 2 أو 3)
+`.trim();
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.9,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error(`Gemini API HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      let rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      rawText = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+
+      const parsed = JSON.parse(rawText);
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
+
+      const validCats = new Set(['religion', 'culture', 'science', 'proverbs', 'movies']);
+      const fallbackCat = validCats.has(category) ? category : 'culture';
+
+      const cleaned = list
+        .filter(item =>
+          item &&
+          typeof item.q === 'string' &&
+          item.q.trim().length > 5 &&
+          Array.isArray(item.opts) &&
+          item.opts.length === 4 &&
+          typeof item.a === 'number' &&
+          item.a >= 0 &&
+          item.a <= 3
+        )
+        .map(item => ({
+          cat: validCats.has(item.cat) ? item.cat : fallbackCat,
+          q: item.q.trim(),
+          opts: item.opts.map(o => String(o).trim()),
+          a: Math.floor(item.a)
+        }));
+
+      if (cleaned.length < Math.min(4, count)) {
+        throw new Error('عدد الأسئلة الصالحة غير كافٍ');
+      }
+      return cleaned.slice(0, count);
+    }
+
+    function pickQuestions(category, count, extraBank = [], usedList = []) {
+      const usedSet = new Set((usedList || []).map(normalizeQuestionKey));
+      const combinedMap = new Map();
+      [...QUESTION_BANK, ...extraBank].forEach(q => {
+        const k = normalizeQuestionKey(q.q);
+        if (!combinedMap.has(k)) combinedMap.set(k, q);
+      });
+      const allBank = Array.from(combinedMap.values());
+
+      const shuffle = (arr) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const matchingCat = category === 'all' ? allBank : allBank.filter(q => q.cat === category);
+      const freshMatching = shuffle(matchingCat.filter(q => !usedSet.has(normalizeQuestionKey(q.q))));
+      let pool = [...freshMatching];
+
       if (pool.length < count) {
-        const extra = QUESTION_BANK.filter(q => q.cat !== category).sort(() => Math.random() - 0.5);
-        pool = [...pool, ...extra];
+        const reusedMatching = shuffle(matchingCat.filter(q => usedSet.has(normalizeQuestionKey(q.q))));
+        pool = [...pool, ...reusedMatching];
+      }
+      if (pool.length < count) {
+        const otherFresh = shuffle(allBank.filter(q => q.cat !== category && !usedSet.has(normalizeQuestionKey(q.q))));
+        pool = [...pool, ...otherFresh];
+      }
+      if (pool.length < count) {
+        const otherAny = shuffle(allBank.filter(q => q.cat !== category));
+        pool = [...pool, ...otherAny];
       }
       return pool.slice(0, count);
     }
@@ -951,9 +1138,56 @@
     }
 
     async function hostStartGame() {
-      if (!currentRoom || !isMeHost(currentRoom)) return;
-      const s = currentRoom.settings;
-      const questions = pickQuestions(s.category, s.questionCount);
+      if (!currentRoom || !isMeHost(currentRoom) || isGeneratingAi) return;
+      const s = { ...currentRoom.settings };
+      const topicInput = document.getElementById('inputCustomTopic');
+      if (topicInput && document.getElementById('playerSetupBox') && !document.getElementById('playerSetupBox').classList.contains('hidden')) {
+        s.customTopic = topicInput.value.trim();
+      }
+
+      const startBtn = document.getElementById('btnStartMillionaire');
+      const againBtn = document.getElementById('btnPlayAgain');
+      const prevStartTxt = startBtn ? startBtn.textContent : '';
+      const prevAgainTxt = againBtn ? againBtn.textContent : '';
+
+      const apiKey = (safeGetStorage(LS_GEMINI_KEY) || '').trim();
+      const useAiEnabled = safeGetStorage(LS_USE_AI) !== 'false' && apiKey.length > 10;
+      const usedQuestions = Array.isArray(currentRoom.usedQuestions) ? [...currentRoom.usedQuestions] : [];
+
+      let questions = [];
+
+      if (useAiEnabled) {
+        isGeneratingAi = true;
+        if (startBtn) { startBtn.disabled = true; startBtn.textContent = '✨ جاري توليد أسئلة جديدة بالذكاء الاصطناعي...'; }
+        if (againBtn) { againBtn.disabled = true; againBtn.textContent = '✨ جاري توليد أسئلة جديدة بالذكاء الاصطناعي...'; }
+        showToast('✨ الذكاء الاصطناعي يُعدّ أسئلة حصرية لهذه الجولة...', 'info', 4000);
+
+        try {
+          questions = await generateQuestionsWithGemini(apiKey, s.category, s.customTopic, s.questionCount, usedQuestions);
+          // Save newly generated questions to Firebase growing bank (skip very niche custom topics or save all)
+          if (!s.customTopic) {
+            saveQuestionsToFirebaseBank(questions);
+          }
+        } catch (err) {
+          console.error('Gemini generation failed:', err);
+          showToast('تعذر التوليد عبر AI (تحقق من المفتاح أو الإنترنت) — تم استخدام بنك الأسئلة المدمج', 'error', 4200);
+        } finally {
+          isGeneratingAi = false;
+          if (startBtn) { startBtn.disabled = false; startBtn.textContent = prevStartTxt; }
+          if (againBtn) { againBtn.disabled = false; againBtn.textContent = prevAgainTxt; }
+        }
+      }
+
+      if (questions.length < s.questionCount) {
+        const fbBank = await fetchFirebaseAiBank();
+        const fallbackQs = pickQuestions(s.category, s.questionCount - questions.length, fbBank, [
+          ...usedQuestions,
+          ...questions.map(q => q.q)
+        ]);
+        questions = [...questions, ...fallbackQs].slice(0, s.questionCount);
+      }
+
+      const nextUsed = [...usedQuestions, ...questions.map(q => q.q)].slice(-120);
       const scores = {};
       const lifelines = {};
       currentRoom.players.forEach(p => {
@@ -968,6 +1202,7 @@
           status: 'question',
           settings: s,
           questions,
+          usedQuestions: nextUsed,
           currentIndex: 0,
           hotSeatPlayerIndex: 0,
           hotSeatStep: 0,
@@ -1380,7 +1615,9 @@
 
     function renderSettingsBadges(s) {
       const modeLbl = s.mode === 'hotseat' ? '🎤 كرسي المليون' : '⚡ التحدي الجماعي';
-      const catLbl = CATEGORY_LABELS[s.category] || CATEGORY_LABELS.all;
+      const catLbl = s.customTopic && s.customTopic.trim()
+        ? `✨ موضوع مخصص: ${s.customTopic.trim()}`
+        : (CATEGORY_LABELS[s.category] || CATEGORY_LABELS.all);
       return `
         <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300">${modeLbl}</span>
         <span class="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/50 text-blue-200">${catLbl}</span>
@@ -1790,11 +2027,68 @@
     document.getElementById('btnPlayAgain').addEventListener('click', hostStartGame);
     document.getElementById('btnHostNextQuestion').addEventListener('click', advanceToNextQuestion);
 
-    document.querySelectorAll('.mob-num-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (!myPlayerId) return;
-        submitPlayerAnswer(myPlayerId, Number(btn.dataset.opt));
-      });
+    // AI Key & Custom Topic Controls (Host Phone)
+    function refreshGeminiKeyUI() {
+      const savedKey = (safeGetStorage(LS_GEMINI_KEY) || '').trim();
+      const useAiPref = safeGetStorage(LS_USE_AI) !== 'false';
+      const keyInput = document.getElementById('inputGeminiKey');
+      const statusEl = document.getElementById('geminiKeyStatus');
+      const toggleEl = document.getElementById('toggleUseAi');
+      const labelEl = document.getElementById('toggleAiLabel');
+
+      if (keyInput && !keyInput.value && savedKey) {
+        keyInput.value = savedKey;
+      }
+      if (statusEl) {
+        if (savedKey.length > 10) {
+          statusEl.textContent = '✓ محفوظ ومفعّل';
+          statusEl.className = 'text-[10px] font-black text-emerald-300';
+        } else {
+          statusEl.textContent = 'غير محفوظ (يعمل بالبنك المدمج)';
+          statusEl.className = 'text-[10px] font-bold text-white/60';
+        }
+      }
+      if (toggleEl) {
+        toggleEl.checked = savedKey.length > 10 && useAiPref;
+        toggleEl.disabled = savedKey.length <= 10;
+      }
+      if (labelEl) {
+        labelEl.textContent = (savedKey.length > 10 && useAiPref) ? 'مفعّل ✨' : 'معطّل';
+      }
+    }
+
+    document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
+      const val = document.getElementById('inputGeminiKey').value.trim();
+      if (!val) {
+        safeSetStorage(LS_GEMINI_KEY, '');
+        safeSetStorage(LS_USE_AI, 'false');
+        refreshGeminiKeyUI();
+        showToast('تم مسح المفتاح — ستعمل اللعبة ببنك الأسئلة المدمج');
+        return;
+      }
+      safeSetStorage(LS_GEMINI_KEY, val);
+      safeSetStorage(LS_USE_AI, 'true');
+      refreshGeminiKeyUI();
+      showToast('✨ تم حفظ مفتاح الذكاء الاصطناعي بأمان على هاتفك!');
+    });
+
+    document.getElementById('toggleUseAi').addEventListener('change', (e) => {
+      safeSetStorage(LS_USE_AI, e.target.checked ? 'true' : 'false');
+      refreshGeminiKeyUI();
+    });
+
+    let topicSyncDebounce = null;
+    document.getElementById('inputCustomTopic').addEventListener('input', (e) => {
+      if (!activeRoomCode || !isMeHost(currentRoom)) return;
+      const val = e.target.value.trim();
+      clearTimeout(topicSyncDebounce);
+      topicSyncDebounce = setTimeout(() => {
+        getRoomRef(activeRoomCode).update({
+          'millionaire/settings/customTopic': val,
+          lastActivity: Date.now()
+        }).catch(() => {});
+      }, 450);
+    });
     });
 
     document.getElementById('btnLifeline5050').addEventListener('click', useLifeline5050);
@@ -1824,6 +2118,7 @@
       }
 
       document.getElementById('floatingRoomCode').textContent = activeRoomCode;
+      refreshGeminiKeyUI();
       subscribeToRoom(activeRoomCode);
       requestWakeLock();
     });
