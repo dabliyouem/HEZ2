@@ -700,6 +700,7 @@
     let lastSoundTs = 0;
     let lastVibratedQKey = null;
     let isGeneratingAi = false;
+    let cachedWorkingGeminiModel = null;
 
     function showToast(msg, type = 'info', duration = 3500) {
       const container = document.getElementById('toastContainer');
@@ -874,14 +875,71 @@
       }
     }
 
-    // استدعاء ذكي يدعم مفاتيح AQ.Ab8... و AIza... عبر ترويسة x-goog-api-key + نماذج احتياطية + Vertex AI Express
+    // اكتشاف تلقائي لأحدث نماذج Gemini المتاحة لحسابك عبر /v1beta/models
+    async function discoverActiveGeminiModels(cleanKey) {
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+          method: 'GET',
+          headers: { 'x-goog-api-key': cleanKey }
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        const list = Array.isArray(data.models) ? data.models : [];
+        const skipRe = /(embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|bisect|learnlm|image|vision|gemma)/i;
+
+        const candidates = list
+          .filter(m =>
+            m &&
+            typeof m.name === 'string' &&
+            m.name.includes('gemini') &&
+            !skipRe.test(m.name) &&
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes('generateContent')
+          )
+          .map(m => m.name.replace(/^models\//, ''));
+
+        // ترتيب الأولوية: أحدث نسخ Flash أولاً ثم باقي النماذج النصية
+        const scoreModel = (name) => {
+          let score = 0;
+          if (/flash/i.test(name)) score += 100;
+          if (/latest/i.test(name)) score += 40;
+          if (/lite/i.test(name)) score -= 5;
+          if (/preview|exp/i.test(name)) score -= 2;
+          const verMatch = name.match(/gemini-(\d+)(?:\.(\d+))?/i);
+          if (verMatch) {
+            score += Number(verMatch[1]) * 20 + Number(verMatch[2] || 0) * 2;
+          }
+          return score;
+        };
+
+        return candidates.sort((a, b) => scoreModel(b) - scoreModel(a));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    // استدعاء ذكي يدعم مفاتيح AQ.Ab8... و AIza... مع اكتشاف تلقائي لأحدث النماذج النشطة
     async function callGeminiEndpoint(apiKey, payload) {
       const cleanKey = apiKey.trim();
-      const modelsToTry = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      const discovered = await discoverActiveGeminiModels(cleanKey);
+
+      const fallbackModels = [
+        'gemini-flash-latest',
+        'gemini-3.0-flash',
+        'gemini-3-flash-preview',
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite'
+      ];
+
+      const orderedSet = new Set();
+      if (cachedWorkingGeminiModel) orderedSet.add(cachedWorkingGeminiModel);
+      discovered.slice(0, 6).forEach(m => orderedSet.add(m));
+      fallbackModels.forEach(m => orderedSet.add(m));
+
+      const modelsToTry = Array.from(orderedSet);
       let lastErrMsg = '';
       let lastStatus = 0;
 
-      // 1) تجربة Google AI Studio (generativelanguage.googleapis.com) باستخدام الترويسة الرسمية x-goog-api-key
       for (const model of modelsToTry) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
         try {
@@ -896,6 +954,7 @@
 
           if (res.ok) {
             const data = await res.json();
+            cachedWorkingGeminiModel = model;
             return { data, model, surface: 'AI Studio' };
           }
 
@@ -909,16 +968,14 @@
           }
           lastErrMsg = `HTTP ${res.status} (${model}): ${errBody.slice(0, 180)}`;
 
-          // إذا كان الخطأ 401 أو 403 لا داعي لتجربة باقي نماذج نفس المنصة
           if (res.status === 401 || res.status === 403) break;
         } catch (netErr) {
           lastErrMsg = `خطأ شبكة (${model}): ${netErr.message}`;
         }
       }
 
-      // 2) إذا كان المفتاح يبدأ بـ AQ. وفشل بـ 401/403 على AI Studio، نجرب Vertex AI Express تلقائياً
       if (cleanKey.startsWith('AQ.') && (lastStatus === 401 || lastStatus === 403 || lastStatus === 0)) {
-        for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+        for (const model of ['gemini-2.5-flash', 'gemini-3.0-flash']) {
           const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
           try {
             const res = await fetch(vertexUrl, {
@@ -928,14 +985,9 @@
             });
             if (res.ok) {
               const data = await res.json();
+              cachedWorkingGeminiModel = model;
               return { data, model, surface: 'Vertex AI Express' };
             }
-            let errBody = '';
-            try {
-              const errJson = await res.json();
-              errBody = errJson?.error?.message || '';
-            } catch (_) {}
-            if (errBody) lastErrMsg += ` | Vertex(${res.status}): ${errBody.slice(0, 120)}`;
           } catch (_) {}
         }
       }
@@ -981,7 +1033,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       let rawText = extractTextFromGeminiResponse(data);
       rawText = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
 
-      // استخراج المصفوفة JSON بأمان حتى لو وُجد نص قبلها أو بعدها
       const firstBracket = rawText.indexOf('[');
       const lastBracket = rawText.lastIndexOf(']');
       if (firstBracket !== -1 && lastBracket > firstBracket) {
@@ -1028,7 +1079,8 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
 
       const btn = document.getElementById('btnTestGeminiKey');
       if (btn) { btn.disabled = true; btn.textContent = '...'; }
-      setGeminiDiag('🔍 جاري اختبار الاتصال بمفتاح Gemini...', 'info');
+      cachedWorkingGeminiModel = null;
+      setGeminiDiag('🔍 جاري اكتشاف أحدث نموذج Gemini نشط واختبار الاتصال...', 'info');
 
       try {
         const res = await callGeminiEndpoint(key, {
@@ -1043,7 +1095,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         const msg = err?.message || 'خطأ غير معروف';
         let hint = '';
         if (msg.includes('401')) {
-          hint = ' — ملاحظة: إذا أنشأت مفتاح AQ. للتو، انتظر دقيقة واحدة لتفعيله أو أنشئ مفتاحاً جديداً من aistudio.google.com/apikey.';
+          hint = ' — ملاحظة: تأكد من نسخ المفتاح بالكامل بدون مسافات.';
         } else if (msg.includes('429')) {
           hint = ' — تم تجاوز الحد المجاني المؤقت، انتظر دقيقة وحاول مجدداً.';
         } else if (msg.includes('403')) {
@@ -2099,6 +2151,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
 
     document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
       const val = document.getElementById('inputGeminiKey').value.trim();
+      cachedWorkingGeminiModel = null;
       if (!val) {
         safeSetStorage(LS_GEMINI_KEY, '');
         safeSetStorage(LS_USE_AI, 'false');
