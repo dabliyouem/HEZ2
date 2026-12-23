@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>من سيربح المليون — التحدي التفاعلي</title>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Firebase Compat SDK v10 (App + Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --studio-bg: #07112e;
+      --studio-mid: #0d1f54;
+      --gold: #f5c542;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #132c6e 0%, #091538 58%, #04091a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .studio-panel {
+      background: rgba(9, 20, 54, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(245, 197, 66, 0.35);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #f9dc6d 0%, #d49b1a 100%);
+      color: #0b1020;
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .gold-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    .gold-btn:active:not(:disabled) { transform: translateY(1px); }
+    .gold-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .navy-btn {
+      background: linear-gradient(180deg, #16327a 0%, #0b1c4a 100%);
+      border: 1.5px solid rgba(245, 197, 66, 0.55);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .navy-btn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    .navy-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Millionaire TV Answer Option Box */
+    .tv-option-box {
+      background: linear-gradient(180deg, rgba(19, 43, 107, 0.94) 0%, rgba(9, 21, 58, 0.97) 100%);
+      border: 2px solid rgba(96, 165, 250, 0.6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: all 0.25s ease;
+    }
+    .tv-option-box.opt-selected {
+      background: linear-gradient(180deg, #d97706 0%, #b45309 100%) !important;
+      border-color: #fef08a !important;
+      box-shadow: 0 0 28px rgba(245, 197, 66, 0.65) !important;
+    }
+    .tv-option-box.opt-correct {
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+      border-color: #86efac !important;
+      box-shadow: 0 0 32px rgba(34, 197, 94, 0.8) !important;
+      transform: scale(1.02);
+    }
+    .tv-option-box.opt-wrong {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+      border-color: #fca5a5 !important;
+    }
+    .tv-option-box.opt-eliminated {
+      opacity: 0.18;
+      filter: grayscale(1);
+    }
+
+    /* Mobile Big Numbered Keypad Buttons */
+    .mob-num-btn {
+      background: linear-gradient(160deg, #1a3b8c 0%, #0c1f52 100%);
+      border: 2.5px solid rgba(245, 197, 66, 0.65);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.12s ease, all 0.2s ease;
+    }
+    .mob-num-btn:active:not(:disabled) { transform: scale(0.95); }
+    .mob-num-btn.mob-chosen {
+      background: linear-gradient(160deg, #f59e0b 0%, #b45309 100%) !important;
+      border-color: #fef08a !important;
+      color: #0b1020 !important;
+      box-shadow: 0 0 26px rgba(245, 197, 66, 0.75) !important;
+    }
+    .mob-num-btn.mob-correct {
+      background: linear-gradient(160deg, #22c55e 0%, #15803d 100%) !important;
+      border-color: #bbf7d0 !important;
+      color: #fff !important;
+    }
+    .mob-num-btn.mob-wrong {
+      background: linear-gradient(160deg, #ef4444 0%, #991b1b 100%) !important;
+      border-color: #fecaca !important;
+      color: #fff !important;
+    }
+    .mob-num-btn.mob-eliminated {
+      opacity: 0.16;
+      filter: grayscale(1);
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 2px #f5c542, 0 0 20px rgba(245, 197, 66, 0.45); }
+      50% { box-shadow: 0 0 0 4px #fef08a, 0 0 34px rgba(245, 197, 66, 0.85); }
+    }
+    .hotseat-glow {
+      animation: pulseGlow 1.5s infinite ease-in-out;
+    }
+
+    .players-scroll::-webkit-scrollbar { height: 6px; }
+    .players-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 99px; }
+    .players-scroll::-webkit-scrollbar-thumb { background: rgba(245, 197, 66, 0.45); border-radius: 99px; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+
+  <!-- Floating Top-Right Pill (Consistent with Platform) -->
+  <div id="floatingRoomControls" class="hidden fixed top-4 right-4 z-40 flex items-center gap-2">
+    <div class="flex items-center gap-2.5 bg-black/45 backdrop-blur-md border border-amber-400/35 rounded-full py-1.5 px-2.5 shadow-lg">
+      <button id="btnFloatingExit" class="w-9 h-9 rounded-full bg-red-600 hover:bg-red-500 active:scale-95 text-white flex items-center justify-center shadow-md transition" title="العودة إلى غرفة الانتظار الموحدة">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+        </svg>
+      </button>
+      <div class="flex items-center gap-1.5 pl-1.5">
+        <span class="text-[11px] text-white/70 font-bold hidden sm:inline">الغرفة</span>
+        <span id="floatingRoomCode" class="text-base sm:text-lg font-black tracking-widest text-amber-300">----</span>
+      </div>
+      <span id="floatingProgressBadge" class="hidden text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 font-extrabold">
+        السؤال 1 / 12
+      </span>
+    </div>
+
+    <button id="muteBtn" class="w-11 h-11 rounded-full bg-black/45 hover:bg-black/60 backdrop-blur-md border border-amber-400/35 text-amber-300 flex items-center justify-center shadow-lg transition text-lg" title="كتم / تشغيل الصوت">
+      🔊
+    </button>
+  </div>
+
+  <!-- Global Toast Container -->
+  <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[92%] max-w-md"></div>
+
+  <main class="flex-1 w-full flex flex-col justify-center">
+
+    <!-- ================= VIEW 1: TV SETUP SCREEN ================= -->
+    <section id="viewTvSetup" class="hidden w-full min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-20 pb-6">
+      <div class="flex-1 flex flex-col items-center justify-center gap-6 max-w-4xl mx-auto w-full text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/45 text-amber-300 text-sm font-black">
+          <span>💎</span>
+          <span>من سيربح المليون — التحدي التفاعلي</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-black text-white drop-shadow">
+          استعدوا لاختبار الذكاء والثقافة!
+        </h1>
+
+        <p id="tvSetupHostStatus" class="text-base sm:text-lg text-amber-200 font-bold">
+          👑 بانتظار قائد الغرفة لاختيار نمط اللعب والقسم من هاتفه...
+        </p>
+
+        <div class="studio-panel rounded-3xl p-6 sm:p-8 max-w-2xl w-full space-y-4">
+          <div class="text-xs sm:text-sm font-extrabold text-amber-300">إعدادات المسابقة الحالية:</div>
+          <div id="tvSetupBadges" class="flex flex-wrap justify-center gap-2.5 text-xs sm:text-sm font-extrabold"></div>
+          <div class="text-xs text-blue-200/85 pt-2 border-t border-white/10">
+            لكل متسابق وسيلتا مساعدة تُستعمل كل واحدة مرة واحدة فقط: <strong class="text-amber-300">50/50 (حذف إجابتين)</strong> و <strong class="text-amber-300">رأي الجمهور (من إجابات المتسابقين الآخرين)</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full max-w-6xl mx-auto pt-4">
+        <div id="tvSetupPlayersBar" class="players-scroll flex items-center justify-center gap-3 overflow-x-auto py-3 px-2 min-h-[84px]"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: TV ACTIVE GAMEPLAY ================= -->
+    <section id="viewTvGame" class="hidden w-full min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-16 pb-5">
+
+      <!-- Top Studio Header Strip: Mode + Category + Prize/Question + Countdown -->
+      <div class="max-w-6xl mx-auto w-full flex flex-wrap items-center justify-center sm:justify-between gap-3 pt-2">
+        <div class="flex items-center gap-2 flex-wrap justify-center">
+          <span id="tvCategoryBadge" class="px-4 py-1.5 rounded-full bg-indigo-900/90 border border-blue-400/50 text-blue-200 text-xs sm:text-sm font-black">
+            📚 ثقافة عامة
+          </span>
+          <span id="tvPrizeBadge" class="px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-xs sm:text-sm font-black">
+            💎 1,000 درهم
+          </span>
+          <span id="tvHotSeatBadge" class="hidden px-4 py-1.5 rounded-full bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-xs sm:text-sm font-black">
+            🎤 على الكرسي: ---
+          </span>
+        </div>
+
+        <!-- Timer Circle & Bar -->
+        <div class="flex items-center gap-3 bg-black/40 border border-amber-400/40 rounded-full px-4 py-1.5">
+          <span class="text-xs font-bold text-white/80">الوقت:</span>
+          <div class="w-28 sm:w-44 h-2.5 bg-white/10 rounded-full overflow-hidden">
+            <div id="tvTimerBar" class="h-full bg-amber-400 rounded-full transition-all duration-200" style="width: 100%"></div>
+          </div>
+          <span id="tvTimerText" class="text-base font-black text-amber-300 w-9 text-center">20ث</span>
+        </div>
+      </div>
+
+      <!-- Center Stage: Question + 4 Numbered Options + Optional Live Audience Poll -->
+      <div class="flex-1 flex flex-col items-center justify-center gap-5 max-w-5xl mx-auto w-full py-4">
+
+        <!-- Live Audience Poll Chart (Shown when Audience Poll is active in Hot Seat mode) -->
+        <div id="tvAudiencePollBox" class="hidden studio-panel rounded-3xl p-4 sm:p-5 w-full max-w-2xl border-2 border-sky-400">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm sm:text-base font-black text-sky-300">👥 رأي الجمهور المباشر (من هواتف المتسابقين)</span>
+            <span id="tvPollStatusTag" class="px-3 py-0.5 rounded-full bg-sky-500/25 text-sky-200 text-xs font-black">جاري التصويت...</span>
+          </div>
+          <div id="tvPollBars" class="grid grid-cols-4 gap-3 items-end h-28 pt-4">
+            <!-- Bars 1..4 -->
+          </div>
+        </div>
+
+        <!-- Question Box -->
+        <div class="studio-panel rounded-3xl px-6 py-6 sm:px-10 sm:py-8 w-full text-center border-2 border-amber-400/70 relative overflow-hidden">
+          <div id="tvQuestionBanner" class="text-xs sm:text-sm font-extrabold text-amber-300 mb-2 hidden"></div>
+          <h2 id="tvQuestionText" class="text-2xl sm:text-4xl font-black text-white leading-snug">
+            جاري تحميل السؤال...
+          </h2>
+        </div>
+
+        <!-- 4 Numbered Options Grid -->
+        <div id="tvOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 w-full">
+          <!-- Dynamically populated 1..4 -->
+        </div>
+
+        <!-- Reveal Explanation / Next Hint -->
+        <div id="tvRevealBanner" class="hidden px-6 py-2.5 rounded-2xl bg-black/50 border border-amber-400/60 text-sm sm:text-lg font-black text-amber-300 text-center"></div>
+      </div>
+
+      <!-- Bottom Contestants Bar (Names, Avatars, Answered Status, Lifelines & Scores) -->
+      <div class="w-full max-w-7xl mx-auto pt-2">
+        <div id="tvPlayersBar" class="players-scroll flex items-end justify-center gap-3 overflow-x-auto pt-4 pb-1 px-2"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: MOBILE PLAYER / HOST VIEW ================= -->
+    <section id="viewPlayer" class="hidden w-full max-w-md mx-auto min-h-[100dvh] flex flex-col justify-between">
+
+      <!-- A) PHONE SETUP SCREEN -->
+      <div id="playerSetupBox" class="hidden flex-1 flex flex-col justify-between gap-4 p-4 pt-20 pb-5 min-h-[100dvh]">
+        <div class="space-y-3">
+          <div class="studio-panel rounded-3xl p-4 text-center space-y-1.5">
+            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-xs font-black">
+              <span>💎</span><span>إعدادات من سيربح المليون</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 text-xl font-black text-white">
+              <span id="mobSetupAvatar" class="text-2xl">🦁</span>
+              <span id="mobSetupName">---</span>
+              <span id="mobHostBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-xs font-black">👑 قائد الغرفة</span>
+            </div>
+            <p id="mobSetupSub" class="text-xs text-blue-200/85">بانتظار قائد الغرفة لبدء المسابقة...</p>
+          </div>
+
+          <!-- HOST ONLY SETTINGS -->
+          <div id="hostSettingsPanel" class="hidden studio-panel rounded-2xl p-4 space-y-3 border-amber-400/60 text-xs">
+            <div class="font-black text-amber-300 text-sm">⚙️ إعدادات المسابقة (تحكم القائد)</div>
+
+            <!-- Mode Selector (BOTH MODES) -->
+            <div class="space-y-1.5">
+              <div class="font-bold text-white/90">نمط اللعب:</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button data-set="mode" data-val="group" class="cfg-btn py-2.5 px-2 rounded-xl font-black text-center leading-tight">
+                  ⚡ التحدي الجماعي<br/><span class="text-[10px] font-semibold opacity-80">الكل يجيب معاً</span>
+                </button>
+                <button data-set="mode" data-val="hotseat" class="cfg-btn py-2.5 px-2 rounded-xl font-black text-center leading-tight">
+                  🎤 كرسي المليون<br/><span class="text-[10px] font-semibold opacity-80">كل متسابق بدوره</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Category Selector -->
+            <div class="space-y-1.5">
+              <div class="font-bold text-white/90">نوع الأسئلة:</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button data-set="category" data-val="all" class="cfg-btn py-2 rounded-xl font-bold">🌐 الكل</button>
+                <button data-set="category" data-val="religion" class="cfg-btn py-2 rounded-xl font-bold">📖 قرآن ودين</button>
+                <button data-set="category" data-val="culture" class="cfg-btn py-2 rounded-xl font-bold">🌍 ثقافة</button>
+                <button data-set="category" data-val="science" class="cfg-btn py-2 rounded-xl font-bold">🔬 علوم</button>
+                <button data-set="category" data-val="proverbs" class="cfg-btn py-2 rounded-xl font-bold">🇲🇦 أمثال</button>
+                <button data-set="category" data-val="movies" class="cfg-btn py-2 rounded-xl font-bold">🎬 أفلام</button>
+              </div>
+            </div>
+
+            <!-- Question Count -->
+            <div class="flex items-center justify-between bg-black/30 px-3 py-2 rounded-xl border border-white/10">
+              <span class="font-bold text-white/90">عدد الأسئلة:</span>
+              <div class="flex gap-1.5">
+                <button data-set="qcount" data-val="8" class="cfg-btn px-3 py-1 rounded-lg font-bold">8</button>
+                <button data-set="qcount" data-val="12" class="cfg-btn px-3 py-1 rounded-lg font-bold">12</button>
+                <button data-set="qcount" data-val="15" class="cfg-btn px-3 py-1 rounded-lg font-bold">15</button>
+              </div>
+            </div>
+
+            <!-- Time Per Question -->
+            <div class="flex items-center justify-between bg-black/30 px-3 py-2 rounded-xl border border-white/10">
+              <span class="font-bold text-white/90">وقت السؤال:</span>
+              <div class="flex gap-1.5">
+                <button data-set="qtime" data-val="15" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">15ث</button>
+                <button data-set="qtime" data-val="20" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">20ث</button>
+                <button data-set="qtime" data-val="30" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">30ث</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GUEST SUMMARY -->
+          <div id="guestSettingsPanel" class="hidden studio-panel rounded-2xl p-4 space-y-2 text-center">
+            <div class="text-xs font-bold text-amber-200">إعدادات المسابقة المختارة:</div>
+            <div id="guestSettingsBadges" class="flex flex-wrap justify-center gap-1.5 text-[11px] font-bold"></div>
+          </div>
+        </div>
+
+        <!-- HOST START BUTTONS -->
+        <div id="hostStartFooter" class="hidden space-y-2 pt-2">
+          <button id="btnStartMillionaire" class="gold-btn w-full py-4 rounded-2xl text-lg shadow-2xl">
+            ابدأ المسابقة الآن 💎
+          </button>
+          <button id="btnSetupReturnLobby" class="navy-btn w-full py-3 rounded-2xl text-sm">
+            تغيير اللعبة (العودة للمنصة) 🏠
+          </button>
+        </div>
+      </div>
+
+      <!-- B) PHONE ACTIVE GAMEPLAY (100dvh, BIG NUMBERED BUTTONS 1-4 + PERSONAL LIFELINES) -->
+      <div id="playerGameBox" class="hidden h-[100dvh] w-full flex flex-col justify-between overflow-hidden px-3.5 pt-3 pb-4">
+
+        <!-- Top Compact Bar -->
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 bg-black/45 border border-amber-400/35 rounded-full py-1 px-2.5">
+            <button id="btnProExit" class="w-7 h-7 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center transition active:scale-90">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+              </svg>
+            </button>
+            <span id="mobGameAvatar" class="text-base">🦁</span>
+            <span id="mobGameName" class="text-xs font-extrabold text-white max-w-[78px] truncate">---</span>
+          </div>
+
+          <div id="mobScoreBadge" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-black">
+            💎 0
+          </div>
+
+          <button id="btnProMute" class="w-8 h-8 rounded-full bg-black/45 border border-white/15 text-amber-300 text-sm flex items-center justify-center">
+            🔊
+          </button>
+        </div>
+
+        <!-- Status / Prompt Card -->
+        <div class="studio-panel rounded-2xl p-3.5 text-center space-y-1.5 mt-2 shrink-0">
+          <div class="flex items-center justify-between text-[11px] font-black text-amber-300">
+            <span id="mobQuestionNum">السؤال 1 / 12</span>
+            <span id="mobTimerPill" class="px-2 py-0.5 rounded-full bg-black/45 border border-amber-400/40">⏱️ 20ث</span>
+          </div>
+          <div id="mobRoleInstruction" class="text-sm font-black text-white">
+            انظر للتلفاز واضغط على رقم الجواب الصحيح!
+          </div>
+        </div>
+
+        <!-- Personal Audience Poll Result Drawer (Shows ONLY to the player who used Audience Poll!) -->
+        <div id="mobAudienceResultBox" class="hidden studio-panel rounded-2xl p-3 mt-2 border-2 border-sky-400 shrink-0">
+          <div class="text-xs font-black text-sky-300 text-center mb-2" id="mobAudienceTitle">
+            👥 رأي الجمهور (من إجابات المتسابقين الآخرين):
+          </div>
+          <div id="mobAudienceBars" class="grid grid-cols-4 gap-2 text-center text-xs font-black">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- BIG 4 NUMBERED ANSWER BUTTONS (1, 2, 3, 4) -->
+        <div id="mobKeypadArea" class="flex-1 flex flex-col justify-center py-3">
+          <div class="grid grid-cols-2 gap-3.5 w-full max-w-sm mx-auto">
+            <button data-opt="0" class="mob-num-btn h-28 sm:h-32 rounded-3xl flex flex-col items-center justify-center gap-1 text-white">
+              <span class="text-5xl font-black text-amber-300 drop-shadow">1</span>
+              <span class="text-[11px] font-bold text-blue-200/90">الخيار الأول</span>
+            </button>
+            <button data-opt="1" class="mob-num-btn h-28 sm:h-32 rounded-3xl flex flex-col items-center justify-center gap-1 text-white">
+              <span class="text-5xl font-black text-amber-300 drop-shadow">2</span>
+              <span class="text-[11px] font-bold text-blue-200/90">الخيار الثاني</span>
+            </button>
+            <button data-opt="2" class="mob-num-btn h-28 sm:h-32 rounded-3xl flex flex-col items-center justify-center gap-1 text-white">
+              <span class="text-5xl font-black text-amber-300 drop-shadow">3</span>
+              <span class="text-[11px] font-bold text-blue-200/90">الخيار الثالث</span>
+            </button>
+            <button data-opt="3" class="mob-num-btn h-28 sm:h-32 rounded-3xl flex flex-col items-center justify-center gap-1 text-white">
+              <span class="text-5xl font-black text-amber-300 drop-shadow">4</span>
+              <span class="text-[11px] font-bold text-blue-200/90">الخيار الرابع</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PERSONAL LIFELINES BAR (ONCE PER PLAYER) -->
+        <div id="mobLifelinesBar" class="shrink-0 space-y-2">
+          <div class="text-[11px] font-bold text-center text-blue-200/80">وسائل المساعدة الخاصة بك (تُستعمل مرة واحدة فقط):</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnLifeline5050" class="navy-btn py-3 px-2 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm border-amber-400">
+              <span>✂️</span>
+              <span>حذف إجابتين 50/50</span>
+            </button>
+            <button id="btnLifelineAudience" class="navy-btn py-3 px-2 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm border-sky-400">
+              <span>👥</span>
+              <span>رأي الجمهور</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- HOST MANUAL NEXT BUTTON DURING REVEAL (OPTIONAL FAST-FORWARD) -->
+        <div id="mobHostNextBar" class="hidden shrink-0 pt-2">
+          <button id="btnHostNextQuestion" class="gold-btn w-full py-3.5 rounded-2xl text-base">
+            السؤال التالي ⏭️
+          </button>
+        </div>
+
+      </div>
+
+      <!-- C) FALLBACK ERROR -->
+      <div id="playerErrorBox" class="hidden p-4 pt-20 my-auto">
+        <div class="studio-panel rounded-3xl p-7 text-center space-y-3 border-2 border-amber-400">
+          <div class="text-5xl">💎</div>
+          <h2 class="text-xl font-black text-amber-300">لم يتم التعرف على حسابك</h2>
+          <p class="text-sm text-white/80">اضغط على زر الخروج في الأعلى للعودة إلى الغرفة الرئيسية.</p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL: FINAL LEADERBOARD ================= -->
+  <div id="finalModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="studio-panel rounded-3xl p-6 sm:p-7 w-full max-w-lg text-center space-y-4 border-2 border-amber-400">
+      <div class="text-5xl">🏆</div>
+      <div>
+        <p class="text-xs sm:text-sm text-amber-200 font-bold">انتهت مسابقة من سيربح المليون</p>
+        <h2 id="finalWinnerTitle" class="text-2xl sm:text-3xl font-black text-amber-300 mt-1">---</h2>
+      </div>
+
+      <div id="finalLeaderboard" class="bg-black/40 rounded-2xl p-3 space-y-2 max-h-64 overflow-y-auto text-sm"></div>
+
+      <div id="finalHostControls" class="hidden space-y-2 pt-1">
+        <button id="btnPlayAgain" class="gold-btn w-full py-3.5 rounded-xl text-base">
+          مسابقة جديدة بأسئلة مختلفة 🔁
+        </button>
+        <button id="btnFinalReturnLobby" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-amber-200 font-extrabold text-xs transition">
+          تغيير اللعبة (العودة للمنصة الموحدة) 🏠
+        </button>
+      </div>
+
+      <p id="finalWaitMsg" class="hidden text-xs sm:text-sm text-amber-200 font-bold">
+        بانتظار قائد الغرفة (👑) لبدء مسابقة جديدة أو تغيير اللعبة...
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= SCRIPT ================= -->
+  <script>
+    // ==========================================
+    // 1. FIREBASE REALTIME DATABASE CONFIG
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyD82tkt061MsJVTHLfzXWxGaO9IDj-C_zM",
+      authDomain: "dabliyou-hez2.firebaseapp.com",
+      databaseURL: "https://dabliyou-hez2-default-rtdb.firebaseio.com",
+      projectId: "dabliyou-hez2",
+      storageBucket: "dabliyou-hez2.firebasestorage.app",
+      messagingSenderId: "766877027086",
+      appId: "1:766877027086:web:e80b7c5756b6c900d0e55f"
+    };
+
+    const ROOMS_ROOT = 'rooms';
+    const LS_PLAYER_ID = 'karta_player_id';
+    let rtdb = null;
+
+    function safeGetStorage(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+    function safeSetStorage(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
+
+    function initFirebase() {
+      try {
+        if (typeof firebase === 'undefined') return;
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        rtdb = firebase.database();
+      } catch (err) {
+        console.error('Firebase Init Error:', err);
+      }
+    }
+
+    function getRoomRef(code) { return rtdb.ref(`${ROOMS_ROOT}/${code}`); }
+    function getMillRef(code) { return rtdb.ref(`${ROOMS_ROOT}/${code}/millionaire`); }
+
+    // ==========================================
+    // 2. RICH QUESTION BANK (6 CATEGORIES, 75+ QUESTIONS)
+    // ==========================================
+    const CATEGORY_LABELS = {
+      all: '🌐 أسئلة شاملة',
+      religion: '📖 القرآن والدين',
+      culture: '🌍 ثقافة عامة',
+      science: '🔬 علوم وتكنولوجيا',
+      proverbs: '🇲🇦 أمثال شعبية',
+      movies: '🎬 أفلام وسينما'
+    };
+
+    const PRIZE_LADDER = [
+      1000, 2000, 3000, 5000, 10000,
+      20000, 40000, 80000, 125000, 250000,
+      500000, 750000, 850000, 950000, 1000000
+    ];
+
+    const QUESTION_BANK = [
+      // -------- 📖 القرآن والدين --------
+      { cat: 'religion', q: 'ما هي أطول سورة في القرآن الكريم؟', opts: ['سورة آل عمران', 'سورة البقرة', 'سورة النساء', 'سورة الأعراف'], a: 1 },
+      { cat: 'religion', q: 'كم عدد سور القرآن الكريم؟', opts: ['110 سورة', '112 سورة', '114 سورة', '120 سورة'], a: 2 },
+      { cat: 'religion', q: 'ما هي السورة التي لا تبدأ بالبسملة؟', opts: ['سورة التوبة', 'سورة الأنفال', 'سورة النمل', 'سورة الحج'], a: 0 },
+      { cat: 'religion', q: 'ما هي السورة التي ذُكرت فيها البسملة مرتين؟', opts: ['سورة يوسف', 'سورة الكهف', 'سورة النمل', 'سورة يس'], a: 2 },
+      { cat: 'religion', q: 'ما هي السورة التي تُلقب بـ "قلب القرآن"؟', opts: ['سورة الرحمن', 'سورة الملك', 'سورة يس', 'سورة الفاتحة'], a: 2 },
+      { cat: 'religion', q: 'من هو النبي الذي ابتلعه الحوت؟', opts: ['يونس عليه السلام', 'موسى عليه السلام', 'أيوب عليه السلام', 'زكريا عليه السلام'], a: 0 },
+      { cat: 'religion', q: 'كم عدد أركان الإسلام؟', opts: ['أربعة أركان', 'خمسة أركان', 'ستة أركان', 'سبعة أركان'], a: 1 },
+      { cat: 'religion', q: 'ما هي أول سورة نزلت كاملة على النبي ﷺ؟', opts: ['سورة العلق', 'سورة الإخلاص', 'سورة الفاتحة', 'سورة المدثر'], a: 2 },
+      { cat: 'religion', q: 'من هو الصحابي الذي ذُكر اسمه صراحةً في القرآن الكريم؟', opts: ['أبو بكر الصديق', 'زيد بن حارثة', 'عمر بن الخطاب', 'بلال بن رباح'], a: 1 },
+      { cat: 'religion', q: 'ما اسم الغار الذي كان يتعبد فيه النبي ﷺ قبل البعثة؟', opts: ['غار ثور', 'غار حراء', 'غار أحد', 'غار بدر'], a: 1 },
+      { cat: 'religion', q: 'كم عدد آيات سورة الكوثر؟', opts: ['3 آيات', '4 آيات', '5 آيات', '6 آيات'], a: 0 },
+      { cat: 'religion', q: 'من هو النبي الذي سُخّرت له الريح والجن؟', opts: ['داود عليه السلام', 'سليمان عليه السلام', 'إبراهيم عليه السلام', 'إدريس عليه السلام'], a: 1 },
+      { cat: 'religion', q: 'ما اسم المسجد الذي أُسري إليه النبي ﷺ في رحلة الإسراء؟', opts: ['المسجد النبوي', 'مسجد قباء', 'المسجد الأقصى', 'المسجد الأموي'], a: 2 },
+      { cat: 'religion', q: 'ما هي أعظم آية في القرآن الكريم؟', opts: ['آية الدين', 'آية الكرسي', 'آية النور', 'آية البر'], a: 1 },
+      { cat: 'religion', q: 'في أي شهر هجري فُرض الصيام على المسلمين؟', opts: ['شعبان', 'رمضان', 'شوال', 'محرم'], a: 1 },
+
+      // -------- 🌍 ثقافة عامة --------
+      { cat: 'culture', q: 'ما هي أقدم جامعة مستمرة في العالم وتوجد في المغرب؟', opts: ['جامعة الأزهر', 'جامعة القرويين', 'جامعة بولونيا', 'جامعة أكسفورد'], a: 1 },
+      { cat: 'culture', q: 'في أي مدينة مغربية يوجد جامع الكتبية الشهير؟', opts: ['فاس', 'الرباط', 'مراكش', 'طنجة'], a: 2 },
+      { cat: 'culture', q: 'ما هي أكبر قارة في العالم من حيث المساحة؟', opts: ['إفريقيا', 'آسيا', 'أوروبا', 'أمريكا الشمالية'], a: 1 },
+      { cat: 'culture', q: 'ما هي عاصمة اليابان؟', opts: ['أوساكا', 'كيوتو', 'طوكيو', 'سيول'], a: 2 },
+      { cat: 'culture', q: 'كم عدد لاعبي فريق كرة القدم داخل الملعب؟', opts: ['9 لاعبين', '10 لاعبين', '11 لاعباً', '12 لاعباً'], a: 2 },
+      { cat: 'culture', q: 'ما هي أعلى قمة جبلية في المغرب وشمال إفريقيا؟', opts: ['جبل تدغين', 'جبل توبقال', 'جبل مكون', 'جبل صاغرو'], a: 1 },
+      { cat: 'culture', q: 'أي دولة فازت بكأس العالم لكرة القدم عام 2022؟', opts: ['فرنسا', 'البرازيل', 'الأرجنتين', 'إسبانيا'], a: 2 },
+      { cat: 'culture', q: 'ما هي العملة الرسمية للمملكة المغربية؟', opts: ['الدينار', 'الدرهم', 'الريال', 'الجنيه'], a: 1 },
+      { cat: 'culture', q: 'من هو الرحالة المغربي الشهير صاحب كتاب "تحفة النظار"؟', opts: ['الإدريسي', 'ابن خلدون', 'ابن بطوطة', 'ابن رشد'], a: 2 },
+      { cat: 'culture', q: 'ما هي المدينة المغربية الملقبة بـ "الجوهرة الزرقاء"؟', opts: ['الصويرة', 'شفشاون', 'أصيلة', 'تطوان'], a: 1 },
+      { cat: 'culture', q: 'ما هو أطول نهر في العالم؟', opts: ['نهر الأمازون', 'نهر النيل', 'نهر الفرات', 'نهر المسيسيبي'], a: 1 },
+      { cat: 'culture', q: 'في أي قارة تقع دولة البرازيل؟', opts: ['أوروبا', 'أمريكا الشمالية', 'أمريكا الجنوبية', 'أوقيانوسيا'], a: 2 },
+      { cat: 'culture', q: 'ما هي اللغة الأكثر تحدثاً في العالم من حيث عدد المتحدثين الأصليين؟', opts: ['الإنجليزية', 'الإسبانية', 'الصينية (الماندرين)', 'العربية'], a: 2 },
+      { cat: 'culture', q: 'كم عدد ألوان قوس قزح؟', opts: ['5 ألوان', '6 ألوان', '7 ألوان', '8 ألوان'], a: 2 },
+      { cat: 'culture', q: 'أين يقع مضيق جبل طارق؟', opts: ['بين المغرب وإسبانيا', 'بين مصر والسعودية', 'بين تونس وإيطاليا', 'بين تركيا واليونان'], a: 0 },
+
+      // -------- 🔬 علوم وتكنولوجيا --------
+      { cat: 'science', q: 'ما هو أقرب كوكب إلى الشمس؟', opts: ['الزهرة', 'عطارد', 'المريخ', 'الأرض'], a: 1 },
+      { cat: 'science', q: 'ما هو الرمز الكيميائي للماء؟', opts: ['CO2', 'O2', 'H2O', 'NaCl'], a: 2 },
+      { cat: 'science', q: 'كم عدد عظام جسم الإنسان البالغ تقريباً؟', opts: ['156 عظمة', '206 عظمة', '250 عظمة', '310 عظمة'], a: 1 },
+      { cat: 'science', q: 'ما هو الغاز الذي تتنفسه النباتات للقيام بالتركيب الضوئي؟', opts: ['الأكسجين', 'النيتروجين', 'ثاني أكسيد الكربون', 'الهيدروجين'], a: 2 },
+      { cat: 'science', q: 'ما هو أسرع حيوان بري في العالم؟', opts: ['الأسد', 'الفهد (الشيتا)', 'الغزال', 'الحصان'], a: 1 },
+      { cat: 'science', q: 'من هو العالم الذي اكتشف قانون الجاذبية؟', opts: ['أينشتاين', 'إسحاق نيوتن', 'نيكولا تسلا', 'غاليليو'], a: 1 },
+      { cat: 'science', q: 'ما هو أكبر عضو في جسم الإنسان؟', opts: ['الكبد', 'الجلد', 'الرئتان', 'الدماغ'], a: 1 },
+      { cat: 'science', q: 'ما هو المعدن السائل في درجة حرارة الغرفة؟', opts: ['الحديد', 'النحاس', 'الزئبق', 'الألمنيوم'], a: 2 },
+      { cat: 'science', q: 'أي كوكب يُعرف باسم "الكوكب الأحمر"؟', opts: ['المشتري', 'زحل', 'المريخ', 'نبتون'], a: 2 },
+      { cat: 'science', q: 'كم عدد قلوب الأخطبوط؟', opts: ['قلب واحد', 'قلبان', 'ثلاثة قلوب', 'أربعة قلوب'], a: 2 },
+      { cat: 'science', q: 'ما هو الفيتامين الذي نحصل عليه أساساً من أشعة الشمس؟', opts: ['فيتامين A', 'فيتامين C', 'فيتامين D', 'فيتامين K'], a: 2 },
+      { cat: 'science', q: 'ما هي وحدة قياس شدة التيار الكهربائي؟', opts: ['الفولت', 'الأمبير', 'الأوم', 'الواط'], a: 1 },
+      { cat: 'science', q: 'ما هو أكبر كوكب في المجموعة الشمسية؟', opts: ['زحل', 'أورانوس', 'المشتري', 'الأرض'], a: 2 },
+      { cat: 'science', q: 'كم يستغرق ضوء الشمس تقريباً للوصول إلى الأرض؟', opts: ['8 ثوانٍ', '8 دقائق', 'ساعة واحدة', 'يوم كامل'], a: 1 },
+      { cat: 'science', q: 'ما هي المادة الأشد صلابة في الطبيعة؟', opts: ['الذهب', 'الفولاذ', 'الألماس', 'التيتانيوم'], a: 2 },
+
+      // -------- 🇲🇦 أمثال شعبية --------
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي بغا العسل يصبر..."', opts: ['للحر ديالو', 'لقريص النحل', 'لطول الطريق', 'لغلا السوق'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "يد وحدة..."', opts: ['ما كتشبعش', 'ما كتصفقش', 'ما كتخدمش', 'ما كتكتبش'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "دير النية..."', opts: ['وسير فحالك', 'وبات مع الحية', 'واتكل على الله', 'وربح الراحة'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي فاتك بليلة..."', opts: ['فاتك بحيلة', 'فاتك بمسيرة', 'فاتك بعام', 'فاتك بكلمة'], a: 0 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "ما كيعرف بحق الماكلة غير..."', opts: ['الشبعان', 'الجيعان', 'الطباخ', 'الضيف'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "قطرة بقطرة..."', opts: ['كيطيح الشتا', 'كيحمل الواد', 'كيعمر السطل', 'كيسقي الأرض'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي ما عندو هم..."', opts: ['يمشي ينعس', 'تولد لو حمارتو', 'يضحك مع الناس', 'يشري ليه هم'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "عصفور في اليد خير من..."', opts: ['عشرة على الشجرة', 'مئة في السماء', 'نسر في الجبل', 'زوج في القفص'], a: 0 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي دارها بيديه..."', opts: ['يفكها بسنيه', 'يصبر عليها', 'يندم عليها', 'يمسحها برجليه'], a: 0 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "ضرب الحديد..."', opts: ['قبل ما يبرد', 'محدو سخون', 'بالمطرقة الكبيرة', 'بشوية بشوية'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي خاف..."', opts: ['خسر', 'نجا', 'رجع اللور', 'ما ربحش'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "مول التاج..."', opts: ['كيبقى سلطان', 'كيحتاج', 'ما كيتعبش', 'عندو المال'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل العربي: "الصديق وقت..."', opts: ['الفرح', 'الضيق', 'السفر', 'العمل'], a: 1 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي ما شاور..."', opts: ['ما يربحش', 'ما يندمش', 'كيعيش بوحدو', 'ما ينجحش'], a: 0 },
+      { cat: 'proverbs', q: 'أكمل المثل المغربي: "الزين كيحشم على زينو والخايب..."', opts: ['ما كيحشمش', 'غير إلى هداه الله', 'كيبقى خايب', 'كيهضر بزاف'], a: 1 },
+
+      // -------- 🎬 أفلام وسينما --------
+      { cat: 'movies', q: 'ما هو الفيلم الذي غرقت فيه السفينة الشهيرة ببطولة ليوناردو دي كابريو؟', opts: ['أفاتار', 'تايتانيك', 'إنسبشن', 'المصارع'], a: 1 },
+      { cat: 'movies', q: 'في أي فيلم ديزني تظهر شخصية الأسد الصغير "سيمبا"؟', opts: ['علاء الدين', 'الأسد الملك', 'طرزان', 'مولان'], a: 1 },
+      { cat: 'movies', q: 'من هو الممثل الذي أدى دور "جاك سبارو" في قراصنة الكاريبي؟', opts: ['توم كروز', 'براد بيت', 'جوني ديب', 'ويل سميث'], a: 2 },
+      { cat: 'movies', q: 'ما اسم السلسلة السينمائية الشهيرة التي تحكي قصة الساحر الشاب؟', opts: ['سيد الخواتم', 'هاري بوتر', 'حرب النجوم', 'نارنيا'], a: 1 },
+      { cat: 'movies', q: 'من هو المخرج الشهير لفيلم "الرسالة" و"عمر المختار"؟', opts: ['يوسف شاهين', 'مصطفى العقاد', 'حاتم علي', 'نجدت أنزور'], a: 1 },
+      { cat: 'movies', q: 'ما هو الفيلم المغربي الكوميدي الشهير الذي أدى بطولته رشيد الوالي وسعيد الناصري؟', opts: ['كازانيغرا', 'البانضية', 'البرتقالة المرة', 'علي زاوا'], a: 1 },
+      { cat: 'movies', q: 'في عالم مارفل، من هو البطل الخارق المعروف بـ "الرجل الحديدي" (Iron Man)؟', opts: ['ستيف روجرز', 'توني ستارك', 'بروس بانر', 'بيتر باركر'], a: 1 },
+      { cat: 'movies', q: 'ما اسم الجائزة السينمائية الأشهر في العالم التي تُمنح في هوليوود؟', opts: ['غرامي', 'الأوسكار', 'نوبل', 'إيمي'], a: 1 },
+      { cat: 'movies', q: 'في أي مدينة مغربية تُصوَّر العديد من أفلام هوليوود العالمية وتُلقب بـ "هوليوود إفريقيا"؟', opts: ['أكادير', 'ورزازات', 'مكناس', 'العيون'], a: 1 },
+      { cat: 'movies', q: 'ما هو الفيلم الكرتوني الذي يدور حول ألعاب تتحرك عندما يغادر البشر الغرفة؟', opts: ['حكاية لعبة (Toy Story)', 'شركة المرعبين', 'البحث عن نيمو', 'فوق (Up)'], a: 0 },
+      { cat: 'movies', q: 'من هو البطل الخارق الذي يحمي مدينة "غوثام"؟', opts: ['سوبرمان', 'سبايدرمان', 'باتمان', 'فلاش'], a: 2 },
+      { cat: 'movies', q: 'في فيلم "علاء الدين"، كم أمنية يمنحها الجني لصاحب المصباح؟', opts: ['أمنية واحدة', 'أمنيتان', 'ثلاث أمنيات', 'خمس أمنيات'], a: 2 },
+      { cat: 'movies', q: 'ما هو أعلى فيلم تحقيقاً للإيرادات في تاريخ السينما العالمية؟', opts: ['أفاتار (Avatar)', 'الجوكر', 'فروزن', 'سريع وغاضب'], a: 0 },
+      { cat: 'movies', q: 'في سلسلة "المنتقمون" (Avengers)، ما اسم الشرير الذي جمع أحجار اللانهاية؟', opts: ['لوكي', 'ثانوس', 'أولترون', 'فينوم'], a: 1 },
+      { cat: 'movies', q: 'ما اسم الفيلم المغربي المؤثر الذي يروي قصة أطفال الشوارع في الدار البيضاء للمخرج نبيل عيوش؟', opts: ['علي زاوا', 'الطريق إلى كابول', 'الزين اللي فيك', 'يا خيل الله'], a: 0 }
+    ];
+
+    // ==========================================
+    // 3. WEB AUDIO API (MILLIONAIRE STUDIO SFX)
+    // ==========================================
+    let isMuted = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    ['click', 'touchstart', 'pointerdown'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        const ctx = getAudioCtx();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      }, { passive: true });
+    });
+
+    function playSound(type) {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (type === 'question') {
+        // Dramatic studio chord
+        [220, 277.18, 329.63].forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, now + i * 0.04);
+          g.gain.setValueAtTime(0.18, now + i * 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + i * 0.04); o.stop(now + 0.58);
+        });
+      } else if (type === 'lock') {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(520, now);
+        o.frequency.exponentialRampToValueAtTime(760, now + 0.09);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.15);
+      } else if (type === 'correct') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, now + i * 0.08);
+          g.gain.setValueAtTime(0.24, now + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.32);
+        });
+      } else if (type === 'wrong') {
+        [210, 155].forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(f, now + i * 0.16);
+          g.gain.setValueAtTime(0.22, now + i * 0.16);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.28);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + i * 0.16); o.stop(now + i * 0.16 + 0.3);
+        });
+      } else if (type === 'lifeline') {
+        [660, 880, 1100].forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, now + i * 0.06);
+          g.gain.setValueAtTime(0.2, now + i * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.24);
+        });
+      } else if (type === 'tick') {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(940, now);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.055);
+      }
+    }
+
+    function syncMuteIcons() {
+      const icon = isMuted ? '🔇' : '🔊';
+      document.getElementById('muteBtn').textContent = icon;
+      const pm = document.getElementById('btnProMute');
+      if (pm) pm.textContent = icon;
+    }
+
+    async function requestWakeLock() {
+      try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+
+    // ==========================================
+    // 4. APPLICATION STATE
+    // ==========================================
+    let viewMode = 'tv';
+    let activeRoomCode = null;
+    let activeRoomListener = null;
+    let currentRoom = null;
+    let myPlayerId = null;
+    let isRedirecting = false;
+    let hasInitNode = false;
+    let timerInterval = null;
+    let autoAdvanceTimer = null;
+    let botActionTimer = null;
+    let lastTickSec = -1;
+    let lastSoundTs = 0;
+    let lastVibratedQKey = null;
+
+    function showToast(msg, type = 'info', duration = 3000) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'error'
+        ? 'bg-red-900/95 border-red-400 text-red-100'
+        : 'bg-slate-900/95 border-amber-400 text-amber-200';
+      el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-bold text-center transition-all duration-300 ${bg}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, duration);
+    }
+
+    function switchView(viewId) {
+      ['viewTvSetup', 'viewTvGame', 'viewPlayer'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      document.getElementById('floatingRoomControls').classList.remove('hidden');
+      if (activeRoomCode) document.getElementById('floatingRoomCode').textContent = activeRoomCode;
+    }
+
+    function redirectToUnifiedLobby(code, mode) {
+      if (isRedirecting) return;
+      isRedirecting = true;
+      const url = code
+        ? `index.html?room=${encodeURIComponent(code)}&view=${encodeURIComponent(mode)}`
+        : 'index.html';
+      window.location.href = url;
+    }
+
+    // ==========================================
+    // 5. DATA NORMALIZATION & HELPERS
+    // ==========================================
+    function normalizeRoom(raw) {
+      if (!raw) return null;
+      const rawPlayers = raw.players && typeof raw.players === 'object' ? raw.players : {};
+      const m = raw.millionaire || {};
+      const scoresMap = m.scores || {};
+      const lifelinesMap = m.lifelines || {};
+      const answersMap = m.answers || {};
+      const elimMap = m.eliminatedByPlayer || {};
+      const audUsedThisQ = m.audienceUsedThisQ || {};
+      const pollVotesMap = m.pollVotes || {};
+
+      const playersArr = Object.values(rawPlayers)
+        .filter(Boolean)
+        .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0))
+        .map(p => ({
+          ...p,
+          avatar: p.avatar || (p.isBot ? '🤖' : '🦁'),
+          score: scoresMap[p.id] || 0,
+          lifelines: {
+            fiftyFifty: lifelinesMap[p.id]?.fiftyFifty !== false,
+            audience: lifelinesMap[p.id]?.audience !== false
+          },
+          answer: answersMap[p.id] || null
+        }));
+
+      return {
+        code: raw.roomCode || activeRoomCode,
+        activeGame: raw.activeGame || 'lobby',
+        hostId: raw.hostId || null,
+        players: playersArr,
+        status: m.status || 'setup', // 'setup' | 'question' | 'poll' | 'reveal' | 'finished'
+        settings: {
+          mode: 'group', // 'group' | 'hotseat'
+          category: 'all',
+          questionCount: 12,
+          timePerQuestion: 20,
+          ...(m.settings || {})
+        },
+        questions: Array.isArray(m.questions) ? m.questions : [],
+        currentIndex: m.currentIndex || 0,
+        hotSeatPlayerIndex: m.hotSeatPlayerIndex || 0,
+        hotSeatStep: m.hotSeatStep || 0,
+        deadline: m.deadline || 0,
+        pollDeadline: m.pollDeadline || 0,
+        scoresMap,
+        lifelinesMap,
+        answersMap,
+        elimMap,
+        audUsedThisQ,
+        pollVotesMap,
+        hotSeatEliminated: Array.isArray(m.hotSeatEliminated) ? m.hotSeatEliminated : [],
+        soundEvent: m.soundEvent || { type: 'none', timestamp: 0 },
+        revealBanner: m.revealBanner || ''
+      };
+    }
+
+    function isMeHost(room) {
+      return viewMode === 'player' && room && myPlayerId && room.hostId === myPlayerId;
+    }
+
+    function pickQuestions(category, count) {
+      let pool = category === 'all'
+        ? [...QUESTION_BANK]
+        : QUESTION_BANK.filter(q => q.cat === category);
+      // Shuffle
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      // If category has fewer than requested count, top up from other categories
+      if (pool.length < count) {
+        const extra = QUESTION_BANK.filter(q => q.cat !== category).sort(() => Math.random() - 0.5);
+        pool = [...pool, ...extra];
+      }
+      return pool.slice(0, count);
+    }
+
+    function getTwoWrongIndices(correctIdx) {
+      const wrongs = [0, 1, 2, 3].filter(i => i !== correctIdx);
+      for (let i = wrongs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [wrongs[i], wrongs[j]] = [wrongs[j], wrongs[i]];
+      }
+      return wrongs.slice(0, 2);
+    }
+
+    function formatPrize(n) {
+      return Number(n || 0).toLocaleString('en-US');
+    }
+
+    // Compute Audience Poll percentages from OTHER contestants' answers/votes
+    function computeAudienceDistribution(room, requesterId) {
+      const counts = [0, 0, 0, 0];
+      let totalVotes = 0;
+
+      if (room.settings.mode === 'group') {
+        // In Group mode: look at all OTHER contestants' submitted answers for this question
+        room.players.forEach(p => {
+          if (p.id === requesterId) return;
+          const ans = room.answersMap[p.id];
+          if (ans && typeof ans.choice === 'number') {
+            counts[ans.choice]++;
+            totalVotes++;
+          }
+        });
+      } else {
+        // In Hot Seat mode: look at pollVotes cast by OTHER contestants
+        Object.entries(room.pollVotesMap || {}).forEach(([pid, choice]) => {
+          if (pid !== requesterId && typeof choice === 'number' && choice >= 0 && choice <= 3) {
+            counts[choice]++;
+            totalVotes++;
+          }
+        });
+      }
+
+      if (totalVotes === 0) {
+        return { pcts: [0, 0, 0, 0], counts, totalVotes: 0 };
+      }
+
+      const pcts = counts.map(c => Math.round((c / totalVotes) * 100));
+      return { pcts, counts, totalVotes };
+    }
+
+    // ==========================================
+    // 6. GAME ACTIONS (FIREBASE SYNC)
+    // ==========================================
+    async function returnEveryoneToUnifiedLobby() {
+      if (!activeRoomCode) return;
+      try {
+        await getRoomRef(activeRoomCode).update({
+          activeGame: 'lobby',
+          'millionaire/status': 'setup',
+          lastActivity: Date.now()
+        });
+      } catch (e) {}
+    }
+
+    async function initMillionaireNodeIfNeeded(raw) {
+      if (hasInitNode || !activeRoomCode) return;
+      if (raw && raw.millionaire) {
+        hasInitNode = true;
+        return;
+      }
+      if (viewMode === 'tv') {
+        hasInitNode = true;
+        const now = Date.now();
+        try {
+          await getMillRef(activeRoomCode).set({
+            status: 'setup',
+            settings: {
+              mode: 'group',
+              category: 'all',
+              questionCount: 12,
+              timePerQuestion: 20
+            },
+            questions: [],
+            currentIndex: 0,
+            hotSeatPlayerIndex: 0,
+            hotSeatStep: 0,
+            scores: {},
+            lifelines: {},
+            answers: {},
+            eliminatedByPlayer: {},
+            audienceUsedThisQ: {},
+            pollVotes: {},
+            hotSeatEliminated: [],
+            soundEvent: { type: 'none', timestamp: now }
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function hostStartGame() {
+      if (!currentRoom || !isMeHost(currentRoom)) return;
+      const s = currentRoom.settings;
+      const questions = pickQuestions(s.category, s.questionCount);
+      const scores = {};
+      const lifelines = {};
+      currentRoom.players.forEach(p => {
+        scores[p.id] = 0;
+        lifelines[p.id] = { fiftyFifty: true, audience: true };
+      });
+
+      const now = Date.now();
+      await getRoomRef(activeRoomCode).update({
+        lastActivity: now,
+        millionaire: {
+          status: 'question',
+          settings: s,
+          questions,
+          currentIndex: 0,
+          hotSeatPlayerIndex: 0,
+          hotSeatStep: 0,
+          deadline: now + (s.timePerQuestion || 20) * 1000,
+          pollDeadline: 0,
+          scores,
+          lifelines,
+          answers: {},
+          eliminatedByPlayer: {},
+          audienceUsedThisQ: {},
+          pollVotes: {},
+          hotSeatEliminated: [],
+          revealBanner: '',
+          soundEvent: { type: 'question', timestamp: now }
+        }
+      });
+    }
+
+    async function submitPlayerAnswer(playerId, optIdx) {
+      if (!currentRoom) return;
+
+      // Case 1: Hot Seat Audience Poll Voting by OTHER players
+      if (currentRoom.status === 'poll' && currentRoom.settings.mode === 'hotseat') {
+        const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
+        if (hotPlayer && hotPlayer.id === playerId) return; // Hot seat player doesn't vote in own poll
+        if (currentRoom.pollVotesMap[playerId] !== undefined) return;
+        await getRoomRef(activeRoomCode).update({
+          [`millionaire/pollVotes/${playerId}`]: optIdx,
+          lastActivity: Date.now()
+        });
+        playSound('lock');
+        return;
+      }
+
+      // Case 2: Normal Question Answering
+      if (currentRoom.status !== 'question') return;
+      const q = currentRoom.questions[currentRoom.currentIndex];
+      if (!q) return;
+
+      if (currentRoom.settings.mode === 'hotseat') {
+        const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
+        if (!hotPlayer || hotPlayer.id !== playerId) return;
+        if (currentRoom.hotSeatEliminated.includes(optIdx)) return;
+      } else {
+        const myElims = currentRoom.elimMap[playerId] || [];
+        if (myElims.includes(optIdx)) return;
+      }
+
+      if (currentRoom.answersMap[playerId]) return; // Already answered
+
+      const now = Date.now();
+      const remainMs = Math.max(0, currentRoom.deadline - now);
+      await getRoomRef(activeRoomCode).update({
+        [`millionaire/answers/${playerId}`]: { choice: optIdx, remainMs, timestamp: now },
+        lastActivity: now
+      });
+      playSound('lock');
+    }
+
+    // LIFELINE 1: 50/50 (ONE TIME PER PLAYER)
+    async function useLifeline5050() {
+      if (!currentRoom || currentRoom.status !== 'question' || !myPlayerId) return;
+      const me = currentRoom.players.find(p => p.id === myPlayerId);
+      if (!me || !me.lifelines.fiftyFifty) return;
+      if (currentRoom.answersMap[myPlayerId]) return;
+
+      if (currentRoom.settings.mode === 'hotseat') {
+        const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
+        if (!hotPlayer || hotPlayer.id !== myPlayerId) return;
+      }
+
+      const q = currentRoom.questions[currentRoom.currentIndex];
+      if (!q) return;
+      const removedTwo = getTwoWrongIndices(q.a);
+      const now = Date.now();
+
+      const updates = {
+        [`millionaire/lifelines/${myPlayerId}/fiftyFifty`]: false,
+        [`millionaire/eliminatedByPlayer/${myPlayerId}`]: removedTwo,
+        'millionaire/soundEvent': { type: 'lifeline', timestamp: now },
+        lastActivity: now
+      };
+      if (currentRoom.settings.mode === 'hotseat') {
+        updates['millionaire/hotSeatEliminated'] = removedTwo;
+      }
+
+      await getRoomRef(activeRoomCode).update(updates);
+      playSound('lifeline');
+      showToast('✂️ تم حذف إجابتين خاطئتين!');
+    }
+
+    // LIFELINE 2: AUDIENCE POLL FROM OTHER CONTESTANTS (ONE TIME PER PLAYER)
+    async function useLifelineAudience() {
+      if (!currentRoom || currentRoom.status !== 'question' || !myPlayerId) return;
+      const me = currentRoom.players.find(p => p.id === myPlayerId);
+      if (!me || !me.lifelines.audience) return;
+      if (currentRoom.answersMap[myPlayerId]) return;
+
+      const now = Date.now();
+
+      if (currentRoom.settings.mode === 'group') {
+        // In Group mode: immediately unlock live view of what OTHER contestants answered for this question
+        await getRoomRef(activeRoomCode).update({
+          [`millionaire/lifelines/${myPlayerId}/audience`]: false,
+          [`millionaire/audienceUsedThisQ/${myPlayerId}`]: true,
+          'millionaire/soundEvent': { type: 'lifeline', timestamp: now },
+          lastActivity: now
+        });
+        playSound('lifeline');
+        showToast('👥 تم تفعيل رأي الجمهور من إجابات المتسابقين!');
+      } else {
+        // In Hot Seat mode: pause question & open 10-second live vote for all OTHER players!
+        const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
+        if (!hotPlayer || hotPlayer.id !== myPlayerId) return;
+
+        await getRoomRef(activeRoomCode).update({
+          [`millionaire/lifelines/${myPlayerId}/audience`]: false,
+          [`millionaire/audienceUsedThisQ/${myPlayerId}`]: true,
+          'millionaire/status': 'poll',
+          'millionaire/pollVotes': {},
+          'millionaire/pollDeadline': now + 10000,
+          'millionaire/soundEvent': { type: 'lifeline', timestamp: now },
+          lastActivity: now
+        });
+        playSound('lifeline');
+        showToast('👥 تم فتح التصويت لباقي المتسابقين (10 ثوانٍ)!');
+      }
+    }
+
+    // TV AUTHORITY: REVEAL ANSWER & CALCULATE SCORES
+    async function tvRevealCurrentQuestion() {
+      if (viewMode !== 'tv' || !currentRoom || currentRoom.status !== 'question') return;
+      const q = currentRoom.questions[currentRoom.currentIndex];
+      if (!q) return;
+
+      const scores = { ...currentRoom.scoresMap };
+      const now = Date.now();
+      let revealBanner = '';
+      let soundType = 'correct';
+
+      if (currentRoom.settings.mode === 'group') {
+        const totalMs = (currentRoom.settings.timePerQuestion || 20) * 1000;
+        let correctCount = 0;
+        currentRoom.players.forEach(p => {
+          const ans = currentRoom.answersMap[p.id];
+          if (ans && ans.choice === q.a) {
+            correctCount++;
+            const speedBonus = Math.round(((ans.remainMs || 0) / totalMs) * 500);
+            scores[p.id] = (scores[p.id] || 0) + 1000 + speedBonus;
+          }
+        });
+        revealBanner = correctCount > 0
+          ? `✅ الإجابة الصحيحة هي رقم (${q.a + 1})! أجاب عليها بشكل صحيح ${correctCount} ${correctCount === 1 ? 'متسابق' : 'متسابقين'}`
+          : `❌ لم يُجب أحد بشكل صحيح! الجواب الصحيح هو رقم (${q.a + 1})`;
+        soundType = correctCount > 0 ? 'correct' : 'wrong';
+      } else {
+        const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
+        const ans = hotPlayer ? currentRoom.answersMap[hotPlayer.id] : null;
+        const prize = PRIZE_LADDER[Math.min(currentRoom.hotSeatStep, PRIZE_LADDER.length - 1)];
+
+        if (ans && ans.choice === q.a && hotPlayer) {
+          scores[hotPlayer.id] = (scores[hotPlayer.id] || 0) + prize;
+          revealBanner = `🎉 إجابة صحيحة يا ${hotPlayer.name}! ربحت +${formatPrize(prize)} درهم`;
+          soundType = 'correct';
+        } else {
+          revealBanner = `❌ إجابة خاطئة! الجواب الصحيح رقم (${q.a + 1}) — ينتقل الكرسي للمتسابق التالي`;
+          soundType = 'wrong';
+        }
+      }
+
+      await getRoomRef(activeRoomCode).update({
+        lastActivity: now,
+        'millionaire/status': 'reveal',
+        'millionaire/scores': scores,
+        'millionaire/revealBanner': revealBanner,
+        'millionaire/soundEvent': { type: soundType, timestamp: now }
+      });
+    }
+
+    async function advanceToNextQuestion() {
+      if (!currentRoom) return;
+      const nextIdx = currentRoom.currentIndex + 1;
+      const now = Date.now();
+
+      if (nextIdx >= currentRoom.questions.length) {
+        await getRoomRef(activeRoomCode).update({
+          lastActivity: now,
+          'millionaire/status': 'finished',
+          'millionaire/soundEvent': { type: 'correct', timestamp: now }
+        });
+        return;
+      }
+
+      let nextHotIdx = currentRoom.hotSeatPlayerIndex;
+      let nextHotStep = currentRoom.hotSeatStep;
+
+      if (currentRoom.settings.mode === 'hotseat') {
+        const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
+        const q = currentRoom.questions[currentRoom.currentIndex];
+        const ans = hotPlayer ? currentRoom.answersMap[hotPlayer.id] : null;
+        if (ans && ans.choice === q.a) {
+          nextHotStep = currentRoom.hotSeatStep + 1;
+          // Rotate seat every 3 consecutive wins in multiplayer so everyone gets turns!
+          if (currentRoom.players.length > 1 && nextHotStep % 3 === 0) {
+            nextHotIdx = (currentRoom.hotSeatPlayerIndex + 1) % currentRoom.players.length;
+          }
+        } else {
+          nextHotIdx = (currentRoom.hotSeatPlayerIndex + 1) % currentRoom.players.length;
+          nextHotStep = 0;
+        }
+      }
+
+      await getRoomRef(activeRoomCode).update({
+        lastActivity: now,
+        'millionaire/status': 'question',
+        'millionaire/currentIndex': nextIdx,
+        'millionaire/hotSeatPlayerIndex': nextHotIdx,
+        'millionaire/hotSeatStep': nextHotStep,
+        'millionaire/deadline': now + (currentRoom.settings.timePerQuestion || 20) * 1000,
+        'millionaire/pollDeadline': 0,
+        'millionaire/answers': {},
+        'millionaire/eliminatedByPlayer': {},
+        'millionaire/audienceUsedThisQ': {},
+        'millionaire/pollVotes': {},
+        'millionaire/hotSeatEliminated': [],
+        'millionaire/revealBanner': '',
+        'millionaire/soundEvent': { type: 'question', timestamp: now }
+      });
+    }
+
+    // ==========================================
+    // 7. TV TIMERS & BOT SIMULATION
+    // ==========================================
+    function syncTimersAndBots(room) {
+      if (timerInterval) clearInterval(timerInterval);
+      if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+      if (botActionTimer) clearTimeout(botActionTimer);
+
+      if (room.status === 'question') {
+        // Check if everyone who needs to answer has answered (TV authority)
+        if (viewMode === 'tv') {
+          if (room.settings.mode === 'group') {
+            const allAnswered = room.players.length > 0 && room.players.every(p => Boolean(room.answersMap[p.id]));
+            if (allAnswered) {
+              autoAdvanceTimer = setTimeout(() => tvRevealCurrentQuestion(), 700);
+              return;
+            }
+          } else {
+            const hotPlayer = room.players[room.hotSeatPlayerIndex];
+            if (hotPlayer && room.answersMap[hotPlayer.id]) {
+              autoAdvanceTimer = setTimeout(() => tvRevealCurrentQuestion(), 900);
+              return;
+            }
+          }
+
+          // Bots answer automatically with ~72% accuracy
+          const unansweredBots = room.players.filter(p => p.isBot && !room.answersMap[p.id]);
+          const q = room.questions[room.currentIndex];
+          if (q && unansweredBots.length > 0) {
+            const relevantBots = room.settings.mode === 'group'
+              ? unansweredBots
+              : unansweredBots.filter(b => room.players[room.hotSeatPlayerIndex]?.id === b.id);
+            if (relevantBots.length > 0) {
+              botActionTimer = setTimeout(() => {
+                relevantBots.forEach(bot => {
+                  const isCorrect = Math.random() < 0.72;
+                  const wrongs = [0, 1, 2, 3].filter(i => i !== q.a);
+                  const choice = isCorrect ? q.a : wrongs[Math.floor(Math.random() * wrongs.length)];
+                  submitPlayerAnswer(bot.id, choice);
+                });
+              }, 2200 + Math.floor(Math.random() * 2000));
+            }
+          }
+        }
+
+        const totalMs = (room.settings.timePerQuestion || 20) * 1000;
+        const tick = () => {
+          if (!currentRoom || currentRoom.status !== 'question') return;
+          const remainMs = Math.max(0, currentRoom.deadline - Date.now());
+          const remainSec = Math.ceil(remainMs / 1000);
+          const pct = Math.max(0, Math.min(100, (remainMs / totalMs) * 100));
+
+          if (viewMode === 'tv') {
+            const bar = document.getElementById('tvTimerBar');
+            const txt = document.getElementById('tvTimerText');
+            bar.style.width = `${pct}%`;
+            bar.className = `h-full rounded-full transition-all duration-200 ${remainSec <= 5 ? 'bg-red-500' : 'bg-amber-400'}`;
+            txt.textContent = `${remainSec}ث`;
+            if (remainSec <= 5 && remainSec > 0 && remainSec !== lastTickSec) {
+              lastTickSec = remainSec;
+              playSound('tick');
+            }
+            if (remainMs <= 0) {
+              clearInterval(timerInterval);
+              tvRevealCurrentQuestion();
+            }
+          } else {
+            const pill = document.getElementById('mobTimerPill');
+            if (pill) pill.textContent = `⏱️ ${remainSec}ث`;
+          }
+        };
+        tick();
+        timerInterval = setInterval(tick, 250);
+      } else if (room.status === 'poll') {
+        // Hot Seat Live Audience Poll Countdown (10s)
+        if (viewMode === 'tv') {
+          const hotPlayer = room.players[room.hotSeatPlayerIndex];
+          const q = room.questions[room.currentIndex];
+          // Bots cast audience votes
+          const unvotedBots = room.players.filter(p => p.isBot && p.id !== hotPlayer?.id && room.pollVotesMap[p.id] === undefined);
+          if (q && unvotedBots.length > 0) {
+            botActionTimer = setTimeout(() => {
+              unvotedBots.forEach(bot => {
+                const isCorrect = Math.random() < 0.78;
+                const wrongs = [0, 1, 2, 3].filter(i => i !== q.a && !room.hotSeatEliminated.includes(i));
+                const choice = isCorrect ? q.a : wrongs[Math.floor(Math.random() * wrongs.length)];
+                submitPlayerAnswer(bot.id, choice);
+              });
+            }, 1400);
+          }
+
+          // Check if all other players voted
+          const otherPlayers = room.players.filter(p => p.id !== hotPlayer?.id);
+          const allVoted = otherPlayers.length > 0 && otherPlayers.every(p => room.pollVotesMap[p.id] !== undefined);
+          if (allVoted) {
+            autoAdvanceTimer = setTimeout(async () => {
+              const now = Date.now();
+              await getRoomRef(activeRoomCode).update({
+                'millionaire/status': 'question',
+                'millionaire/deadline': now + (room.settings.timePerQuestion || 20) * 1000,
+                lastActivity: now
+              });
+            }, 1000);
+          }
+        }
+
+        const tickPoll = () => {
+          if (!currentRoom || currentRoom.status !== 'poll') return;
+          const remainMs = Math.max(0, currentRoom.pollDeadline - Date.now());
+          const remainSec = Math.ceil(remainMs / 1000);
+          if (viewMode === 'tv') {
+            document.getElementById('tvTimerText').textContent = `${remainSec}ث`;
+            document.getElementById('tvTimerBar').style.width = `${(remainMs / 10000) * 100}%`;
+            if (remainMs <= 0) {
+              clearInterval(timerInterval);
+              const now = Date.now();
+              getRoomRef(activeRoomCode).update({
+                'millionaire/status': 'question',
+                'millionaire/deadline': now + (currentRoom.settings.timePerQuestion || 20) * 1000,
+                lastActivity: now
+              });
+            }
+          } else {
+            const pill = document.getElementById('mobTimerPill');
+            if (pill) pill.textContent = `👥 ${remainSec}ث`;
+          }
+        };
+        tickPoll();
+        timerInterval = setInterval(tickPoll, 250);
+      } else if (room.status === 'reveal') {
+        if (viewMode === 'tv') {
+          autoAdvanceTimer = setTimeout(() => {
+            advanceToNextQuestion();
+          }, 4200);
+        }
+      }
+    }
+
+    // ==========================================
+    // 8. SUBSCRIPTION & UI RENDERERS
+    // ==========================================
+    function subscribeToRoom(code) {
+      if (!rtdb) return;
+      if (activeRoomListener && activeRoomCode) {
+        getRoomRef(activeRoomCode).off('value', activeRoomListener);
+      }
+
+      const ref = getRoomRef(code);
+      activeRoomListener = ref.on('value', (snap) => {
+        if (!snap.exists()) {
+          redirectToUnifiedLobby(null, viewMode);
+          return;
+        }
+        const raw = snap.val();
+        if (raw.activeGame !== 'millionaire') {
+          redirectToUnifiedLobby(code, viewMode);
+          return;
+        }
+
+        initMillionaireNodeIfNeeded(raw);
+        const prev = currentRoom;
+        currentRoom = normalizeRoom(raw);
+
+        const se = currentRoom.soundEvent;
+        if (se && se.timestamp && se.timestamp > lastSoundTs) {
+          if (prev && se.type && se.type !== 'none') playSound(se.type);
+          lastSoundTs = se.timestamp;
+        }
+
+        if (viewMode === 'tv') {
+          renderTvUI(currentRoom);
+        } else {
+          renderPlayerUI(currentRoom);
+        }
+
+        syncTimersAndBots(currentRoom);
+        renderFinalModal(currentRoom);
+      });
+    }
+
+    function renderSettingsBadges(s) {
+      const modeLbl = s.mode === 'hotseat' ? '🎤 كرسي المليون' : '⚡ التحدي الجماعي';
+      const catLbl = CATEGORY_LABELS[s.category] || CATEGORY_LABELS.all;
+      return `
+        <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300">${modeLbl}</span>
+        <span class="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/50 text-blue-200">${catLbl}</span>
+        <span class="px-3 py-1 rounded-full bg-black/35 border border-white/15 text-white">❓ ${s.questionCount} سؤال</span>
+        <span class="px-3 py-1 rounded-full bg-black/35 border border-white/15 text-white">⏱️ ${s.timePerQuestion} ثانية</span>
+      `;
+    }
+
+    function renderTvUI(room) {
+      document.getElementById('floatingRoomCode').textContent = room.code;
+      const progBadge = document.getElementById('floatingProgressBadge');
+
+      if (room.status === 'setup') {
+        progBadge.classList.add('hidden');
+        switchView('viewTvSetup');
+
+        const host = room.players.find(p => p.id === room.hostId);
+        document.getElementById('tvSetupHostStatus').textContent = host
+          ? `👑 قائد الغرفة (${host.avatar} ${host.name}) يضبط إعدادات المسابقة من هاتفه...`
+          : '👑 بانتظار قائد الغرفة لبدء المسابقة...';
+
+        document.getElementById('tvSetupBadges').innerHTML = renderSettingsBadges(room.settings);
+        document.getElementById('tvSetupPlayersBar').innerHTML = room.players.map(p => `
+          <div class="flex items-center gap-2 px-4 py-2.5 rounded-2xl border-2 shrink-0 ${p.id === room.hostId ? 'bg-amber-400/20 border-amber-400' : 'bg-black/35 border-white/15'}">
+            <span class="text-2xl">${p.avatar}</span>
+            <span class="font-extrabold text-sm text-white">${p.name}</span>
+            ${p.id === room.hostId ? '<span>👑</span>' : ''}
+          </div>
+        `).join('');
+        return;
+      }
+
+      switchView('viewTvGame');
+      progBadge.classList.remove('hidden');
+      progBadge.textContent = `السؤال ${room.currentIndex + 1} / ${room.questions.length}`;
+
+      const q = room.questions[room.currentIndex];
+      if (!q) return;
+
+      document.getElementById('tvCategoryBadge').textContent = CATEGORY_LABELS[q.cat] || '📚 ثقافة عامة';
+      const prizeVal = room.settings.mode === 'hotseat'
+        ? PRIZE_LADDER[Math.min(room.hotSeatStep, PRIZE_LADDER.length - 1)]
+        : 1000;
+      document.getElementById('tvPrizeBadge').textContent = room.settings.mode === 'hotseat'
+        ? `💎 جائزة السؤال: ${formatPrize(prizeVal)} درهم`
+        : `⚡ حتى 1,500 نقطة`;
+
+      const hotSeatBadge = document.getElementById('tvHotSeatBadge');
+      const hotPlayer = room.players[room.hotSeatPlayerIndex];
+      if (room.settings.mode === 'hotseat' && hotPlayer) {
+        hotSeatBadge.classList.remove('hidden');
+        hotSeatBadge.textContent = `🎤 على الكرسي: ${hotPlayer.avatar} ${hotPlayer.name}`;
+      } else {
+        hotSeatBadge.classList.add('hidden');
+      }
+
+      document.getElementById('tvQuestionText').textContent = q.q;
+
+      // Audience Poll Panel on TV (Hot Seat Mode)
+      const pollBox = document.getElementById('tvAudiencePollBox');
+      if (room.settings.mode === 'hotseat' && (room.status === 'poll' || (hotPlayer && room.audUsedThisQ[hotPlayer.id]))) {
+        pollBox.classList.remove('hidden');
+        document.getElementById('tvPollStatusTag').textContent = room.status === 'poll' ? 'صوّتوا الآن من هواتفكم! 📱' : 'نتيجة رأي الجمهور';
+        const dist = computeAudienceDistribution(room, hotPlayer?.id);
+        document.getElementById('tvPollBars').innerHTML = [0, 1, 2, 3].map(idx => {
+          const pct = dist.pcts[idx];
+          return `
+            <div class="flex flex-col items-center justify-end h-full gap-1">
+              <span class="text-xs font-black text-amber-300">${pct}%</span>
+              <div class="w-full bg-white/10 rounded-t-xl flex items-end overflow-hidden h-16">
+                <div class="w-full bg-gradient-to-t from-sky-600 to-sky-300 rounded-t-xl transition-all duration-300" style="height: ${Math.max(6, pct)}%"></div>
+              </div>
+              <span class="w-7 h-7 rounded-full bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center">${idx + 1}</span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        pollBox.classList.add('hidden');
+      }
+
+      // 4 Numbered Options on TV
+      const optsGrid = document.getElementById('tvOptionsGrid');
+      optsGrid.innerHTML = q.opts.map((optText, idx) => {
+        let extraCls = '';
+        const isElim = room.settings.mode === 'hotseat' && room.hotSeatEliminated.includes(idx);
+        const hotAns = (room.settings.mode === 'hotseat' && hotPlayer) ? room.answersMap[hotPlayer.id] : null;
+
+        if (room.status === 'reveal') {
+          if (idx === q.a) extraCls = 'opt-correct';
+          else if (hotAns && hotAns.choice === idx) extraCls = 'opt-wrong';
+          else extraCls = 'opacity-45';
+        } else if (isElim) {
+          extraCls = 'opt-eliminated';
+        } else if (hotAns && hotAns.choice === idx) {
+          extraCls = 'opt-selected';
+        }
+
+        // Count how many chose this option during reveal in group mode
+        let countTag = '';
+        if (room.status === 'reveal' && room.settings.mode === 'group') {
+          const choosers = room.players.filter(p => room.answersMap[p.id]?.choice === idx);
+          if (choosers.length > 0) {
+            countTag = `<span class="px-2.5 py-0.5 rounded-full bg-black/45 text-xs font-black text-amber-200 shrink-0">${choosers.map(c => c.avatar).join('')} (${choosers.length})</span>`;
+          }
+        }
+
+        return `
+          <div class="tv-option-box ${extraCls} rounded-2xl px-4 py-4 sm:px-5 sm:py-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-400 text-slate-950 font-black text-2xl flex items-center justify-center shrink-0 shadow-lg">
+                ${idx + 1}
+              </div>
+              <span class="text-lg sm:text-2xl font-extrabold text-white leading-snug text-right">${isElim ? '---' : optText}</span>
+            </div>
+            ${countTag}
+          </div>
+        `;
+      }).join('');
+
+      const revBanner = document.getElementById('tvRevealBanner');
+      if (room.status === 'reveal' && room.revealBanner) {
+        revBanner.textContent = room.revealBanner;
+        revBanner.classList.remove('hidden');
+      } else {
+        revBanner.classList.add('hidden');
+      }
+
+      // Bottom Contestants Bar
+      document.getElementById('tvPlayersBar').innerHTML = room.players.map((p, idx) => {
+        const isHot = room.settings.mode === 'hotseat' && idx === room.hotSeatPlayerIndex;
+        const ans = room.answersMap[p.id];
+        const hasAnswered = Boolean(ans);
+        let statusTag = '';
+        if (room.status === 'reveal' && hasAnswered) {
+          statusTag = ans.choice === q.a
+            ? `<span class="text-[11px] font-black text-emerald-300">✓ صحيح</span>`
+            : `<span class="text-[11px] font-black text-red-400">✕ خطأ</span>`;
+        } else if (hasAnswered) {
+          statusTag = `<span class="text-[11px] font-black text-amber-300">🔒 أجاب</span>`;
+        } else if (room.status === 'poll' && !isHot && room.pollVotesMap[p.id] !== undefined) {
+          statusTag = `<span class="text-[11px] font-black text-sky-300">👥 صوّت</span>`;
+        }
+
+        return `
+          <div class="min-w-[144px] rounded-2xl px-3.5 py-2.5 border-2 flex flex-col items-center gap-1 transition-all ${
+            isHot ? 'bg-indigo-950/95 border-amber-400 hotseat-glow scale-105' : 'bg-black/40 border-white/15'
+          }">
+            <div class="flex items-center gap-1.5 max-w-full">
+              <span class="text-xl">${p.avatar}</span>
+              <span class="font-extrabold text-sm text-white truncate">${p.name}</span>
+              ${p.id === room.hostId ? '<span class="text-xs">👑</span>' : ''}
+            </div>
+            <div class="flex items-center gap-2 text-xs font-black">
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300">💎 ${formatPrize(p.score)}</span>
+              ${statusTag}
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] font-bold">
+              <span class="${p.lifelines.fiftyFifty ? 'text-amber-300' : 'text-white/25 line-through'}">50/50</span>
+              <span class="text-white/25">•</span>
+              <span class="${p.lifelines.audience ? 'text-sky-300' : 'text-white/25 line-through'}">👥 جمهور</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlayerUI(room) {
+      switchView('viewPlayer');
+      document.getElementById('floatingRoomCode').textContent = room.code;
+
+      const me = room.players.find(p => p.id === myPlayerId);
+      if (!me) {
+        document.getElementById('floatingRoomControls').classList.remove('hidden');
+        document.getElementById('playerSetupBox').classList.add('hidden');
+        document.getElementById('playerGameBox').classList.add('hidden');
+        document.getElementById('playerErrorBox').classList.remove('hidden');
+        return;
+      }
+
+      const amHost = isMeHost(room);
+      document.getElementById('playerErrorBox').classList.add('hidden');
+
+      if (room.status === 'setup') {
+        document.getElementById('floatingRoomControls').classList.remove('hidden');
+        document.getElementById('playerSetupBox').classList.remove('hidden');
+        document.getElementById('playerGameBox').classList.add('hidden');
+
+        document.getElementById('mobSetupAvatar').textContent = me.avatar;
+        document.getElementById('mobSetupName').textContent = me.name;
+        document.getElementById('mobHostBadge').classList.toggle('hidden', !amHost);
+        document.getElementById('mobSetupSub').textContent = amHost
+          ? 'اختر نمط اللعب والقسم واضغط "ابدأ المسابقة الآن"'
+          : 'بانتظار قائد الغرفة (👑) لبدء المسابقة...';
+
+        document.getElementById('hostSettingsPanel').classList.toggle('hidden', !amHost);
+        document.getElementById('hostStartFooter').classList.toggle('hidden', !amHost);
+        document.getElementById('guestSettingsPanel').classList.toggle('hidden', amHost);
+
+        if (amHost) {
+          document.querySelectorAll('.cfg-btn').forEach(btn => {
+            const k = btn.dataset.set;
+            const v = btn.dataset.val;
+            const active =
+              (k === 'mode' && room.settings.mode === v) ||
+              (k === 'category' && room.settings.category === v) ||
+              (k === 'qcount' && String(room.settings.questionCount) === v) ||
+              (k === 'qtime' && String(room.settings.timePerQuestion) === v);
+            btn.className = active
+              ? 'cfg-btn py-2 px-2 rounded-xl font-black bg-amber-400 text-slate-950 shadow-md transition'
+              : 'cfg-btn py-2 px-2 rounded-xl font-bold bg-black/35 text-white border border-white/15 transition';
+          });
+        } else {
+          document.getElementById('guestSettingsBadges').innerHTML = renderSettingsBadges(room.settings);
+        }
+        return;
+      }
+
+      // ACTIVE PHONE GAMEPLAY
+      document.getElementById('floatingRoomControls').classList.add('hidden');
+      document.getElementById('playerSetupBox').classList.add('hidden');
+      document.getElementById('playerGameBox').classList.remove('hidden');
+
+      document.getElementById('mobGameAvatar').textContent = me.avatar;
+      document.getElementById('mobGameName').textContent = me.name;
+      document.getElementById('mobScoreBadge').textContent = `💎 ${formatPrize(me.score)}`;
+      document.getElementById('mobQuestionNum').textContent = `السؤال ${room.currentIndex + 1} / ${room.questions.length}`;
+
+      const q = room.questions[room.currentIndex];
+      if (!q) return;
+
+      // Vibrate lightly on new question
+      const qKey = `${room.currentIndex}_${room.status}`;
+      if (room.status === 'question' && lastVibratedQKey !== qKey) {
+        lastVibratedQKey = qKey;
+        try { if (navigator.vibrate) navigator.vibrate(90); } catch (e) {}
+      }
+
+      const hotPlayer = room.players[room.hotSeatPlayerIndex];
+      const amHotSeat = room.settings.mode === 'hotseat' && hotPlayer && hotPlayer.id === myPlayerId;
+      const myAns = room.answersMap[myPlayerId];
+      const myElims = room.settings.mode === 'hotseat'
+        ? room.hotSeatEliminated
+        : (room.elimMap[myPlayerId] || []);
+
+      // Instruction Text
+      const instr = document.getElementById('mobRoleInstruction');
+      let canPressKeypad = false;
+
+      if (room.status === 'poll') {
+        if (amHotSeat) {
+          instr.textContent = '👥 باقي المتسابقين يصوّتون الآن لمساعدتك...';
+          canPressKeypad = false;
+        } else if (room.pollVotesMap[myPlayerId] !== undefined) {
+          instr.textContent = `✅ تم إرسال صوتك (رقم ${room.pollVotesMap[myPlayerId] + 1}) لمساعدة ${hotPlayer?.name}!`;
+          canPressKeypad = false;
+        } else {
+          instr.textContent = `👥 ساعد ${hotPlayer?.name}! اضغط على رقم الجواب الذي تعتقد أنه صحيح`;
+          canPressKeypad = true;
+        }
+      } else if (room.status === 'reveal') {
+        instr.textContent = `الجواب الصحيح هو رقم (${q.a + 1})`;
+        canPressKeypad = false;
+      } else {
+        if (room.settings.mode === 'hotseat' && !amHotSeat) {
+          instr.textContent = `🎤 الدور الآن لـ ${hotPlayer?.name} على كرسي المليون...`;
+          canPressKeypad = false;
+        } else if (myAns) {
+          instr.textContent = `🔒 تم تثبيت إجابتك (رقم ${myAns.choice + 1}) — بانتظار الكشف...`;
+          canPressKeypad = false;
+        } else {
+          instr.textContent = 'انظر للتلفاز واضغط على رقم الجواب الصحيح!';
+          canPressKeypad = true;
+        }
+      }
+
+      // Personal Audience Poll Result Box (for the player who used 👥)
+      const audBox = document.getElementById('mobAudienceResultBox');
+      if (room.audUsedThisQ[myPlayerId] && (room.status === 'question' || room.status === 'poll' || room.status === 'reveal')) {
+        audBox.classList.remove('hidden');
+        const dist = computeAudienceDistribution(room, myPlayerId);
+        document.getElementById('mobAudienceTitle').textContent = dist.totalVotes > 0
+          ? `👥 رأي الجمهور (بناءً على ${dist.totalVotes} من المتسابقين الآخرين):`
+          : '👥 بانتظار إجابات باقي المتسابقين لتظهر النسب هنا مباشرة...';
+        document.getElementById('mobAudienceBars').innerHTML = [0, 1, 2, 3].map(idx => `
+          <div class="rounded-xl bg-black/40 border border-sky-400/35 py-1.5 px-1">
+            <div class="text-amber-300 text-sm">${idx + 1}</div>
+            <div class="text-sky-200">${dist.pcts[idx]}%</div>
+          </div>
+        `).join('');
+      } else {
+        audBox.classList.add('hidden');
+      }
+
+      // Update 4 Big Numbered Buttons
+      document.querySelectorAll('.mob-num-btn').forEach(btn => {
+        const idx = Number(btn.dataset.opt);
+        btn.classList.remove('mob-chosen', 'mob-correct', 'mob-wrong', 'mob-eliminated');
+
+        const isElim = myElims.includes(idx);
+        const myPollVote = room.pollVotesMap[myPlayerId];
+
+        if (room.status === 'reveal') {
+          if (idx === q.a) btn.classList.add('mob-correct');
+          else if (myAns && myAns.choice === idx) btn.classList.add('mob-wrong');
+          btn.disabled = true;
+        } else if (isElim) {
+          btn.classList.add('mob-eliminated');
+          btn.disabled = true;
+        } else {
+          if (myAns && myAns.choice === idx) btn.classList.add('mob-chosen');
+          if (room.status === 'poll' && myPollVote === idx) btn.classList.add('mob-chosen');
+          btn.disabled = !canPressKeypad;
+        }
+      });
+
+      // Personal Lifelines Bar
+      const canUseLifeline = room.status === 'question' && !myAns && (room.settings.mode === 'group' || amHotSeat);
+      const btn50 = document.getElementById('btnLifeline5050');
+      const btnAud = document.getElementById('btnLifelineAudience');
+
+      btn50.disabled = !canUseLifeline || !me.lifelines.fiftyFifty;
+      btn50.innerHTML = me.lifelines.fiftyFifty
+        ? `<span>✂️</span><span>حذف إجابتين 50/50</span>`
+        : `<span>✓</span><span class="line-through">تم استعمال 50/50</span>`;
+
+      btnAud.disabled = !canUseLifeline || !me.lifelines.audience;
+      btnAud.innerHTML = me.lifelines.audience
+        ? `<span>👥</span><span>رأي الجمهور</span>`
+        : `<span>✓</span><span class="line-through">تم استعمال الجمهور</span>`;
+
+      // Host Fast-Forward Next Question Button on Reveal
+      document.getElementById('mobHostNextBar').classList.toggle('hidden', !(amHost && room.status === 'reveal'));
+    }
+
+    function renderFinalModal(room) {
+      const modal = document.getElementById('finalModal');
+      if (room.status !== 'finished') {
+        modal.classList.add('hidden');
+        return;
+      }
+      modal.classList.remove('hidden');
+
+      const sorted = [...room.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const winner = sorted[0];
+      document.getElementById('finalWinnerTitle').textContent = winner
+        ? `🥇 البطل: ${winner.avatar} ${winner.name} (${formatPrize(winner.score)})`
+        : 'انتهت المسابقة!';
+
+      document.getElementById('finalLeaderboard').innerHTML = sorted.map((p, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl ${i === 0 ? 'bg-amber-400/20 border border-amber-400' : 'bg-white/10 border border-white/10'}">
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-black w-6 text-center">${medal}</span>
+              <span class="text-xl">${p.avatar}</span>
+              <span class="font-extrabold text-white">${p.name}</span>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-black/45 text-amber-300 font-black">
+              💎 ${formatPrize(p.score)} ${room.settings.mode === 'hotseat' ? 'درهم' : 'نقطة'}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      const amHost = isMeHost(room);
+      document.getElementById('finalHostControls').classList.toggle('hidden', !amHost);
+      document.getElementById('finalWaitMsg').classList.toggle('hidden', amHost);
+    }
+
+    async function handleExitAction() {
+      if (viewMode === 'tv' || isMeHost(currentRoom)) {
+        await returnEveryoneToUnifiedLobby();
+      } else {
+        redirectToUnifiedLobby(activeRoomCode, 'player');
+      }
+    }
+
+    // ==========================================
+    // 9. EVENT LISTENERS & BOOTSTRAP
+    // ==========================================
+    document.getElementById('btnFloatingExit').addEventListener('click', handleExitAction);
+    document.getElementById('btnProExit').addEventListener('click', handleExitAction);
+    document.getElementById('btnSetupReturnLobby').addEventListener('click', returnEveryoneToUnifiedLobby);
+    document.getElementById('btnFinalReturnLobby').addEventListener('click', returnEveryoneToUnifiedLobby);
+
+    document.getElementById('muteBtn').addEventListener('click', () => { isMuted = !isMuted; syncMuteIcons(); });
+    document.getElementById('btnProMute').addEventListener('click', () => { isMuted = !isMuted; syncMuteIcons(); });
+
+    document.querySelectorAll('.cfg-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!activeRoomCode || !isMeHost(currentRoom)) return;
+        const k = btn.dataset.set;
+        const v = btn.dataset.val;
+        const updated = { ...currentRoom.settings };
+        if (k === 'mode') updated.mode = v;
+        if (k === 'category') updated.category = v;
+        if (k === 'qcount') updated.questionCount = Number(v);
+        if (k === 'qtime') updated.timePerQuestion = Number(v);
+        await getRoomRef(activeRoomCode).update({
+          'millionaire/settings': updated,
+          lastActivity: Date.now()
+        });
+      });
+    });
+
+    document.getElementById('btnStartMillionaire').addEventListener('click', hostStartGame);
+    document.getElementById('btnPlayAgain').addEventListener('click', hostStartGame);
+    document.getElementById('btnHostNextQuestion').addEventListener('click', advanceToNextQuestion);
+
+    document.querySelectorAll('.mob-num-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!myPlayerId) return;
+        submitPlayerAnswer(myPlayerId, Number(btn.dataset.opt));
+      });
+    });
+
+    document.getElementById('btnLifeline5050').addEventListener('click', useLifeline5050);
+    document.getElementById('btnLifelineAudience').addEventListener('click', useLifelineAudience);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initFirebase();
+
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      const viewParam = params.get('view');
+      const pidParam = params.get('pid');
+
+      if (!roomParam) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      activeRoomCode = roomParam.trim().toUpperCase();
+      viewMode = viewParam === 'player' ? 'player' : 'tv';
+
+      if (pidParam) {
+        myPlayerId = pidParam.trim();
+        safeSetStorage(LS_PLAYER_ID, myPlayerId);
+      } else {
+        myPlayerId = safeGetStorage(LS_PLAYER_ID);
+      }
+
+      document.getElementById('floatingRoomCode').textContent = activeRoomCode;
+      subscribeToRoom(activeRoomCode);
+      requestWakeLock();
+    });
+  </script>
+</body>
+</html>
