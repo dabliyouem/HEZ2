@@ -234,9 +234,7 @@
             <span class="text-sm sm:text-base font-black text-sky-300">👥 رأي الجمهور المباشر (من هواتف المتسابقين)</span>
             <span id="tvPollStatusTag" class="px-3 py-0.5 rounded-full bg-sky-500/25 text-sky-200 text-xs font-black">جاري التصويت...</span>
           </div>
-          <div id="tvPollBars" class="grid grid-cols-4 gap-3 items-end h-28 pt-4">
-            <!-- Bars 1..4 -->
-          </div>
+          <div id="tvPollBars" class="grid grid-cols-4 gap-3 items-end h-28 pt-4"></div>
         </div>
 
         <!-- Question Box -->
@@ -248,15 +246,13 @@
         </div>
 
         <!-- 4 Numbered Options Grid -->
-        <div id="tvOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 w-full">
-          <!-- Dynamically populated 1..4 -->
-        </div>
+        <div id="tvOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 w-full"></div>
 
         <!-- Reveal Explanation / Next Hint -->
         <div id="tvRevealBanner" class="hidden px-6 py-2.5 rounded-2xl bg-black/50 border border-amber-400/60 text-sm sm:text-lg font-black text-amber-300 text-center"></div>
       </div>
 
-      <!-- Bottom Contestants Bar (Names, Avatars, Answered Status, Lifelines & Scores) -->
+      <!-- Bottom Contestants Bar -->
       <div class="w-full max-w-7xl mx-auto pt-2">
         <div id="tvPlayersBar" class="players-scroll flex items-end justify-center gap-3 overflow-x-auto pt-4 pb-1 px-2"></div>
       </div>
@@ -284,7 +280,7 @@
           <div id="hostSettingsPanel" class="hidden studio-panel rounded-2xl p-4 space-y-3 border-amber-400/60 text-xs">
             <div class="font-black text-amber-300 text-sm">⚙️ إعدادات المسابقة (تحكم القائد)</div>
 
-            <!-- Mode Selector (BOTH MODES) -->
+            <!-- Mode Selector -->
             <div class="space-y-1.5">
               <div class="font-bold text-white/90">نمط اللعب:</div>
               <div class="grid grid-cols-2 gap-2">
@@ -335,7 +331,7 @@
               <div class="flex items-center justify-between">
                 <span class="font-black text-amber-300 flex items-center gap-1">
                   <span>✨</span>
-                  <span>الذكاء الاصطناعي (أسئلة متجددة)</span>
+                  <span>الذكاء الاصطناعي (Gemini AI)</span>
                 </span>
                 <label class="inline-flex items-center gap-1.5 cursor-pointer">
                   <input id="toggleUseAi" type="checkbox" class="w-4 h-4 accent-amber-400 rounded" />
@@ -352,19 +348,26 @@
                   class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white placeholder-white/40 text-xs font-bold focus:outline-none focus:border-amber-400" />
               </div>
 
-              <!-- Local Gemini API Key Input (Saved ONLY on Host Phone) -->
-              <div class="space-y-1">
+              <!-- Local Gemini API Key Input (Supports AQ.Ab8... and AIza...) -->
+              <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
                   <label for="inputGeminiKey" class="text-[11px] font-bold text-blue-200">مفتاح Google AI (يُحفظ في هاتفك فقط 🔒)</label>
                   <span id="geminiKeyStatus" class="text-[10px] font-black text-white/60">غير محفوظ</span>
                 </div>
                 <div class="flex gap-1.5">
-                  <input id="inputGeminiKey" type="password" placeholder="AIzaSy..."
-                    class="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white placeholder-white/35 text-xs font-mono focus:outline-none focus:border-amber-400" />
+                  <input id="inputGeminiKey" type="password" placeholder="AQ.Ab8... أو AIzaSy..."
+                    class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white placeholder-white/35 text-xs font-mono focus:outline-none focus:border-amber-400" />
                   <button id="btnSaveGeminiKey" type="button" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shrink-0 transition active:scale-95">
                     حفظ
                   </button>
+                  <button id="btnTestGeminiKey" type="button" class="px-2.5 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-200 font-black text-xs shrink-0 transition active:scale-95">
+                    اختبار
+                  </button>
                 </div>
+
+                <!-- Live Diagnostic Status Box -->
+                <div id="geminiDiagBox" class="hidden px-2.5 py-2 rounded-xl text-[11px] font-bold leading-relaxed break-words"></div>
+
                 <div class="flex items-center justify-between pt-1 text-[10px] font-bold text-blue-200/80">
                   <span>📦 الأسئلة المحفوظة في Firebase:</span>
                   <span id="firebaseBankCountBadge" class="text-amber-300 font-black">جاري الفحص...</span>
@@ -391,7 +394,7 @@
         </div>
       </div>
 
-      <!-- B) PHONE ACTIVE GAMEPLAY (100dvh, BIG NUMBERED BUTTONS 1-4 + PERSONAL LIFELINES) -->
+      <!-- B) PHONE ACTIVE GAMEPLAY -->
       <div id="playerGameBox" class="hidden h-[100dvh] w-full flex flex-col justify-between overflow-hidden px-3.5 pt-3 pb-4">
 
         <!-- Top Compact Bar -->
@@ -426,14 +429,12 @@
           </div>
         </div>
 
-        <!-- Personal Audience Poll Result Drawer (Shows ONLY to the player who used Audience Poll!) -->
+        <!-- Personal Audience Poll Result Drawer -->
         <div id="mobAudienceResultBox" class="hidden studio-panel rounded-2xl p-3 mt-2 border-2 border-sky-400 shrink-0">
           <div class="text-xs font-black text-sky-300 text-center mb-2" id="mobAudienceTitle">
             👥 رأي الجمهور (من إجابات المتسابقين الآخرين):
           </div>
-          <div id="mobAudienceBars" class="grid grid-cols-4 gap-2 text-center text-xs font-black">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="mobAudienceBars" class="grid grid-cols-4 gap-2 text-center text-xs font-black"></div>
         </div>
 
         <!-- BIG 4 NUMBERED ANSWER BUTTONS (1, 2, 3, 4) -->
@@ -458,7 +459,7 @@
           </div>
         </div>
 
-        <!-- PERSONAL LIFELINES BAR (ONCE PER PLAYER) -->
+        <!-- PERSONAL LIFELINES BAR -->
         <div id="mobLifelinesBar" class="shrink-0 space-y-2">
           <div class="text-[11px] font-bold text-center text-blue-200/80">وسائل المساعدة الخاصة بك (تُستعمل مرة واحدة فقط):</div>
           <div class="grid grid-cols-2 gap-2.5">
@@ -473,7 +474,7 @@
           </div>
         </div>
 
-        <!-- HOST MANUAL NEXT BUTTON DURING REVEAL (OPTIONAL FAST-FORWARD) -->
+        <!-- HOST MANUAL NEXT BUTTON DURING REVEAL -->
         <div id="mobHostNextBar" class="hidden shrink-0 pt-2">
           <button id="btnHostNextQuestion" class="gold-btn w-full py-3.5 rounded-2xl text-base">
             السؤال التالي ⏭️
@@ -560,7 +561,7 @@
     function getMillRef(code) { return rtdb.ref(`${ROOMS_ROOT}/${code}/millionaire`); }
 
     // ==========================================
-    // 2. RICH QUESTION BANK (6 CATEGORIES, 75+ QUESTIONS)
+    // 2. CATEGORIES & PRIZE LADDER (NO STATIC QUESTIONS)
     // ==========================================
     const CATEGORY_LABELS = {
       all: '🌐 أسئلة شاملة',
@@ -576,8 +577,6 @@
       20000, 40000, 80000, 125000, 250000,
       500000, 750000, 850000, 950000, 1000000
     ];
-
-    // تم تنظيف الكود بالكامل من الأسئلة الثابتة — تعتمد اللعبة الآن حصرياً على Firebase + Gemini AI
 
     // ==========================================
     // 3. WEB AUDIO API (MILLIONAIRE STUDIO SFX)
@@ -608,7 +607,6 @@
       const now = ctx.currentTime;
 
       if (type === 'question') {
-        // Dramatic studio chord
         [220, 277.18, 329.63].forEach((f, i) => {
           const o = ctx.createOscillator();
           const g = ctx.createGain();
@@ -703,7 +701,7 @@
     let lastVibratedQKey = null;
     let isGeneratingAi = false;
 
-    function showToast(msg, type = 'info', duration = 3000) {
+    function showToast(msg, type = 'info', duration = 3500) {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
       const bg = type === 'error'
@@ -716,6 +714,23 @@
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
       }, duration);
+    }
+
+    function setGeminiDiag(msg, type = 'info') {
+      const box = document.getElementById('geminiDiagBox');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        return;
+      }
+      const cls = type === 'ok'
+        ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200'
+        : type === 'error'
+        ? 'bg-red-500/20 border border-red-400/50 text-red-200'
+        : 'bg-sky-500/20 border border-sky-400/50 text-sky-200';
+      box.className = `px-2.5 py-2 rounded-xl text-[11px] font-bold leading-relaxed break-words ${cls}`;
+      box.textContent = msg;
+      box.classList.remove('hidden');
     }
 
     function switchView(viewId) {
@@ -737,7 +752,7 @@
     }
 
     // ==========================================
-    // 5. DATA NORMALIZATION & HELPERS
+    // 5. DATA NORMALIZATION & GEMINI AI + FIREBASE ENGINE
     // ==========================================
     function normalizeRoom(raw) {
       if (!raw) return null;
@@ -769,9 +784,9 @@
         activeGame: raw.activeGame || 'lobby',
         hostId: raw.hostId || null,
         players: playersArr,
-        status: m.status || 'setup', // 'setup' | 'question' | 'poll' | 'reveal' | 'finished'
+        status: m.status || 'setup',
         settings: {
-          mode: 'group', // 'group' | 'hotseat'
+          mode: 'group',
           category: 'all',
           customTopic: '',
           questionCount: 12,
@@ -820,7 +835,6 @@
       }
     }
 
-    // تحديث عداد الأسئلة المخزنة في Firebase داخل لوحة القائد
     async function updateFirebaseBankCountUI() {
       const badge = document.getElementById('firebaseBankCountBadge');
       if (!badge) return;
@@ -860,6 +874,81 @@
       }
     }
 
+    // استدعاء ذكي يدعم مفاتيح AQ.Ab8... و AIza... عبر ترويسة x-goog-api-key + نماذج احتياطية + Vertex AI Express
+    async function callGeminiEndpoint(apiKey, payload) {
+      const cleanKey = apiKey.trim();
+      const modelsToTry = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      let lastErrMsg = '';
+      let lastStatus = 0;
+
+      // 1) تجربة Google AI Studio (generativelanguage.googleapis.com) باستخدام الترويسة الرسمية x-goog-api-key
+      for (const model of modelsToTry) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': cleanKey
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            return { data, model, surface: 'AI Studio' };
+          }
+
+          lastStatus = res.status;
+          let errBody = '';
+          try {
+            const errJson = await res.json();
+            errBody = errJson?.error?.message || JSON.stringify(errJson);
+          } catch (_) {
+            errBody = await res.text().catch(() => '');
+          }
+          lastErrMsg = `HTTP ${res.status} (${model}): ${errBody.slice(0, 180)}`;
+
+          // إذا كان الخطأ 401 أو 403 لا داعي لتجربة باقي نماذج نفس المنصة
+          if (res.status === 401 || res.status === 403) break;
+        } catch (netErr) {
+          lastErrMsg = `خطأ شبكة (${model}): ${netErr.message}`;
+        }
+      }
+
+      // 2) إذا كان المفتاح يبدأ بـ AQ. وفشل بـ 401/403 على AI Studio، نجرب Vertex AI Express تلقائياً
+      if (cleanKey.startsWith('AQ.') && (lastStatus === 401 || lastStatus === 403 || lastStatus === 0)) {
+        for (const model of ['gemini-2.5-flash', 'gemini-2.0-flash']) {
+          const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+          try {
+            const res = await fetch(vertexUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+              const data = await res.json();
+              return { data, model, surface: 'Vertex AI Express' };
+            }
+            let errBody = '';
+            try {
+              const errJson = await res.json();
+              errBody = errJson?.error?.message || '';
+            } catch (_) {}
+            if (errBody) lastErrMsg += ` | Vertex(${res.status}): ${errBody.slice(0, 120)}`;
+          } catch (_) {}
+        }
+      }
+
+      throw new Error(lastErrMsg || 'تعذر الاتصال بخدمة Gemini');
+    }
+
+    function extractTextFromGeminiResponse(data) {
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const textParts = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text);
+      return textParts.join('\n').trim();
+    }
+
     async function generateQuestionsWithGemini(apiKey, category, customTopic, count, excludeQuestions = []) {
       const catLabel = CATEGORY_LABELS[category] || 'أسئلة شاملة متنوعة (قرآن ودين، ثقافة عامة، علوم، أمثال شعبية مغربية، أفلام)';
       const topicDirective = customTopic && customTopic.trim()
@@ -880,26 +969,24 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
 - "a": رقم فهرس الجواب الصحيح (0 أو 1 أو 2 أو 3)
 `.trim();
 
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.9,
-            responseMimeType: 'application/json'
-          }
-        })
-      });
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.9,
+          responseMimeType: 'application/json'
+        }
+      };
 
-      if (!res.ok) {
-        throw new Error(`Gemini API HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
-      let rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const { data } = await callGeminiEndpoint(apiKey, payload);
+      let rawText = extractTextFromGeminiResponse(data);
       rawText = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+
+      // استخراج المصفوفة JSON بأمان حتى لو وُجد نص قبلها أو بعدها
+      const firstBracket = rawText.indexOf('[');
+      const lastBracket = rawText.lastIndexOf(']');
+      if (firstBracket !== -1 && lastBracket > firstBracket) {
+        rawText = rawText.slice(firstBracket, lastBracket + 1);
+      }
 
       const parsed = JSON.parse(rawText);
       const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
@@ -926,10 +1013,48 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         }));
 
       if (cleaned.length < Math.min(4, count)) {
-        throw new Error('عدد الأسئلة الصالحة غير كافٍ');
+        throw new Error('استجابة Gemini لم تحتوِ على أسئلة كافية بصيغة JSON صحيحة');
       }
       return cleaned.slice(0, count);
     }
+
+    async function testGeminiApiKey() {
+      const inputEl = document.getElementById('inputGeminiKey');
+      const key = (inputEl?.value || safeGetStorage(LS_GEMINI_KEY) || '').trim();
+      if (key.length < 10) {
+        setGeminiDiag('⚠️ الرجاء لصق مفتاح Google AI أولاً ثم الضغط على اختبار.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnTestGeminiKey');
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+      setGeminiDiag('🔍 جاري اختبار الاتصال بمفتاح Gemini...', 'info');
+
+      try {
+        const res = await callGeminiEndpoint(key, {
+          contents: [{ role: 'user', parts: [{ text: 'أجب بكلمة واحدة فقط: مرحبا' }] }]
+        });
+        safeSetStorage(LS_GEMINI_KEY, key);
+        safeSetStorage(LS_USE_AI, 'true');
+        refreshGeminiKeyUI();
+        setGeminiDiag(`✅ المفتاح شغّال بنجاح! (${res.surface} — النموذج: ${res.model})`, 'ok');
+        showToast('✅ تم التحقق من المفتاح بنجاح!');
+      } catch (err) {
+        const msg = err?.message || 'خطأ غير معروف';
+        let hint = '';
+        if (msg.includes('401')) {
+          hint = ' — ملاحظة: إذا أنشأت مفتاح AQ. للتو، انتظر دقيقة واحدة لتفعيله أو أنشئ مفتاحاً جديداً من aistudio.google.com/apikey.';
+        } else if (msg.includes('429')) {
+          hint = ' — تم تجاوز الحد المجاني المؤقت، انتظر دقيقة وحاول مجدداً.';
+        } else if (msg.includes('403')) {
+          hint = ' — تأكد من تفعيل Gemini API في المشروع أو أن المفتاح غير مقيّد.';
+        }
+        setGeminiDiag(`❌ فشل الاتصال: ${msg}${hint}`, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'اختبار'; }
+      }
+    }
+
     function pickQuestionsFromFirebase(category, count, fbBank = [], usedList = []) {
       const usedSet = new Set((usedList || []).map(normalizeQuestionKey));
       const uniqueMap = new Map();
@@ -981,13 +1106,11 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       return Number(n || 0).toLocaleString('en-US');
     }
 
-    // Compute Audience Poll percentages from OTHER contestants' answers/votes
     function computeAudienceDistribution(room, requesterId) {
       const counts = [0, 0, 0, 0];
       let totalVotes = 0;
 
       if (room.settings.mode === 'group') {
-        // In Group mode: look at all OTHER contestants' submitted answers for this question
         room.players.forEach(p => {
           if (p.id === requesterId) return;
           const ans = room.answersMap[p.id];
@@ -997,7 +1120,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
           }
         });
       } else {
-        // In Hot Seat mode: look at pollVotes cast by OTHER contestants
         Object.entries(room.pollVotesMap || {}).forEach(([pid, choice]) => {
           if (pid !== requesterId && typeof choice === 'number' && choice >= 0 && choice <= 3) {
             counts[choice]++;
@@ -1076,7 +1198,13 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       const prevStartTxt = startBtn ? startBtn.textContent : '';
       const prevAgainTxt = againBtn ? againBtn.textContent : '';
 
-      const apiKey = (safeGetStorage(LS_GEMINI_KEY) || '').trim();
+      const keyFromInput = (document.getElementById('inputGeminiKey')?.value || '').trim();
+      const apiKey = (keyFromInput || safeGetStorage(LS_GEMINI_KEY) || '').trim();
+      if (keyFromInput.length > 10 && keyFromInput !== safeGetStorage(LS_GEMINI_KEY)) {
+        safeSetStorage(LS_GEMINI_KEY, keyFromInput);
+        safeSetStorage(LS_USE_AI, 'true');
+        refreshGeminiKeyUI();
+      }
       const useAiEnabled = safeGetStorage(LS_USE_AI) !== 'false' && apiKey.length > 10;
       const usedQuestions = Array.isArray(currentRoom.usedQuestions) ? [...currentRoom.usedQuestions] : [];
 
@@ -1087,16 +1215,19 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         isGeneratingAi = true;
         if (startBtn) { startBtn.disabled = true; startBtn.textContent = '✨ جاري توليد أسئلة جديدة بـ Gemini...'; }
         if (againBtn) { againBtn.disabled = true; againBtn.textContent = '✨ جاري توليد أسئلة جديدة بـ Gemini...'; }
-        showToast('✨ Gemini يُعدّ أسئلة جديدة وحصرية لهذه الجولة...', 'info', 4000);
+        setGeminiDiag('✨ جاري توليد الأسئلة عبر Gemini AI...', 'info');
 
         try {
           questions = await generateQuestionsWithGemini(apiKey, s.category, s.customTopic, s.questionCount, usedQuestions);
+          setGeminiDiag(`✅ تم توليد ${questions.length} سؤال جديد بنجاح!`, 'ok');
           if (!s.customTopic) {
             await saveQuestionsToFirebaseBank(questions);
           }
         } catch (err) {
           console.error('Gemini generation failed:', err);
-          showToast('تعذر الاتصال بـ Gemini — جاري التحميل من بنك Firebase...', 'error', 4000);
+          const errMsg = err?.message || 'خطأ غير معروف';
+          setGeminiDiag(`❌ تعذر توليد الأسئلة من Gemini: ${errMsg}`, 'error');
+          showToast(`تعذر الاتصال بـ Gemini: ${errMsg.slice(0, 90)}`, 'error', 5000);
         } finally {
           isGeneratingAi = false;
           if (startBtn) { startBtn.disabled = false; startBtn.textContent = prevStartTxt; }
@@ -1104,7 +1235,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         }
       }
 
-      // 2) استكمال أو تحميل الأسئلة من بنك Firebase (بدون تكرار قدر الإمكان)
+      // 2) استكمال أو تحميل الأسئلة من بنك Firebase
       if (questions.length < s.questionCount) {
         const fbBank = await fetchFirebaseAiBank();
         const fbQs = pickQuestionsFromFirebase(s.category, s.questionCount - questions.length, fbBank, [
@@ -1114,14 +1245,10 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         questions = [...questions, ...fbQs].slice(0, s.questionCount);
       }
 
-      // 3) في حال كان بنك Firebase فارغاً ولم يُضف مفتاح Gemini بعد
+      // 3) في حال كان بنك Firebase فارغاً وفشل التوليد
       if (questions.length === 0) {
-        showToast('⚠️ بنك Firebase فارغ حالياً! أدخل مفتاح Google AI (Gemini) واضغط حفظ لتوليد الأسئلة وتخزينها تلقائياً.', 'error', 5500);
+        showToast('⚠️ لم يتم العثور على أسئلة! اضغط على زر "اختبار" بجانب المفتاح لمعرفة السبب.', 'error', 5500);
         return;
-      }
-
-      if (questions.length < s.questionCount) {
-        showToast(`ℹ️ تم تحميل ${questions.length} سؤال متاح من Firebase لهذه الجولة`, 'info', 3500);
       }
 
       const nextUsed = [...usedQuestions, ...questions.map(q => q.q)].slice(-150);
@@ -1161,10 +1288,9 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
     async function submitPlayerAnswer(playerId, optIdx) {
       if (!currentRoom) return;
 
-      // Case 1: Hot Seat Audience Poll Voting by OTHER players
       if (currentRoom.status === 'poll' && currentRoom.settings.mode === 'hotseat') {
         const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
-        if (hotPlayer && hotPlayer.id === playerId) return; // Hot seat player doesn't vote in own poll
+        if (hotPlayer && hotPlayer.id === playerId) return;
         if (currentRoom.pollVotesMap[playerId] !== undefined) return;
         await getRoomRef(activeRoomCode).update({
           [`millionaire/pollVotes/${playerId}`]: optIdx,
@@ -1174,7 +1300,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         return;
       }
 
-      // Case 2: Normal Question Answering
       if (currentRoom.status !== 'question') return;
       const q = currentRoom.questions[currentRoom.currentIndex];
       if (!q) return;
@@ -1188,7 +1313,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         if (myElims.includes(optIdx)) return;
       }
 
-      if (currentRoom.answersMap[playerId]) return; // Already answered
+      if (currentRoom.answersMap[playerId]) return;
 
       const now = Date.now();
       const remainMs = Math.max(0, currentRoom.deadline - now);
@@ -1199,7 +1324,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       playSound('lock');
     }
 
-    // LIFELINE 1: 50/50 (ONE TIME PER PLAYER)
     async function useLifeline5050() {
       if (!currentRoom || currentRoom.status !== 'question' || !myPlayerId) return;
       const me = currentRoom.players.find(p => p.id === myPlayerId);
@@ -1231,7 +1355,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       showToast('✂️ تم حذف إجابتين خاطئتين!');
     }
 
-    // LIFELINE 2: AUDIENCE POLL FROM OTHER CONTESTANTS (ONE TIME PER PLAYER)
     async function useLifelineAudience() {
       if (!currentRoom || currentRoom.status !== 'question' || !myPlayerId) return;
       const me = currentRoom.players.find(p => p.id === myPlayerId);
@@ -1241,7 +1364,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       const now = Date.now();
 
       if (currentRoom.settings.mode === 'group') {
-        // In Group mode: immediately unlock live view of what OTHER contestants answered for this question
         await getRoomRef(activeRoomCode).update({
           [`millionaire/lifelines/${myPlayerId}/audience`]: false,
           [`millionaire/audienceUsedThisQ/${myPlayerId}`]: true,
@@ -1251,7 +1373,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         playSound('lifeline');
         showToast('👥 تم تفعيل رأي الجمهور من إجابات المتسابقين!');
       } else {
-        // In Hot Seat mode: pause question & open 10-second live vote for all OTHER players!
         const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
         if (!hotPlayer || hotPlayer.id !== myPlayerId) return;
 
@@ -1269,7 +1390,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       }
     }
 
-    // TV AUTHORITY: REVEAL ANSWER & CALCULATE SCORES
     async function tvRevealCurrentQuestion() {
       if (viewMode !== 'tv' || !currentRoom || currentRoom.status !== 'question') return;
       const q = currentRoom.questions[currentRoom.currentIndex];
@@ -1342,7 +1462,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         const ans = hotPlayer ? currentRoom.answersMap[hotPlayer.id] : null;
         if (ans && ans.choice === q.a) {
           nextHotStep = currentRoom.hotSeatStep + 1;
-          // Rotate seat every 3 consecutive wins in multiplayer so everyone gets turns!
           if (currentRoom.players.length > 1 && nextHotStep % 3 === 0) {
             nextHotIdx = (currentRoom.hotSeatPlayerIndex + 1) % currentRoom.players.length;
           }
@@ -1379,7 +1498,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       if (botActionTimer) clearTimeout(botActionTimer);
 
       if (room.status === 'question') {
-        // Check if everyone who needs to answer has answered (TV authority)
         if (viewMode === 'tv') {
           if (room.settings.mode === 'group') {
             const allAnswered = room.players.length > 0 && room.players.every(p => Boolean(room.answersMap[p.id]));
@@ -1395,7 +1513,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
             }
           }
 
-          // Bots answer automatically with ~72% accuracy
           const unansweredBots = room.players.filter(p => p.isBot && !room.answersMap[p.id]);
           const q = room.questions[room.currentIndex];
           if (q && unansweredBots.length > 0) {
@@ -1444,11 +1561,9 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         tick();
         timerInterval = setInterval(tick, 250);
       } else if (room.status === 'poll') {
-        // Hot Seat Live Audience Poll Countdown (10s)
         if (viewMode === 'tv') {
           const hotPlayer = room.players[room.hotSeatPlayerIndex];
           const q = room.questions[room.currentIndex];
-          // Bots cast audience votes
           const unvotedBots = room.players.filter(p => p.isBot && p.id !== hotPlayer?.id && room.pollVotesMap[p.id] === undefined);
           if (q && unvotedBots.length > 0) {
             botActionTimer = setTimeout(() => {
@@ -1461,7 +1576,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
             }, 1400);
           }
 
-          // Check if all other players voted
           const otherPlayers = room.players.filter(p => p.id !== hotPlayer?.id);
           const allVoted = otherPlayers.length > 0 && otherPlayers.every(p => room.pollVotesMap[p.id] !== undefined);
           if (allVoted) {
@@ -1613,7 +1727,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
 
       document.getElementById('tvQuestionText').textContent = q.q;
 
-      // Audience Poll Panel on TV (Hot Seat Mode)
       const pollBox = document.getElementById('tvAudiencePollBox');
       if (room.settings.mode === 'hotseat' && (room.status === 'poll' || (hotPlayer && room.audUsedThisQ[hotPlayer.id]))) {
         pollBox.classList.remove('hidden');
@@ -1635,7 +1748,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         pollBox.classList.add('hidden');
       }
 
-      // 4 Numbered Options on TV
       const optsGrid = document.getElementById('tvOptionsGrid');
       optsGrid.innerHTML = q.opts.map((optText, idx) => {
         let extraCls = '';
@@ -1652,7 +1764,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
           extraCls = 'opt-selected';
         }
 
-        // Count how many chose this option during reveal in group mode
         let countTag = '';
         if (room.status === 'reveal' && room.settings.mode === 'group') {
           const choosers = room.players.filter(p => room.answersMap[p.id]?.choice === idx);
@@ -1682,7 +1793,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         revBanner.classList.add('hidden');
       }
 
-      // Bottom Contestants Bar
       document.getElementById('tvPlayersBar').innerHTML = room.players.map((p, idx) => {
         const isHot = room.settings.mode === 'hotseat' && idx === room.hotSeatPlayerIndex;
         const ans = room.answersMap[p.id];
@@ -1772,7 +1882,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         return;
       }
 
-      // ACTIVE PHONE GAMEPLAY
       document.getElementById('floatingRoomControls').classList.add('hidden');
       document.getElementById('playerSetupBox').classList.add('hidden');
       document.getElementById('playerGameBox').classList.remove('hidden');
@@ -1785,7 +1894,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       const q = room.questions[room.currentIndex];
       if (!q) return;
 
-      // Vibrate lightly on new question
       const qKey = `${room.currentIndex}_${room.status}`;
       if (room.status === 'question' && lastVibratedQKey !== qKey) {
         lastVibratedQKey = qKey;
@@ -1799,7 +1907,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         ? room.hotSeatEliminated
         : (room.elimMap[myPlayerId] || []);
 
-      // Instruction Text
       const instr = document.getElementById('mobRoleInstruction');
       let canPressKeypad = false;
 
@@ -1830,7 +1937,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         }
       }
 
-      // Personal Audience Poll Result Box (for the player who used 👥)
       const audBox = document.getElementById('mobAudienceResultBox');
       if (room.audUsedThisQ[myPlayerId] && (room.status === 'question' || room.status === 'poll' || room.status === 'reveal')) {
         audBox.classList.remove('hidden');
@@ -1848,7 +1954,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         audBox.classList.add('hidden');
       }
 
-      // Update 4 Big Numbered Buttons
       document.querySelectorAll('.mob-num-btn').forEach(btn => {
         const idx = Number(btn.dataset.opt);
         btn.classList.remove('mob-chosen', 'mob-correct', 'mob-wrong', 'mob-eliminated');
@@ -1870,7 +1975,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         }
       });
 
-      // Personal Lifelines Bar
       const canUseLifeline = room.status === 'question' && !myAns && (room.settings.mode === 'group' || amHotSeat);
       const btn50 = document.getElementById('btnLifeline5050');
       const btnAud = document.getElementById('btnLifelineAudience');
@@ -1885,7 +1989,6 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         ? `<span>👥</span><span>رأي الجمهور</span>`
         : `<span>✓</span><span class="line-through">تم استعمال الجمهور</span>`;
 
-      // Host Fast-Forward Next Question Button on Reveal
       document.getElementById('mobHostNextBar').classList.toggle('hidden', !(amHost && room.status === 'reveal'));
     }
 
@@ -1963,8 +2066,8 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
     document.getElementById('btnStartMillionaire').addEventListener('click', hostStartGame);
     document.getElementById('btnPlayAgain').addEventListener('click', hostStartGame);
     document.getElementById('btnHostNextQuestion').addEventListener('click', advanceToNextQuestion);
+    document.getElementById('btnTestGeminiKey').addEventListener('click', testGeminiApiKey);
 
-    // AI Key & Custom Topic Controls (Host Phone)
     function refreshGeminiKeyUI() {
       const savedKey = (safeGetStorage(LS_GEMINI_KEY) || '').trim();
       const useAiPref = safeGetStorage(LS_USE_AI) !== 'false';
@@ -1981,7 +2084,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
           statusEl.textContent = '✓ محفوظ ومفعّل';
           statusEl.className = 'text-[10px] font-black text-emerald-300';
         } else {
-          statusEl.textContent = 'غير محفوظ (يعتمد على بنك Firebase فقط)';
+          statusEl.textContent = 'غير محفوظ';
           statusEl.className = 'text-[10px] font-bold text-white/60';
         }
       }
@@ -2000,13 +2103,14 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         safeSetStorage(LS_GEMINI_KEY, '');
         safeSetStorage(LS_USE_AI, 'false');
         refreshGeminiKeyUI();
+        setGeminiDiag('');
         showToast('تم مسح المفتاح — ستعمل اللعبة من بنك Firebase فقط');
         return;
       }
       safeSetStorage(LS_GEMINI_KEY, val);
       safeSetStorage(LS_USE_AI, 'true');
       refreshGeminiKeyUI();
-      showToast('✨ تم حفظ مفتاح Gemini بنجاح على هاتفك!');
+      showToast('✨ تم حفظ مفتاح Gemini! اضغط "اختبار" للتأكد من عمله.');
     });
 
     document.getElementById('toggleUseAi').addEventListener('change', (e) => {
