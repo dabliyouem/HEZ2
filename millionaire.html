@@ -2089,6 +2089,12 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         }).catch(() => {});
       }, 450);
     });
+
+    document.querySelectorAll('.mob-num-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!myPlayerId) return;
+        submitPlayerAnswer(myPlayerId, Number(btn.dataset.opt));
+      });
     });
 
     document.getElementById('btnLifeline5050').addEventListener('click', useLifeline5050);
