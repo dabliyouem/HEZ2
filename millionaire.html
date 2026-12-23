@@ -365,6 +365,10 @@
                     حفظ
                   </button>
                 </div>
+                <div class="flex items-center justify-between pt-1 text-[10px] font-bold text-blue-200/80">
+                  <span>📦 الأسئلة المحفوظة في Firebase:</span>
+                  <span id="firebaseBankCountBadge" class="text-amber-300 font-black">جاري الفحص...</span>
+                </div>
               </div>
             </div>
           </div>
@@ -573,92 +577,7 @@
       500000, 750000, 850000, 950000, 1000000
     ];
 
-    const QUESTION_BANK = [
-      // -------- 📖 القرآن والدين --------
-      { cat: 'religion', q: 'ما هي أطول سورة في القرآن الكريم؟', opts: ['سورة آل عمران', 'سورة البقرة', 'سورة النساء', 'سورة الأعراف'], a: 1 },
-      { cat: 'religion', q: 'كم عدد سور القرآن الكريم؟', opts: ['110 سورة', '112 سورة', '114 سورة', '120 سورة'], a: 2 },
-      { cat: 'religion', q: 'ما هي السورة التي لا تبدأ بالبسملة؟', opts: ['سورة التوبة', 'سورة الأنفال', 'سورة النمل', 'سورة الحج'], a: 0 },
-      { cat: 'religion', q: 'ما هي السورة التي ذُكرت فيها البسملة مرتين؟', opts: ['سورة يوسف', 'سورة الكهف', 'سورة النمل', 'سورة يس'], a: 2 },
-      { cat: 'religion', q: 'ما هي السورة التي تُلقب بـ "قلب القرآن"؟', opts: ['سورة الرحمن', 'سورة الملك', 'سورة يس', 'سورة الفاتحة'], a: 2 },
-      { cat: 'religion', q: 'من هو النبي الذي ابتلعه الحوت؟', opts: ['يونس عليه السلام', 'موسى عليه السلام', 'أيوب عليه السلام', 'زكريا عليه السلام'], a: 0 },
-      { cat: 'religion', q: 'كم عدد أركان الإسلام؟', opts: ['أربعة أركان', 'خمسة أركان', 'ستة أركان', 'سبعة أركان'], a: 1 },
-      { cat: 'religion', q: 'ما هي أول سورة نزلت كاملة على النبي ﷺ؟', opts: ['سورة العلق', 'سورة الإخلاص', 'سورة الفاتحة', 'سورة المدثر'], a: 2 },
-      { cat: 'religion', q: 'من هو الصحابي الذي ذُكر اسمه صراحةً في القرآن الكريم؟', opts: ['أبو بكر الصديق', 'زيد بن حارثة', 'عمر بن الخطاب', 'بلال بن رباح'], a: 1 },
-      { cat: 'religion', q: 'ما اسم الغار الذي كان يتعبد فيه النبي ﷺ قبل البعثة؟', opts: ['غار ثور', 'غار حراء', 'غار أحد', 'غار بدر'], a: 1 },
-      { cat: 'religion', q: 'كم عدد آيات سورة الكوثر؟', opts: ['3 آيات', '4 آيات', '5 آيات', '6 آيات'], a: 0 },
-      { cat: 'religion', q: 'من هو النبي الذي سُخّرت له الريح والجن؟', opts: ['داود عليه السلام', 'سليمان عليه السلام', 'إبراهيم عليه السلام', 'إدريس عليه السلام'], a: 1 },
-      { cat: 'religion', q: 'ما اسم المسجد الذي أُسري إليه النبي ﷺ في رحلة الإسراء؟', opts: ['المسجد النبوي', 'مسجد قباء', 'المسجد الأقصى', 'المسجد الأموي'], a: 2 },
-      { cat: 'religion', q: 'ما هي أعظم آية في القرآن الكريم؟', opts: ['آية الدين', 'آية الكرسي', 'آية النور', 'آية البر'], a: 1 },
-      { cat: 'religion', q: 'في أي شهر هجري فُرض الصيام على المسلمين؟', opts: ['شعبان', 'رمضان', 'شوال', 'محرم'], a: 1 },
-
-      // -------- 🌍 ثقافة عامة --------
-      { cat: 'culture', q: 'ما هي أقدم جامعة مستمرة في العالم وتوجد في المغرب؟', opts: ['جامعة الأزهر', 'جامعة القرويين', 'جامعة بولونيا', 'جامعة أكسفورد'], a: 1 },
-      { cat: 'culture', q: 'في أي مدينة مغربية يوجد جامع الكتبية الشهير؟', opts: ['فاس', 'الرباط', 'مراكش', 'طنجة'], a: 2 },
-      { cat: 'culture', q: 'ما هي أكبر قارة في العالم من حيث المساحة؟', opts: ['إفريقيا', 'آسيا', 'أوروبا', 'أمريكا الشمالية'], a: 1 },
-      { cat: 'culture', q: 'ما هي عاصمة اليابان؟', opts: ['أوساكا', 'كيوتو', 'طوكيو', 'سيول'], a: 2 },
-      { cat: 'culture', q: 'كم عدد لاعبي فريق كرة القدم داخل الملعب؟', opts: ['9 لاعبين', '10 لاعبين', '11 لاعباً', '12 لاعباً'], a: 2 },
-      { cat: 'culture', q: 'ما هي أعلى قمة جبلية في المغرب وشمال إفريقيا؟', opts: ['جبل تدغين', 'جبل توبقال', 'جبل مكون', 'جبل صاغرو'], a: 1 },
-      { cat: 'culture', q: 'أي دولة فازت بكأس العالم لكرة القدم عام 2022؟', opts: ['فرنسا', 'البرازيل', 'الأرجنتين', 'إسبانيا'], a: 2 },
-      { cat: 'culture', q: 'ما هي العملة الرسمية للمملكة المغربية؟', opts: ['الدينار', 'الدرهم', 'الريال', 'الجنيه'], a: 1 },
-      { cat: 'culture', q: 'من هو الرحالة المغربي الشهير صاحب كتاب "تحفة النظار"؟', opts: ['الإدريسي', 'ابن خلدون', 'ابن بطوطة', 'ابن رشد'], a: 2 },
-      { cat: 'culture', q: 'ما هي المدينة المغربية الملقبة بـ "الجوهرة الزرقاء"؟', opts: ['الصويرة', 'شفشاون', 'أصيلة', 'تطوان'], a: 1 },
-      { cat: 'culture', q: 'ما هو أطول نهر في العالم؟', opts: ['نهر الأمازون', 'نهر النيل', 'نهر الفرات', 'نهر المسيسيبي'], a: 1 },
-      { cat: 'culture', q: 'في أي قارة تقع دولة البرازيل؟', opts: ['أوروبا', 'أمريكا الشمالية', 'أمريكا الجنوبية', 'أوقيانوسيا'], a: 2 },
-      { cat: 'culture', q: 'ما هي اللغة الأكثر تحدثاً في العالم من حيث عدد المتحدثين الأصليين؟', opts: ['الإنجليزية', 'الإسبانية', 'الصينية (الماندرين)', 'العربية'], a: 2 },
-      { cat: 'culture', q: 'كم عدد ألوان قوس قزح؟', opts: ['5 ألوان', '6 ألوان', '7 ألوان', '8 ألوان'], a: 2 },
-      { cat: 'culture', q: 'أين يقع مضيق جبل طارق؟', opts: ['بين المغرب وإسبانيا', 'بين مصر والسعودية', 'بين تونس وإيطاليا', 'بين تركيا واليونان'], a: 0 },
-
-      // -------- 🔬 علوم وتكنولوجيا --------
-      { cat: 'science', q: 'ما هو أقرب كوكب إلى الشمس؟', opts: ['الزهرة', 'عطارد', 'المريخ', 'الأرض'], a: 1 },
-      { cat: 'science', q: 'ما هو الرمز الكيميائي للماء؟', opts: ['CO2', 'O2', 'H2O', 'NaCl'], a: 2 },
-      { cat: 'science', q: 'كم عدد عظام جسم الإنسان البالغ تقريباً؟', opts: ['156 عظمة', '206 عظمة', '250 عظمة', '310 عظمة'], a: 1 },
-      { cat: 'science', q: 'ما هو الغاز الذي تتنفسه النباتات للقيام بالتركيب الضوئي؟', opts: ['الأكسجين', 'النيتروجين', 'ثاني أكسيد الكربون', 'الهيدروجين'], a: 2 },
-      { cat: 'science', q: 'ما هو أسرع حيوان بري في العالم؟', opts: ['الأسد', 'الفهد (الشيتا)', 'الغزال', 'الحصان'], a: 1 },
-      { cat: 'science', q: 'من هو العالم الذي اكتشف قانون الجاذبية؟', opts: ['أينشتاين', 'إسحاق نيوتن', 'نيكولا تسلا', 'غاليليو'], a: 1 },
-      { cat: 'science', q: 'ما هو أكبر عضو في جسم الإنسان؟', opts: ['الكبد', 'الجلد', 'الرئتان', 'الدماغ'], a: 1 },
-      { cat: 'science', q: 'ما هو المعدن السائل في درجة حرارة الغرفة؟', opts: ['الحديد', 'النحاس', 'الزئبق', 'الألمنيوم'], a: 2 },
-      { cat: 'science', q: 'أي كوكب يُعرف باسم "الكوكب الأحمر"؟', opts: ['المشتري', 'زحل', 'المريخ', 'نبتون'], a: 2 },
-      { cat: 'science', q: 'كم عدد قلوب الأخطبوط؟', opts: ['قلب واحد', 'قلبان', 'ثلاثة قلوب', 'أربعة قلوب'], a: 2 },
-      { cat: 'science', q: 'ما هو الفيتامين الذي نحصل عليه أساساً من أشعة الشمس؟', opts: ['فيتامين A', 'فيتامين C', 'فيتامين D', 'فيتامين K'], a: 2 },
-      { cat: 'science', q: 'ما هي وحدة قياس شدة التيار الكهربائي؟', opts: ['الفولت', 'الأمبير', 'الأوم', 'الواط'], a: 1 },
-      { cat: 'science', q: 'ما هو أكبر كوكب في المجموعة الشمسية؟', opts: ['زحل', 'أورانوس', 'المشتري', 'الأرض'], a: 2 },
-      { cat: 'science', q: 'كم يستغرق ضوء الشمس تقريباً للوصول إلى الأرض؟', opts: ['8 ثوانٍ', '8 دقائق', 'ساعة واحدة', 'يوم كامل'], a: 1 },
-      { cat: 'science', q: 'ما هي المادة الأشد صلابة في الطبيعة؟', opts: ['الذهب', 'الفولاذ', 'الألماس', 'التيتانيوم'], a: 2 },
-
-      // -------- 🇲🇦 أمثال شعبية --------
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي بغا العسل يصبر..."', opts: ['للحر ديالو', 'لقريص النحل', 'لطول الطريق', 'لغلا السوق'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "يد وحدة..."', opts: ['ما كتشبعش', 'ما كتصفقش', 'ما كتخدمش', 'ما كتكتبش'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "دير النية..."', opts: ['وسير فحالك', 'وبات مع الحية', 'واتكل على الله', 'وربح الراحة'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي فاتك بليلة..."', opts: ['فاتك بحيلة', 'فاتك بمسيرة', 'فاتك بعام', 'فاتك بكلمة'], a: 0 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "ما كيعرف بحق الماكلة غير..."', opts: ['الشبعان', 'الجيعان', 'الطباخ', 'الضيف'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "قطرة بقطرة..."', opts: ['كيطيح الشتا', 'كيحمل الواد', 'كيعمر السطل', 'كيسقي الأرض'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي ما عندو هم..."', opts: ['يمشي ينعس', 'تولد لو حمارتو', 'يضحك مع الناس', 'يشري ليه هم'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "عصفور في اليد خير من..."', opts: ['عشرة على الشجرة', 'مئة في السماء', 'نسر في الجبل', 'زوج في القفص'], a: 0 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي دارها بيديه..."', opts: ['يفكها بسنيه', 'يصبر عليها', 'يندم عليها', 'يمسحها برجليه'], a: 0 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "ضرب الحديد..."', opts: ['قبل ما يبرد', 'محدو سخون', 'بالمطرقة الكبيرة', 'بشوية بشوية'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي خاف..."', opts: ['خسر', 'نجا', 'رجع اللور', 'ما ربحش'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "مول التاج..."', opts: ['كيبقى سلطان', 'كيحتاج', 'ما كيتعبش', 'عندو المال'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل العربي: "الصديق وقت..."', opts: ['الفرح', 'الضيق', 'السفر', 'العمل'], a: 1 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "اللي ما شاور..."', opts: ['ما يربحش', 'ما يندمش', 'كيعيش بوحدو', 'ما ينجحش'], a: 0 },
-      { cat: 'proverbs', q: 'أكمل المثل المغربي: "الزين كيحشم على زينو والخايب..."', opts: ['ما كيحشمش', 'غير إلى هداه الله', 'كيبقى خايب', 'كيهضر بزاف'], a: 1 },
-
-      // -------- 🎬 أفلام وسينما --------
-      { cat: 'movies', q: 'ما هو الفيلم الذي غرقت فيه السفينة الشهيرة ببطولة ليوناردو دي كابريو؟', opts: ['أفاتار', 'تايتانيك', 'إنسبشن', 'المصارع'], a: 1 },
-      { cat: 'movies', q: 'في أي فيلم ديزني تظهر شخصية الأسد الصغير "سيمبا"؟', opts: ['علاء الدين', 'الأسد الملك', 'طرزان', 'مولان'], a: 1 },
-      { cat: 'movies', q: 'من هو الممثل الذي أدى دور "جاك سبارو" في قراصنة الكاريبي؟', opts: ['توم كروز', 'براد بيت', 'جوني ديب', 'ويل سميث'], a: 2 },
-      { cat: 'movies', q: 'ما اسم السلسلة السينمائية الشهيرة التي تحكي قصة الساحر الشاب؟', opts: ['سيد الخواتم', 'هاري بوتر', 'حرب النجوم', 'نارنيا'], a: 1 },
-      { cat: 'movies', q: 'من هو المخرج الشهير لفيلم "الرسالة" و"عمر المختار"؟', opts: ['يوسف شاهين', 'مصطفى العقاد', 'حاتم علي', 'نجدت أنزور'], a: 1 },
-      { cat: 'movies', q: 'ما هو الفيلم المغربي الكوميدي الشهير الذي أدى بطولته رشيد الوالي وسعيد الناصري؟', opts: ['كازانيغرا', 'البانضية', 'البرتقالة المرة', 'علي زاوا'], a: 1 },
-      { cat: 'movies', q: 'في عالم مارفل، من هو البطل الخارق المعروف بـ "الرجل الحديدي" (Iron Man)؟', opts: ['ستيف روجرز', 'توني ستارك', 'بروس بانر', 'بيتر باركر'], a: 1 },
-      { cat: 'movies', q: 'ما اسم الجائزة السينمائية الأشهر في العالم التي تُمنح في هوليوود؟', opts: ['غرامي', 'الأوسكار', 'نوبل', 'إيمي'], a: 1 },
-      { cat: 'movies', q: 'في أي مدينة مغربية تُصوَّر العديد من أفلام هوليوود العالمية وتُلقب بـ "هوليوود إفريقيا"؟', opts: ['أكادير', 'ورزازات', 'مكناس', 'العيون'], a: 1 },
-      { cat: 'movies', q: 'ما هو الفيلم الكرتوني الذي يدور حول ألعاب تتحرك عندما يغادر البشر الغرفة؟', opts: ['حكاية لعبة (Toy Story)', 'شركة المرعبين', 'البحث عن نيمو', 'فوق (Up)'], a: 0 },
-      { cat: 'movies', q: 'من هو البطل الخارق الذي يحمي مدينة "غوثام"؟', opts: ['سوبرمان', 'سبايدرمان', 'باتمان', 'فلاش'], a: 2 },
-      { cat: 'movies', q: 'في فيلم "علاء الدين"، كم أمنية يمنحها الجني لصاحب المصباح؟', opts: ['أمنية واحدة', 'أمنيتان', 'ثلاث أمنيات', 'خمس أمنيات'], a: 2 },
-      { cat: 'movies', q: 'ما هو أعلى فيلم تحقيقاً للإيرادات في تاريخ السينما العالمية؟', opts: ['أفاتار (Avatar)', 'الجوكر', 'فروزن', 'سريع وغاضب'], a: 0 },
-      { cat: 'movies', q: 'في سلسلة "المنتقمون" (Avengers)، ما اسم الشرير الذي جمع أحجار اللانهاية؟', opts: ['لوكي', 'ثانوس', 'أولترون', 'فينوم'], a: 1 },
-      { cat: 'movies', q: 'ما اسم الفيلم المغربي المؤثر الذي يروي قصة أطفال الشوارع في الدار البيضاء للمخرج نبيل عيوش؟', opts: ['علي زاوا', 'الطريق إلى كابول', 'الزين اللي فيك', 'يا خيل الله'], a: 0 }
-    ];
+    // تم تنظيف الكود بالكامل من الأسئلة الثابتة — تعتمد اللعبة الآن حصرياً على Firebase + Gemini AI
 
     // ==========================================
     // 3. WEB AUDIO API (MILLIONAIRE STUDIO SFX)
@@ -901,14 +820,20 @@
       }
     }
 
+    // تحديث عداد الأسئلة المخزنة في Firebase داخل لوحة القائد
+    async function updateFirebaseBankCountUI() {
+      const badge = document.getElementById('firebaseBankCountBadge');
+      if (!badge) return;
+      const bank = await fetchFirebaseAiBank();
+      badge.textContent = bank.length > 0 ? `${bank.length} سؤال متاح` : 'فارغ (أدخل مفتاح Gemini)';
+      badge.className = bank.length > 0 ? 'text-emerald-300 font-black' : 'text-amber-300 font-black';
+    }
+
     async function saveQuestionsToFirebaseBank(questions) {
       if (!rtdb || !Array.isArray(questions) || questions.length === 0) return;
       try {
         const existing = await fetchFirebaseAiBank();
-        const existingSet = new Set([
-          ...QUESTION_BANK.map(q => normalizeQuestionKey(q.q)),
-          ...existing.map(q => normalizeQuestionKey(q.q))
-        ]);
+        const existingSet = new Set(existing.map(q => normalizeQuestionKey(q.q)));
 
         const updates = {};
         const now = Date.now();
@@ -928,6 +853,7 @@
 
         if (Object.keys(updates).length > 0) {
           await rtdb.ref(AI_BANK_ROOT).update(updates);
+          updateFirebaseBankCountUI();
         }
       } catch (err) {
         console.warn('Could not save AI questions to Firebase:', err);
@@ -1004,15 +930,15 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       }
       return cleaned.slice(0, count);
     }
-
-    function pickQuestions(category, count, extraBank = [], usedList = []) {
+    function pickQuestionsFromFirebase(category, count, fbBank = [], usedList = []) {
       const usedSet = new Set((usedList || []).map(normalizeQuestionKey));
-      const combinedMap = new Map();
-      [...QUESTION_BANK, ...extraBank].forEach(q => {
+      const uniqueMap = new Map();
+      (fbBank || []).forEach(q => {
         const k = normalizeQuestionKey(q.q);
-        if (!combinedMap.has(k)) combinedMap.set(k, q);
+        if (!uniqueMap.has(k)) uniqueMap.set(k, q);
       });
-      const allBank = Array.from(combinedMap.values());
+      const allBank = Array.from(uniqueMap.values());
+      if (allBank.length === 0) return [];
 
       const shuffle = (arr) => {
         const copy = [...arr];
@@ -1028,15 +954,15 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       let pool = [...freshMatching];
 
       if (pool.length < count) {
-        const reusedMatching = shuffle(matchingCat.filter(q => usedSet.has(normalizeQuestionKey(q.q))));
-        pool = [...pool, ...reusedMatching];
-      }
-      if (pool.length < count) {
         const otherFresh = shuffle(allBank.filter(q => q.cat !== category && !usedSet.has(normalizeQuestionKey(q.q))));
         pool = [...pool, ...otherFresh];
       }
       if (pool.length < count) {
-        const otherAny = shuffle(allBank.filter(q => q.cat !== category));
+        const reusedMatching = shuffle(matchingCat.filter(q => usedSet.has(normalizeQuestionKey(q.q))));
+        pool = [...pool, ...reusedMatching];
+      }
+      if (pool.length < count) {
+        const otherAny = shuffle(allBank.filter(q => q.cat !== category && usedSet.has(normalizeQuestionKey(q.q))));
         pool = [...pool, ...otherAny];
       }
       return pool.slice(0, count);
@@ -1156,21 +1082,21 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
 
       let questions = [];
 
+      // 1) توليد أسئلة جديدة وحصرية عبر Gemini AI وحفظها في Firebase
       if (useAiEnabled) {
         isGeneratingAi = true;
-        if (startBtn) { startBtn.disabled = true; startBtn.textContent = '✨ جاري توليد أسئلة جديدة بالذكاء الاصطناعي...'; }
-        if (againBtn) { againBtn.disabled = true; againBtn.textContent = '✨ جاري توليد أسئلة جديدة بالذكاء الاصطناعي...'; }
-        showToast('✨ الذكاء الاصطناعي يُعدّ أسئلة حصرية لهذه الجولة...', 'info', 4000);
+        if (startBtn) { startBtn.disabled = true; startBtn.textContent = '✨ جاري توليد أسئلة جديدة بـ Gemini...'; }
+        if (againBtn) { againBtn.disabled = true; againBtn.textContent = '✨ جاري توليد أسئلة جديدة بـ Gemini...'; }
+        showToast('✨ Gemini يُعدّ أسئلة جديدة وحصرية لهذه الجولة...', 'info', 4000);
 
         try {
           questions = await generateQuestionsWithGemini(apiKey, s.category, s.customTopic, s.questionCount, usedQuestions);
-          // Save newly generated questions to Firebase growing bank (skip very niche custom topics or save all)
           if (!s.customTopic) {
-            saveQuestionsToFirebaseBank(questions);
+            await saveQuestionsToFirebaseBank(questions);
           }
         } catch (err) {
           console.error('Gemini generation failed:', err);
-          showToast('تعذر التوليد عبر AI (تحقق من المفتاح أو الإنترنت) — تم استخدام بنك الأسئلة المدمج', 'error', 4200);
+          showToast('تعذر الاتصال بـ Gemini — جاري التحميل من بنك Firebase...', 'error', 4000);
         } finally {
           isGeneratingAi = false;
           if (startBtn) { startBtn.disabled = false; startBtn.textContent = prevStartTxt; }
@@ -1178,16 +1104,27 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         }
       }
 
+      // 2) استكمال أو تحميل الأسئلة من بنك Firebase (بدون تكرار قدر الإمكان)
       if (questions.length < s.questionCount) {
         const fbBank = await fetchFirebaseAiBank();
-        const fallbackQs = pickQuestions(s.category, s.questionCount - questions.length, fbBank, [
+        const fbQs = pickQuestionsFromFirebase(s.category, s.questionCount - questions.length, fbBank, [
           ...usedQuestions,
           ...questions.map(q => q.q)
         ]);
-        questions = [...questions, ...fallbackQs].slice(0, s.questionCount);
+        questions = [...questions, ...fbQs].slice(0, s.questionCount);
       }
 
-      const nextUsed = [...usedQuestions, ...questions.map(q => q.q)].slice(-120);
+      // 3) في حال كان بنك Firebase فارغاً ولم يُضف مفتاح Gemini بعد
+      if (questions.length === 0) {
+        showToast('⚠️ بنك Firebase فارغ حالياً! أدخل مفتاح Google AI (Gemini) واضغط حفظ لتوليد الأسئلة وتخزينها تلقائياً.', 'error', 5500);
+        return;
+      }
+
+      if (questions.length < s.questionCount) {
+        showToast(`ℹ️ تم تحميل ${questions.length} سؤال متاح من Firebase لهذه الجولة`, 'info', 3500);
+      }
+
+      const nextUsed = [...usedQuestions, ...questions.map(q => q.q)].slice(-150);
       const scores = {};
       const lifelines = {};
       currentRoom.players.forEach(p => {
@@ -2044,7 +1981,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
           statusEl.textContent = '✓ محفوظ ومفعّل';
           statusEl.className = 'text-[10px] font-black text-emerald-300';
         } else {
-          statusEl.textContent = 'غير محفوظ (يعمل بالبنك المدمج)';
+          statusEl.textContent = 'غير محفوظ (يعتمد على بنك Firebase فقط)';
           statusEl.className = 'text-[10px] font-bold text-white/60';
         }
       }
@@ -2063,13 +2000,13 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         safeSetStorage(LS_GEMINI_KEY, '');
         safeSetStorage(LS_USE_AI, 'false');
         refreshGeminiKeyUI();
-        showToast('تم مسح المفتاح — ستعمل اللعبة ببنك الأسئلة المدمج');
+        showToast('تم مسح المفتاح — ستعمل اللعبة من بنك Firebase فقط');
         return;
       }
       safeSetStorage(LS_GEMINI_KEY, val);
       safeSetStorage(LS_USE_AI, 'true');
       refreshGeminiKeyUI();
-      showToast('✨ تم حفظ مفتاح الذكاء الاصطناعي بأمان على هاتفك!');
+      showToast('✨ تم حفظ مفتاح Gemini بنجاح على هاتفك!');
     });
 
     document.getElementById('toggleUseAi').addEventListener('change', (e) => {
@@ -2125,6 +2062,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
 
       document.getElementById('floatingRoomCode').textContent = activeRoomCode;
       refreshGeminiKeyUI();
+      updateFirebaseBankCountUI();
       subscribeToRoom(activeRoomCode);
       requestWakeLock();
     });
