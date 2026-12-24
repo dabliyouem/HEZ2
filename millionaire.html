@@ -134,6 +134,44 @@
       animation: pulseGlow 1.5s infinite ease-in-out;
     }
 
+    /* وميض أخضر للاعب الذي أجاب بشكل صحيح */
+    @keyframes flashGreenSeat {
+      0%, 100% {
+        background-color: rgba(21, 128, 61, 0.85);
+        border-color: #4ade80;
+        box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.75), 0 0 28px rgba(34, 197, 94, 0.85);
+        transform: scale(1.06);
+      }
+      50% {
+        background-color: rgba(22, 163, 74, 0.35);
+        border-color: #bbf7d0;
+        box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.3), 0 0 10px rgba(34, 197, 94, 0.4);
+        transform: scale(1.01);
+      }
+    }
+    .seat-flash-correct {
+      animation: flashGreenSeat 0.65s infinite ease-in-out !important;
+    }
+
+    /* وميض أحمر للاعب الذي أجاب بشكل خاطئ */
+    @keyframes flashRedSeat {
+      0%, 100% {
+        background-color: rgba(185, 28, 28, 0.85);
+        border-color: #f87171;
+        box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.75), 0 0 28px rgba(239, 68, 68, 0.85);
+        transform: scale(1.03);
+      }
+      50% {
+        background-color: rgba(220, 38, 38, 0.3);
+        border-color: #fecaca;
+        box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.3), 0 0 10px rgba(239, 68, 68, 0.35);
+        transform: scale(0.99);
+      }
+    }
+    .seat-flash-wrong {
+      animation: flashRedSeat 0.65s infinite ease-in-out !important;
+    }
+
     .players-scroll::-webkit-scrollbar { height: 6px; }
     .players-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); border-radius: 99px; }
     .players-scroll::-webkit-scrollbar-thumb { background: rgba(245, 197, 66, 0.45); border-radius: 99px; }
@@ -309,10 +347,12 @@
             <!-- Question Count -->
             <div class="flex items-center justify-between bg-black/30 px-3 py-2 rounded-xl border border-white/10">
               <span class="font-bold text-white/90">عدد الأسئلة:</span>
-              <div class="flex gap-1.5">
-                <button data-set="qcount" data-val="8" class="cfg-btn px-3 py-1 rounded-lg font-bold">8</button>
-                <button data-set="qcount" data-val="12" class="cfg-btn px-3 py-1 rounded-lg font-bold">12</button>
-                <button data-set="qcount" data-val="15" class="cfg-btn px-3 py-1 rounded-lg font-bold">15</button>
+              <div class="flex gap-1">
+                <button data-set="qcount" data-val="8" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">8</button>
+                <button data-set="qcount" data-val="12" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">12</button>
+                <button data-set="qcount" data-val="15" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">15</button>
+                <button data-set="qcount" data-val="25" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">25</button>
+                <button data-set="qcount" data-val="100" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">100</button>
               </div>
             </div>
 
@@ -372,6 +412,11 @@
                   <span>📦 الأسئلة المحفوظة في Firebase:</span>
                   <span id="firebaseBankCountBadge" class="text-amber-300 font-black">جاري الفحص...</span>
                 </div>
+
+                <!-- زر تعبئة 100 سؤال دفعة واحدة في Firebase -->
+                <button id="btnGenerate100Ai" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600/85 hover:bg-emerald-500 border border-emerald-300/50 text-white font-black text-xs shadow transition active:scale-95">
+                  ⚡ توليد 100 سؤال الآن وحفظها في Firebase
+                </button>
               </div>
             </div>
           </div>
@@ -1069,6 +1114,104 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       return cleaned.slice(0, count);
     }
 
+    // توليد عدد كبير من الأسئلة (حتى 100 سؤال) عبر دفعات من 25 سؤالاً لضمان الاستقرار ومنع التكرار
+    async function generateBatchedQuestionsWithGemini(apiKey, category, customTopic, totalCount, excludeQuestions = [], onProgress = null, autoSaveToFirebase = true) {
+      const BATCH_SIZE = 25;
+      const collected = [];
+      const seenKeys = new Set((excludeQuestions || []).map(normalizeQuestionKey));
+      const maxAttempts = Math.ceil(totalCount / BATCH_SIZE) + 2;
+      let attempts = 0;
+
+      while (collected.length < totalCount && attempts < maxAttempts) {
+        attempts++;
+        const remaining = totalCount - collected.length;
+        const batchTarget = Math.min(BATCH_SIZE, remaining);
+
+        if (onProgress) onProgress(collected.length, totalCount, attempts);
+
+        const batch = await generateQuestionsWithGemini(
+          apiKey,
+          category,
+          customTopic,
+          batchTarget,
+          [...excludeQuestions, ...collected.map(q => q.q)]
+        );
+
+        const freshBatch = [];
+        for (const item of batch) {
+          const key = normalizeQuestionKey(item.q);
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            collected.push(item);
+            freshBatch.push(item);
+          }
+        }
+
+        if (autoSaveToFirebase && freshBatch.length > 0) {
+          await saveQuestionsToFirebaseBank(freshBatch);
+        }
+
+        if (onProgress) onProgress(collected.length, totalCount, attempts);
+      }
+
+      return collected.slice(0, totalCount);
+    }
+
+    async function hostBulkGenerate100Questions() {
+      if (isGeneratingAi) return;
+      const keyFromInput = (document.getElementById('inputGeminiKey')?.value || '').trim();
+      const apiKey = (keyFromInput || safeGetStorage(LS_GEMINI_KEY) || '').trim();
+      if (apiKey.length < 10) {
+        setGeminiDiag('⚠️ الرجاء إدخال مفتاح Google AI أولاً لتوليد 100 سؤال.', 'error');
+        return;
+      }
+      if (keyFromInput.length > 10 && keyFromInput !== safeGetStorage(LS_GEMINI_KEY)) {
+        safeSetStorage(LS_GEMINI_KEY, keyFromInput);
+        safeSetStorage(LS_USE_AI, 'true');
+        refreshGeminiKeyUI();
+      }
+
+      const btn100 = document.getElementById('btnGenerate100Ai');
+      const startBtn = document.getElementById('btnStartMillionaire');
+      const prevTxt = btn100 ? btn100.textContent : '';
+      const category = currentRoom?.settings?.category || 'all';
+      const customTopic = (document.getElementById('inputCustomTopic')?.value || '').trim();
+
+      isGeneratingAi = true;
+      if (btn100) { btn100.disabled = true; btn100.textContent = '⏳ جاري توليد 0 / 100 سؤال...'; }
+      if (startBtn) startBtn.disabled = true;
+
+      try {
+        const existingBank = await fetchFirebaseAiBank();
+        const existingTitles = existingBank.map(q => q.q);
+        setGeminiDiag('⚡ جاري توليد 100 سؤال على 4 دفعات وحفظها في Firebase...', 'info');
+
+        const generated = await generateBatchedQuestionsWithGemini(
+          apiKey,
+          category,
+          customTopic,
+          100,
+          existingTitles,
+          (done, total) => {
+            if (btn100) btn100.textContent = `⏳ جاري التوليد والحفظ: ${done} / ${total} سؤال...`;
+            setGeminiDiag(`⚡ تم توليد وحفظ ${done} من أصل ${total} سؤال في Firebase...`, 'info');
+          },
+          true
+        );
+
+        setGeminiDiag(`✅ ممتاز! تم توليد وحفظ ${generated.length} سؤال جديد في قاعدة بيانات Firebase!`, 'ok');
+        showToast(`✅ تمت إضافة ${generated.length} سؤال جديد إلى Firebase!`);
+        updateFirebaseBankCountUI();
+      } catch (err) {
+        console.error('Bulk 100 generation error:', err);
+        setGeminiDiag(`❌ توقف التوليد: ${err?.message || 'خطأ غير معروف'} (تم حفظ الدفعات السابقة في Firebase)`, 'error');
+      } finally {
+        isGeneratingAi = false;
+        if (btn100) { btn100.disabled = false; btn100.textContent = prevTxt; }
+        if (startBtn) startBtn.disabled = false;
+      }
+    }
+
     async function testGeminiApiKey() {
       const inputEl = document.getElementById('inputGeminiKey');
       const key = (inputEl?.value || safeGetStorage(LS_GEMINI_KEY) || '').trim();
@@ -1253,28 +1396,28 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       const keyFromInput = (document.getElementById('inputGeminiKey')?.value || '').trim();
       const apiKey = (keyFromInput || safeGetStorage(LS_GEMINI_KEY) || '').trim();
       if (keyFromInput.length > 10 && keyFromInput !== safeGetStorage(LS_GEMINI_KEY)) {
-        safeSetStorage(LS_GEMINI_KEY, keyFromInput);
-        safeSetStorage(LS_USE_AI, 'true');
-        refreshGeminiKeyUI();
-      }
-      const useAiEnabled = safeGetStorage(LS_USE_AI) !== 'false' && apiKey.length > 10;
-      const usedQuestions = Array.isArray(currentRoom.usedQuestions) ? [...currentRoom.usedQuestions] : [];
-
-      let questions = [];
-
-      // 1) توليد أسئلة جديدة وحصرية عبر Gemini AI وحفظها في Firebase
+      // 1) توليد أسئلة جديدة وحصرية عبر Gemini AI وحفظها في Firebase (بدفعات من 25 عند طلب عدد كبير)
       if (useAiEnabled) {
         isGeneratingAi = true;
-        if (startBtn) { startBtn.disabled = true; startBtn.textContent = '✨ جاري توليد أسئلة جديدة بـ Gemini...'; }
-        if (againBtn) { againBtn.disabled = true; againBtn.textContent = '✨ جاري توليد أسئلة جديدة بـ Gemini...'; }
-        setGeminiDiag('✨ جاري توليد الأسئلة عبر Gemini AI...', 'info');
+        if (startBtn) { startBtn.disabled = true; startBtn.textContent = `✨ جاري توليد 0 / ${s.questionCount} سؤال...`; }
+        if (againBtn) { againBtn.disabled = true; againBtn.textContent = `✨ جاري توليد 0 / ${s.questionCount} سؤال...`; }
+        setGeminiDiag(`✨ جاري توليد ${s.questionCount} سؤال عبر Gemini AI...`, 'info');
 
         try {
-          questions = await generateQuestionsWithGemini(apiKey, s.category, s.customTopic, s.questionCount, usedQuestions);
+          questions = await generateBatchedQuestionsWithGemini(
+            apiKey,
+            s.category,
+            s.customTopic,
+            s.questionCount,
+            usedQuestions,
+            (done, total) => {
+              if (startBtn) startBtn.textContent = `✨ جاري التوليد: ${done} / ${total} سؤال...`;
+              if (againBtn) againBtn.textContent = `✨ جاري التوليد: ${done} / ${total} سؤال...`;
+              setGeminiDiag(`✨ تم توليد ${done} من أصل ${total} سؤال عبر Gemini AI...`, 'info');
+            },
+            !s.customTopic
+          );
           setGeminiDiag(`✅ تم توليد ${questions.length} سؤال جديد بنجاح!`, 'ok');
-          if (!s.customTopic) {
-            await saveQuestionsToFirebaseBank(questions);
-          }
         } catch (err) {
           console.error('Gemini generation failed:', err);
           const errMsg = err?.message || 'خطأ غير معروف';
@@ -1850,23 +1993,37 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         const ans = room.answersMap[p.id];
         const hasAnswered = Boolean(ans);
         let statusTag = '';
-        if (room.status === 'reveal' && hasAnswered) {
-          statusTag = ans.choice === q.a
-            ? `<span class="text-[11px] font-black text-emerald-300">✓ صحيح</span>`
-            : `<span class="text-[11px] font-black text-red-400">✕ خطأ</span>`;
+        let revealSeatCls = '';
+        let nameColorCls = 'text-white';
+
+        if (room.status === 'reveal') {
+          const shouldJudge = room.settings.mode === 'group' || isHot;
+          if (shouldJudge) {
+            if (hasAnswered && ans.choice === q.a) {
+              statusTag = `<span class="text-[11px] font-black text-emerald-200">✓ صحيح</span>`;
+              revealSeatCls = 'seat-flash-correct';
+              nameColorCls = 'text-emerald-200';
+            } else {
+              statusTag = `<span class="text-[11px] font-black text-red-200">${hasAnswered ? '✕ خطأ' : '⏱️ لم يُجب'}</span>`;
+              revealSeatCls = 'seat-flash-wrong';
+              nameColorCls = 'text-red-200';
+            }
+          }
         } else if (hasAnswered) {
           statusTag = `<span class="text-[11px] font-black text-amber-300">🔒 أجاب</span>`;
         } else if (room.status === 'poll' && !isHot && room.pollVotesMap[p.id] !== undefined) {
           statusTag = `<span class="text-[11px] font-black text-sky-300">👥 صوّت</span>`;
         }
 
+        const baseSeatCls = revealSeatCls
+          ? revealSeatCls
+          : (isHot ? 'bg-indigo-950/95 border-amber-400 hotseat-glow scale-105' : 'bg-black/40 border-white/15');
+
         return `
-          <div class="min-w-[144px] rounded-2xl px-3.5 py-2.5 border-2 flex flex-col items-center gap-1 transition-all ${
-            isHot ? 'bg-indigo-950/95 border-amber-400 hotseat-glow scale-105' : 'bg-black/40 border-white/15'
-          }">
+          <div class="min-w-[144px] rounded-2xl px-3.5 py-2.5 border-2 flex flex-col items-center gap-1 transition-all ${baseSeatCls}">
             <div class="flex items-center gap-1.5 max-w-full">
               <span class="text-xl">${p.avatar}</span>
-              <span class="font-extrabold text-sm text-white truncate">${p.name}</span>
+              <span class="font-extrabold text-sm ${nameColorCls} truncate">${p.name}</span>
               ${p.id === room.hostId ? '<span class="text-xs">👑</span>' : ''}
             </div>
             <div class="flex items-center gap-2 text-xs font-black">
@@ -2119,7 +2276,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
     document.getElementById('btnPlayAgain').addEventListener('click', hostStartGame);
     document.getElementById('btnHostNextQuestion').addEventListener('click', advanceToNextQuestion);
     document.getElementById('btnTestGeminiKey').addEventListener('click', testGeminiApiKey);
-
+    document.getElementById('btnGenerate100Ai').addEventListener('click', hostBulkGenerate100Questions);
     function refreshGeminiKeyUI() {
       const savedKey = (safeGetStorage(LS_GEMINI_KEY) || '').trim();
       const useAiPref = safeGetStorage(LS_USE_AI) !== 'false';
