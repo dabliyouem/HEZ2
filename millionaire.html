@@ -1396,6 +1396,15 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       const keyFromInput = (document.getElementById('inputGeminiKey')?.value || '').trim();
       const apiKey = (keyFromInput || safeGetStorage(LS_GEMINI_KEY) || '').trim();
       if (keyFromInput.length > 10 && keyFromInput !== safeGetStorage(LS_GEMINI_KEY)) {
+        safeSetStorage(LS_GEMINI_KEY, keyFromInput);
+        safeSetStorage(LS_USE_AI, 'true');
+        refreshGeminiKeyUI();
+      }
+
+      const useAiEnabled = apiKey.length > 10 && safeGetStorage(LS_USE_AI) !== 'false';
+      const usedQuestions = Array.isArray(currentRoom.usedQuestions) ? currentRoom.usedQuestions : [];
+      let questions = [];
+
       // 1) توليد أسئلة جديدة وحصرية عبر Gemini AI وحفظها في Firebase (بدفعات من 25 عند طلب عدد كبير)
       if (useAiEnabled) {
         isGeneratingAi = true;
