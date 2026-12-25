@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>هز 2 — الكارطة المغربية</title>
+  <title>هز 2 — منصة دابليو للترفيه العائلي</title>
 
   <!-- Google Fonts: Cairo & Tajawal -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,7 +19,7 @@
 
   <style>
     :root {
-      --table-green: #156534;
+      --studio-bg: #07112e;
       --gold: #f5c542;
       --card-stock: #fdfaf0;
     }
@@ -31,7 +31,7 @@
 
     body {
       font-family: 'Cairo', 'Tajawal', sans-serif;
-      background-color: var(--table-green);
+      background: radial-gradient(circle at 50% 20%, #132c6e 0%, #091538 58%, #04091a 100%);
       color: #f8fafc;
       min-height: 100vh;
       margin: 0;
@@ -40,17 +40,18 @@
     }
 
     .glass-panel {
-      background: rgba(9, 46, 24, 0.82);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 20, 54, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(245, 197, 66, 0.35);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
     }
 
     .gold-btn {
-      background: linear-gradient(135deg, #f7d358 0%, #d49b1a 100%);
-      color: #141414;
-      font-weight: 800;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      background: linear-gradient(135deg, #f9dc6d 0%, #d49b1a 100%);
+      color: #0b1020;
+      font-weight: 900;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
       transition: transform 0.15s ease, filter 0.15s ease;
     }
     .gold-btn:hover:not(:disabled) {
@@ -66,16 +67,16 @@
     }
 
     .emerald-btn {
-      background: #0d4a25;
-      border: 1px solid rgba(245, 197, 66, 0.45);
+      background: linear-gradient(180deg, #16327a 0%, #0b1c4a 100%);
+      border: 1.5px solid rgba(245, 197, 66, 0.55);
       color: #fff;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      transition: transform 0.15s ease, background 0.15s ease;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
     .emerald-btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      background: #105a2e;
+      filter: brightness(1.12);
     }
     .emerald-btn:disabled {
       opacity: 0.45;
@@ -156,7 +157,7 @@
     .active-player-seat {
       transform: translateY(-14px) scale(1.06);
       border-color: #f5c542 !important;
-      background: rgba(12, 62, 32, 0.96) !important;
+      background: rgba(19, 43, 107, 0.96) !important;
       animation: activeSeatGlow 1.5s infinite ease-in-out;
       z-index: 10;
     }
@@ -200,7 +201,7 @@
 
     /* ================= PRO MOBILE PHONE UI STYLES ================= */
     .pro-mobile-felt {
-      background: radial-gradient(circle at 50% 35%, #165f33 0%, #0d4222 65%, #072914 100%);
+      background: radial-gradient(circle at 50% 25%, #132c6e 0%, #091538 60%, #04091a 100%);
     }
 
     .pro-hand-carousel {
@@ -270,9 +271,9 @@
     <!-- ================= VIEW 1: TV TABLE — HEZ 2 SETUP WAITING ================= -->
     <section id="viewTableSetup" class="hidden w-full min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-20 pb-6">
       <div class="flex-1 flex flex-col items-center justify-center gap-6 max-w-4xl mx-auto w-full text-center">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/25 border border-amber-300/40 text-amber-300 text-sm font-extrabold">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-sm font-extrabold">
           <span>🃏</span>
-          <span>لعبة هز 2 — الكارطة المغربية</span>
+          <span>لعبة هز 2 — منصة دابليو للترفيه العائلي</span>
         </div>
 
         <h1 class="text-3xl sm:text-5xl font-black text-white drop-shadow">
@@ -525,9 +526,9 @@
         <div id="playerKartaBar" class="hidden z-20 flex items-center justify-center gap-2 pt-1.5 shrink-0"></div>
 
         <!-- 2. LARGE CENTER TABLE CARD AREA -->
-        <div class="flex-1 flex flex-col items-center justify-center relative min-h-0 py-1">
+        <div class="flex-1 flex flex-col items-center justify-center relative min-h-0 py-1 gap-2">
           <!-- Pulsing +2 Penalty Stack Badge -->
-          <div id="proPenaltyBadge" class="hidden mb-2 px-4 py-1 rounded-full bg-red-600 text-white font-black text-sm shadow-xl border-2 border-red-300 animate-bounce">
+          <div id="proPenaltyBadge" class="hidden px-4 py-1 rounded-full bg-red-600 text-white font-black text-sm shadow-xl border-2 border-red-300 animate-bounce">
             ⚠️ عقوبة هز +2!
           </div>
 
@@ -546,6 +547,32 @@
                 <span>🃏</span>
                 <span id="proDeckCountPill">40</span>
               </div>
+            </div>
+          </div>
+
+          <!-- ON-TABLE NON-BLOCKING SUIT PICKER BAR FOR CARD 7 -->
+          <div id="proInlineSuitPicker" class="hidden w-full max-w-sm glass-panel rounded-2xl p-2 border-2 border-amber-400 shadow-2xl">
+            <div class="flex items-center justify-between px-1.5 mb-1.5">
+              <span class="text-[11px] font-black text-amber-300">🎨 اختر اللون الجديد على الطاولة (7):</span>
+              <button id="btnCancelSuitPick" type="button" class="text-[11px] px-2 py-0.5 rounded-lg bg-red-500/25 border border-red-400/50 text-red-200 font-bold">إلغاء ✕</button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-suit="oros" class="suit-choice-btn py-2 px-1 rounded-xl bg-black/40 hover:bg-amber-500/30 border border-amber-400/50 flex flex-col items-center gap-1 transition active:scale-95">
+                <div class="w-7 h-7" id="pickIconOros"></div>
+                <span class="text-[10px] font-black text-amber-300">الذهب</span>
+              </button>
+              <button data-suit="copas" class="suit-choice-btn py-2 px-1 rounded-xl bg-black/40 hover:bg-red-500/30 border border-red-400/50 flex flex-col items-center gap-1 transition active:scale-95">
+                <div class="w-7 h-7" id="pickIconCopas"></div>
+                <span class="text-[10px] font-black text-red-300">الكؤوس</span>
+              </button>
+              <button data-suit="espadas" class="suit-choice-btn py-2 px-1 rounded-xl bg-black/40 hover:bg-sky-500/30 border border-sky-400/50 flex flex-col items-center gap-1 transition active:scale-95">
+                <div class="w-7 h-7" id="pickIconEspadas"></div>
+                <span class="text-[10px] font-black text-sky-300">السيوف</span>
+              </button>
+              <button data-suit="bastos" class="suit-choice-btn py-2 px-1 rounded-xl bg-black/40 hover:bg-emerald-500/30 border border-emerald-400/50 flex flex-col items-center gap-1 transition active:scale-95">
+                <div class="w-7 h-7" id="pickIconBastos"></div>
+                <span class="text-[10px] font-black text-emerald-300">الهراوات</span>
+              </button>
             </div>
           </div>
         </div>
@@ -581,32 +608,6 @@
     </section>
 
   </main>
-
-  <!-- ================= MODAL: SUIT PICKER (FOR CARD 7) ================= -->
-  <div id="suitPickerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl p-6 w-full max-w-sm text-center space-y-4 border-2 border-amber-400/60">
-      <h3 class="text-xl font-black text-amber-300">اختر اللون الجديد (7)</h3>
-      <p class="text-xs text-white/80">سيُطلب من اللاعب التالي اللعب بهذا اللون</p>
-      <div class="grid grid-cols-2 gap-3">
-        <button data-suit="oros" class="suit-choice-btn p-4 rounded-2xl bg-black/35 hover:bg-amber-500/25 border border-amber-400/40 flex flex-col items-center gap-2 transition">
-          <div class="w-11 h-11" id="pickIconOros"></div>
-          <span class="font-extrabold text-amber-300">الذهب</span>
-        </button>
-        <button data-suit="copas" class="suit-choice-btn p-4 rounded-2xl bg-black/35 hover:bg-red-500/25 border border-red-400/40 flex flex-col items-center gap-2 transition">
-          <div class="w-11 h-11" id="pickIconCopas"></div>
-          <span class="font-extrabold text-red-300">الكؤوس</span>
-        </button>
-        <button data-suit="espadas" class="suit-choice-btn p-4 rounded-2xl bg-black/35 hover:bg-sky-500/25 border border-sky-400/40 flex flex-col items-center gap-2 transition">
-          <div class="w-11 h-11" id="pickIconEspadas"></div>
-          <span class="font-extrabold text-sky-300">السيوف</span>
-        </button>
-        <button data-suit="bastos" class="suit-choice-btn p-4 rounded-2xl bg-black/35 hover:bg-emerald-500/25 border border-emerald-400/40 flex flex-col items-center gap-2 transition">
-          <div class="w-11 h-11" id="pickIconBastos"></div>
-          <span class="font-extrabold text-emerald-300">الهراوات</span>
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- ================= MODAL: FINAL RANKING & TOURNAMENT LEADERBOARD ================= -->
   <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
@@ -1997,6 +1998,8 @@
         } catch (e) {}
       } else if (!isMyTurn) {
         selectedComboCardIds = [];
+        pendingWildCardIds = null;
+        document.getElementById('proInlineSuitPicker').classList.add('hidden');
       }
 
       selectedComboCardIds = selectedComboCardIds.filter(id => me.hand.some(c => c.id === id));
@@ -2126,9 +2129,11 @@
     function triggerPlayOrSuitModal(playerId, cardIds, rank) {
       if (rank === 7) {
         pendingWildCardIds = cardIds;
-        document.getElementById('suitPickerModal').classList.remove('hidden');
+        document.getElementById('proInlineSuitPicker').classList.remove('hidden');
+        showToast('🎨 اختر اللون الجديد من الخيارات فوق أوراقك');
       } else {
         selectedComboCardIds = [];
+        document.getElementById('proInlineSuitPicker').classList.add('hidden');
         executePlayCards(playerId, cardIds);
       }
     }
@@ -2252,13 +2257,21 @@
     document.querySelectorAll('.suit-choice-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const chosenSuit = btn.dataset.suit;
-        document.getElementById('suitPickerModal').classList.add('hidden');
+        document.getElementById('proInlineSuitPicker').classList.add('hidden');
         if (pendingWildCardIds && myPlayerId) {
           selectedComboCardIds = [];
           executePlayCards(myPlayerId, pendingWildCardIds, chosenSuit);
           pendingWildCardIds = null;
         }
       });
+    });
+
+    document.getElementById('btnCancelSuitPick').addEventListener('click', () => {
+      pendingWildCardIds = null;
+      selectedComboCardIds = [];
+      document.getElementById('proInlineSuitPicker').classList.add('hidden');
+      if (currentRoom) renderPlayerUI(currentRoom);
+    });
     });
 
     window.addEventListener('DOMContentLoaded', () => {
