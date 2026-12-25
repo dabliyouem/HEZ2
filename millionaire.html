@@ -486,6 +486,13 @@
               <span>✂️</span>
               <span>حذف إجابتين 50/50</span>
             </button>
+            <button id="btnLifelineAudience" class="navy-btn py-3 px-2 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm border-sky-400">
+              <span>👥</span>
+              <span>رأي الجمهور</span>
+            </button>
+          </div>
+        </div>
+
         <!-- HOST MANUAL REVEAL (FOR NO-TIMER MODE) -->
         <div id="mobHostRevealBar" class="hidden shrink-0 pt-2">
           <button id="btnHostRevealNow" class="navy-btn w-full py-3 rounded-2xl text-sm border-amber-400">
@@ -877,6 +884,311 @@
       } catch (e) {}
     }
 
+    function formatPrize(n) {
+      return Number(n || 0).toLocaleString('en-US');
+    }
+
+    function getTwoWrongIndices(correctIdx) {
+      const wrongs = [0, 1, 2, 3].filter(i => i !== correctIdx);
+      for (let i = wrongs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [wrongs[i], wrongs[j]] = [wrongs[j], wrongs[i]];
+      }
+      return wrongs.slice(0, 2);
+    }
+
+    function computeAudienceDistribution(room, requesterId) {
+      const counts = [0, 0, 0, 0];
+      let totalVotes = 0;
+      Object.entries(room.answersMap || {}).forEach(([pid, ans]) => {
+        if (pid === requesterId || !ans || typeof ans.choice !== 'number') return;
+        if (ans.choice >= 0 && ans.choice < 4) {
+          counts[ans.choice]++;
+          totalVotes++;
+        }
+      });
+      const pcts = counts.map(c => totalVotes > 0 ? Math.round((c / totalVotes) * 100) : 0);
+      return { pcts, totalVotes };
+    }
+
+    async function returnEveryoneToUnifiedLobby() {
+      if (!activeRoomCode) return;
+      try {
+        await getRoomRef(activeRoomCode).update({
+          activeGame: 'lobby',
+          'millionaire/status': 'setup',
+          lastActivity: Date.now()
+        });
+      } catch (e) {}
+    }
+
+    async function fetchFirebaseAiBank() {
+      if (!rtdb) return [];
+      try {
+        const snap = await rtdb.ref(AI_BANK_ROOT).once('value');
+        if (!snap.exists()) return [];
+        const raw = snap.val();
+        return Object.values(raw || {}).filter(
+          item => item && typeof item.q === 'string' && Array.isArray(item.opts) && item.opts.length === 4 && typeof item.a === 'number'
+        );
+      } catch (e) {
+        console.warn('Fetch Firebase AI bank error:', e);
+        return [];
+      }
+    }
+
+    async function updateFirebaseBankCountUI() {
+      const badge = document.getElementById('firebaseBankCountBadge');
+      if (!badge) return;
+      const bank = await fetchFirebaseAiBank();
+      badge.textContent = bank.length > 0 ? `${bank.length} سؤال جاهز` : 'فارغ (أدخل مفتاح Gemini)';
+    }
+
+    async function saveQuestionsToFirebaseBank(questions) {
+      if (!rtdb || !Array.isArray(questions) || questions.length === 0) return;
+      try {
+        const existing = await fetchFirebaseAiBank();
+        const existingSet = new Set(existing.map(item => normalizeQuestionKey(item.q)));
+        const updates = {};
+        let added = 0;
+        questions.forEach((item, idx) => {
+          const key = normalizeQuestionKey(item.q);
+          if (!key || existingSet.has(key)) return;
+          existingSet.add(key);
+          const id = `q_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
+          updates[id] = {
+            q: item.q,
+            opts: item.opts.slice(0, 4),
+            a: Number(item.a),
+            cat: item.cat || 'culture',
+            createdAt: Date.now()
+          };
+          added++;
+        });
+        if (added > 0) {
+          await rtdb.ref(AI_BANK_ROOT).update(updates);
+        }
+        updateFirebaseBankCountUI();
+      } catch (e) {
+        console.warn('Save Firebase AI bank error:', e);
+      }
+    }
+
+    function pickQuestionsFromFirebase(category, count, bank, usedList = []) {
+      const usedSet = new Set(usedList.map(normalizeQuestionKey));
+      let pool = category && category !== 'all' ? bank.filter(q => q.cat === category) : [...bank];
+      if (pool.length === 0) pool = [...bank];
+
+      const shuffle = (arr) => {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+
+      const fresh = shuffle(pool.filter(q => !usedSet.has(normalizeQuestionKey(q.q))));
+      const fallback = shuffle(pool.filter(q => usedSet.has(normalizeQuestionKey(q.q))));
+      return [...fresh, ...fallback].slice(0, count);
+    }
+
+    async function discoverActiveGeminiModels(apiKey) {
+      if (cachedWorkingGeminiModel) return [cachedWorkingGeminiModel];
+      const fallbackModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+          headers: { 'x-goog-api-key': apiKey }
+        });
+        if (!res.ok) return fallbackModels;
+        const data = await res.json();
+        const models = (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(name => /gemini/i.test(name) && !/embedding|imagen|veo|tts|audio|live/i.test(name));
+
+        const flashModels = models.filter(n => /flash/i.test(n)).reverse();
+        const combined = Array.from(new Set([...flashModels, ...models, ...fallbackModels]));
+        return combined.slice(0, 6);
+      } catch (e) {
+        return fallbackModels;
+      }
+    }
+
+    async function callGeminiSingleBatch(apiKey, topicDesc, count, excludeSample = []) {
+      const models = await discoverActiveGeminiModels(apiKey);
+      const excludeNote = excludeSample.length > 0
+        ? `تجنب تكرار هذه الأسئلة:\n- ${excludeSample.slice(-18).join('\n- ')}`
+        : '';
+
+      const prompt = `أنشئ ${count} سؤال ثقافي ترفيهي باللغة العربية الفصحى الواضحة لمسابقة عائلية.
+الموضوع: ${topicDesc}.
+${excludeNote}
+الشروط الصارمة:
+1. أرجع مصفوفة JSON صالحة فقط بدون أي نص خارجها وبدون علامات markdown.
+2. كل عنصر يحتوي على:
+   - "q": نص السؤال
+   - "opts": مصفوفة من 4 خيارات قصيرة وواضحة
+   - "a": رقم فهرس الإجابة الصحيحة (0 أو 1 أو 2 أو 3) موزعة بعشوائية بين 0 و 3
+   - "cat": أحد القيم التالية فقط ("religion" أو "culture" أو "science" أو "proverbs" أو "movies")
+3. تأكد من صحة المعلومات تماماً وتنوعها.`;
+
+      let lastErr = null;
+      for (const model of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.9,
+                responseMimeType: 'application/json'
+              }
+            })
+          });
+
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            const msg = errBody?.error?.message || `HTTP ${res.status}`;
+            lastErr = new Error(`HTTP ${res.status} (${model}): ${msg}`);
+            if (res.status === 401 || res.status === 403) throw lastErr;
+            continue;
+          }
+
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+          const startIdx = cleaned.indexOf('[');
+          const endIdx = cleaned.lastIndexOf(']');
+          const jsonStr = (startIdx !== -1 && endIdx !== -1) ? cleaned.slice(startIdx, endIdx + 1) : cleaned;
+          const parsed = JSON.parse(jsonStr);
+
+          if (!Array.isArray(parsed)) throw new Error('تنسيق الاستجابة ليس مصفوفة JSON');
+
+          const valid = parsed.filter(item =>
+            item &&
+            typeof item.q === 'string' &&
+            item.q.trim().length > 4 &&
+            Array.isArray(item.opts) &&
+            item.opts.length === 4 &&
+            typeof item.a === 'number' &&
+            item.a >= 0 && item.a <= 3
+          ).map(item => ({
+            q: item.q.trim(),
+            opts: item.opts.map(o => String(o).trim()),
+            a: Number(item.a),
+            cat: CATEGORY_LABELS[item.cat] ? item.cat : 'culture'
+          }));
+
+          if (valid.length === 0) throw new Error('لم يتم إرجاع أسئلة صالحة');
+          cachedWorkingGeminiModel = model;
+          return valid;
+        } catch (err) {
+          lastErr = err;
+          if (String(err.message || '').includes('HTTP 401') || String(err.message || '').includes('HTTP 403')) {
+            throw err;
+          }
+        }
+      }
+      throw lastErr || new Error('تعذر الاتصال بأي نموذج Gemini متاح');
+    }
+
+    async function generateBatchedQuestionsWithGemini(apiKey, category, customTopic, totalCount, usedQuestions = [], onProgress = null, saveToBank = true) {
+      const topicDesc = customTopic && customTopic.trim()
+        ? customTopic.trim()
+        : 'أسئلة متنوعة عشوائية تشمل الثقافة العامة، القرآن والدين، العلوم، الأمثال الشعبية المغربية، والأفلام';
+
+      const collected = [];
+      const seen = new Set(usedQuestions.map(normalizeQuestionKey));
+      const batchSize = 25;
+      let attempts = 0;
+
+      while (collected.length < totalCount && attempts < Math.ceil(totalCount / batchSize) + 2) {
+        attempts++;
+        const need = Math.min(batchSize, totalCount - collected.length);
+        const batch = await callGeminiSingleBatch(apiKey, topicDesc, need, Array.from(seen));
+        const fresh = [];
+        batch.forEach(item => {
+          const k = normalizeQuestionKey(item.q);
+          if (!seen.has(k)) {
+            seen.add(k);
+            collected.push(item);
+            fresh.push(item);
+          }
+        });
+        if (saveToBank && fresh.length > 0) {
+          await saveQuestionsToFirebaseBank(fresh);
+        }
+        if (onProgress) onProgress(Math.min(collected.length, totalCount), totalCount);
+      }
+      return collected.slice(0, totalCount);
+    }
+
+    async function testGeminiApiKey() {
+      const key = (document.getElementById('inputGeminiKey')?.value || safeGetStorage(LS_GEMINI_KEY) || '').trim();
+      if (!key) {
+        setGeminiDiag('⚠️ أدخل مفتاح Google AI أولاً', 'error');
+        return;
+      }
+      cachedWorkingGeminiModel = null;
+      setGeminiDiag('🔄 جاري فحص المفتاح واكتشاف أحدث نموذج متاح...', 'info');
+      try {
+        const qs = await callGeminiSingleBatch(key, 'ثقافة عامة', 1, []);
+        if (qs.length > 0) {
+          safeSetStorage(LS_GEMINI_KEY, key);
+          safeSetStorage(LS_USE_AI, 'true');
+          refreshGeminiKeyUI();
+          setGeminiDiag(`✅ المفتاح يعمل بنجاح! النموذج النشط: ${cachedWorkingGeminiModel}`, 'ok');
+        }
+      } catch (err) {
+        setGeminiDiag(`❌ فشل الاتصال: ${err?.message || 'خطأ غير معروف'}`, 'error');
+      }
+    }
+
+    async function hostBulkGenerate100Questions() {
+      if (isGeneratingAi) return;
+      const key = (document.getElementById('inputGeminiKey')?.value || safeGetStorage(LS_GEMINI_KEY) || '').trim();
+      if (!key) {
+        setGeminiDiag('⚠️ أدخل مفتاح Google AI أولاً لتوليد الأسئلة', 'error');
+        return;
+      }
+      const btn = document.getElementById('btnGenerate100Ai');
+      const prevTxt = btn.textContent;
+      isGeneratingAi = true;
+      btn.disabled = true;
+      setGeminiDiag('⚡ جاري توليد 100 سؤال جديد على 4 دفعات وحفظها في Firebase...', 'info');
+
+      try {
+        const existing = await fetchFirebaseAiBank();
+        const topic = (document.getElementById('inputCustomTopic')?.value || '').trim();
+        const generated = await generateBatchedQuestionsWithGemini(
+          key,
+          'all',
+          topic,
+          100,
+          existing.map(q => q.q),
+          (done, total) => {
+            btn.textContent = `⏳ جاري التوليد والحفظ: ${done} / ${total} سؤال...`;
+            setGeminiDiag(`⚡ تم توليد وحفظ ${done} من أصل ${total} سؤال في Firebase...`, 'info');
+          },
+          true
+        );
+        setGeminiDiag(`✅ تم بنجاح توليد وحفظ ${generated.length} سؤال جديد في Firebase!`, 'ok');
+        showToast(`✅ تمت إضافة ${generated.length} سؤال جديد إلى بنك Firebase!`, 'info', 4000);
+      } catch (err) {
+        setGeminiDiag(`❌ توقف التوليد: ${err?.message || 'خطأ غير معروف'}`, 'error');
+      } finally {
+        isGeneratingAi = false;
+        btn.disabled = false;
+        btn.textContent = prevTxt;
+      }
+    }
+
     async function initMillionaireNodeIfNeeded(raw) {
       if (hasInitNode || !activeRoomCode) return;
       if (raw && raw.millionaire) {
@@ -1114,65 +1426,16 @@
       if (currentRoom.answersMap[myPlayerId]) return;
 
       const now = Date.now();
-
-      if (currentRoom.settings.mode === 'group') {
-        await getRoomRef(activeRoomCode).update({
-          [`millionaire/lifelines/${myPlayerId}/audience`]: false,
-          [`millionaire/audienceUsedThisQ/${myPlayerId}`]: true,
-          'millionaire/soundEvent': { type: 'lifeline', timestamp: now },
-          lastActivity: now
-        });
-        playSound('lifeline');
-        showToast('👥 تم تفعيل رأي الجمهور من إجابات المتسابقين!');
-      } else {
-        const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
-        if (!hotPlayer || hotPlayer.id !== myPlayerId) return;
-
-        await getRoomRef(activeRoomCode).update({
-          [`millionaire/lifelines/${myPlayerId}/audience`]: false,
-          [`millionaire/audienceUsedThisQ/${myPlayerId}`]: true,
-          'millionaire/status': 'poll',
-          'millionaire/pollVotes': {},
-          'millionaire/pollDeadline': now + 10000,
-          'millionaire/soundEvent': { type: 'lifeline', timestamp: now },
-          lastActivity: now
-        });
-        playSound('lifeline');
-        showToast('👥 تم فتح التصويت لباقي المتسابقين (10 ثوانٍ)!');
-      }
+      await getRoomRef(activeRoomCode).update({
+        [`millionaire/lifelines/${myPlayerId}/audience`]: false,
+        [`millionaire/audienceUsedThisQ/${myPlayerId}`]: true,
+        'millionaire/soundEvent': { type: 'lifeline', timestamp: now },
+        lastActivity: now
+      });
+      playSound('lifeline');
+      showToast('👥 تم تفعيل رأي الجمهور من إجابات المتسابقين!');
     }
 
-    async function tvRevealCurrentQuestion() {
-      if (viewMode !== 'tv' || !currentRoom || currentRoom.status !== 'question') return;
-      const q = currentRoom.questions[currentRoom.currentIndex];
-      if (!q) return;
-
-      const scores = { ...currentRoom.scoresMap };
-      const now = Date.now();
-      let revealBanner = '';
-      let soundType = 'correct';
-
-      if (currentRoom.settings.mode === 'group') {
-        const totalMs = (currentRoom.settings.timePerQuestion || 20) * 1000;
-        let correctCount = 0;
-        currentRoom.players.forEach(p => {
-          const ans = currentRoom.answersMap[p.id];
-          if (ans && ans.choice === q.a) {
-            correctCount++;
-            const speedBonus = Math.round(((ans.remainMs || 0) / totalMs) * 500);
-            scores[p.id] = (scores[p.id] || 0) + 1000 + speedBonus;
-          }
-        });
-        revealBanner = correctCount > 0
-          ? `✅ الإجابة الصحيحة هي رقم (${q.a + 1})! أجاب عليها بشكل صحيح ${correctCount} ${correctCount === 1 ? 'متسابق' : 'متسابقين'}`
-          : `❌ لم يُجب أحد بشكل صحيح! الجواب الصحيح هو رقم (${q.a + 1})`;
-        soundType = correctCount > 0 ? 'correct' : 'wrong';
-      } else {
-        const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
-        const ans = hotPlayer ? currentRoom.answersMap[hotPlayer.id] : null;
-        const prize = PRIZE_LADDER[Math.min(currentRoom.hotSeatStep, PRIZE_LADDER.length - 1)];
-
-        if (ans && ans.choice === q.a && hotPlayer) {
     async function tvRevealCurrentQuestion(allowFromHost = false) {
       if (!allowFromHost && viewMode !== 'tv') return;
       if (!currentRoom || currentRoom.status !== 'question') return;
@@ -1251,24 +1514,25 @@
 
       if (room.status === 'question') {
         if (viewMode === 'tv') {
-          if (room.settings.mode === 'group') {
-            const allAnswered = room.players.length > 0 && room.players.every(p => Boolean(room.answersMap[p.id]));
-            if (allAnswered) {
-              autoAdvanceTimer = setTimeout(() => tvRevealCurrentQuestion(), 700);
-              return;
-            }
-          } else {
-            const hotPlayer = room.players[room.hotSeatPlayerIndex];
-            if (hotPlayer && room.answersMap[hotPlayer.id]) {
-              autoAdvanceTimer = setTimeout(() => tvRevealCurrentQuestion(), 900);
-              return;
-            }
+          const allAnswered = room.players.length > 0 && room.players.every(p => Boolean(room.answersMap[p.id]));
+          if (allAnswered) {
+            autoAdvanceTimer = setTimeout(() => tvRevealCurrentQuestion(), 700);
+            return;
           }
 
           const unansweredBots = room.players.filter(p => p.isBot && !room.answersMap[p.id]);
           const q = room.questions[room.currentIndex];
           if (q && unansweredBots.length > 0) {
-            const relevantBots = room.settings.mode === 'group'
+            botActionTimer = setTimeout(() => {
+              const bot = unansweredBots[0];
+              const isCorrect = Math.random() < 0.72;
+              const wrongs = [0, 1, 2, 3].filter(i => i !== q.a);
+              const choice = isCorrect ? q.a : wrongs[Math.floor(Math.random() * wrongs.length)];
+              submitPlayerAnswer(bot.id, choice);
+            }, 1800 + Math.floor(Math.random() * 1400));
+          }
+        }
+
         const qTimeSec = Number(room.settings.timePerQuestion || 0);
         if (qTimeSec <= 0 || !room.deadline) {
           if (viewMode === 'tv') {
@@ -1312,59 +1576,6 @@
         };
         tick();
         timerInterval = setInterval(tick, 250);
-      } else if (room.status === 'poll') {
-        if (viewMode === 'tv') {
-          const hotPlayer = room.players[room.hotSeatPlayerIndex];
-          const q = room.questions[room.currentIndex];
-          const unvotedBots = room.players.filter(p => p.isBot && p.id !== hotPlayer?.id && room.pollVotesMap[p.id] === undefined);
-          if (q && unvotedBots.length > 0) {
-            botActionTimer = setTimeout(() => {
-              unvotedBots.forEach(bot => {
-                const isCorrect = Math.random() < 0.78;
-                const wrongs = [0, 1, 2, 3].filter(i => i !== q.a && !room.hotSeatEliminated.includes(i));
-                const choice = isCorrect ? q.a : wrongs[Math.floor(Math.random() * wrongs.length)];
-                submitPlayerAnswer(bot.id, choice);
-              });
-            }, 1400);
-          }
-
-          const otherPlayers = room.players.filter(p => p.id !== hotPlayer?.id);
-          const allVoted = otherPlayers.length > 0 && otherPlayers.every(p => room.pollVotesMap[p.id] !== undefined);
-          if (allVoted) {
-            autoAdvanceTimer = setTimeout(async () => {
-              const now = Date.now();
-              await getRoomRef(activeRoomCode).update({
-                'millionaire/status': 'question',
-                'millionaire/deadline': now + (room.settings.timePerQuestion || 20) * 1000,
-                lastActivity: now
-              });
-            }, 1000);
-          }
-        }
-
-        const tickPoll = () => {
-          if (!currentRoom || currentRoom.status !== 'poll') return;
-          const remainMs = Math.max(0, currentRoom.pollDeadline - Date.now());
-          const remainSec = Math.ceil(remainMs / 1000);
-          if (viewMode === 'tv') {
-            document.getElementById('tvTimerText').textContent = `${remainSec}ث`;
-            document.getElementById('tvTimerBar').style.width = `${(remainMs / 10000) * 100}%`;
-            if (remainMs <= 0) {
-              clearInterval(timerInterval);
-              const now = Date.now();
-              getRoomRef(activeRoomCode).update({
-                'millionaire/status': 'question',
-                'millionaire/deadline': now + (currentRoom.settings.timePerQuestion || 20) * 1000,
-                lastActivity: now
-              });
-            }
-          } else {
-            const pill = document.getElementById('mobTimerPill');
-            if (pill) pill.textContent = `👥 ${remainSec}ث`;
-          }
-        };
-        tickPoll();
-        timerInterval = setInterval(tickPoll, 250);
       } else if (room.status === 'reveal') {
         if (viewMode === 'tv') {
           autoAdvanceTimer = setTimeout(() => {
