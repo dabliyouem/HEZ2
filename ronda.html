@@ -1260,11 +1260,29 @@
         cardsEatenCount: captured.length > 0 ? captured.length + 1 : 0,
         specialText: specialBanner || ''
       };
+
+      // فحص الوصول لنقاط الفوز
+      let winnerSide = scores.teamA >= target ? 'teamA' : (scores.teamB >= target ? 'teamB' : null);
+      if (winnerSide) {
+        await getRoomRef(activeRoomCode).update({
+          lastActivity: now,
+          'ronda/hands': hands,
+          'ronda/tableCards': tableCards,
+          'ronda/scores': scores,
+          'ronda/capturedCounts': capturedCounts,
+          'ronda/status': 'matchEnd',
+          'ronda/roundSummary': {
+            winnerSide,
+            cardsBonusA: 0,
+            cardsBonusB: 0,
+            capturedA: capturedCounts.teamA || 0,
+            capturedB: capturedCounts.teamB || 0,
             note: specialBanner || eventMsg
           },
           'ronda/lastEvent': `🏆 مبروك! انتهت المباراة بفوز ${getSideLabel(currentRoom.players, winnerSide)}`,
           'ronda/specialBanner': specialBanner,
           'ronda/lastAction': { type: 'win', timestamp: now },
+          'ronda/lastMoveAnim': lastMoveAnim,
           'ronda/lastMoveTimestamp': now
         });
         return;
@@ -1567,15 +1585,6 @@
 
         executePlayRondaCard(curPlayer.id, bestCard.id);
       }, 2200);
-    }
-          if (score > bestScore) {
-            bestScore = score;
-            bestCard = card;
-          }
-        });
-
-        executePlayRondaCard(curPlayer.id, bestCard.id);
-      }, 1150);
     }
 
     // ==========================================
