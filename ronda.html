@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>الروندة — الكارطة المغربية</title>
+  <title>الروندة — منصة دابليو للترفيه العائلي</title>
 
   <!-- Google Fonts: Cairo & Tajawal -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,7 +19,7 @@
 
   <style>
     :root {
-      --table-green: #156534;
+      --studio-bg: #07112e;
       --gold: #f5c542;
       --card-stock: #fdfaf0;
     }
@@ -31,7 +31,7 @@
 
     body {
       font-family: 'Cairo', 'Tajawal', sans-serif;
-      background-color: var(--table-green);
+      background: radial-gradient(circle at 50% 20%, #132c6e 0%, #091538 58%, #04091a 100%);
       color: #f8fafc;
       min-height: 100vh;
       margin: 0;
@@ -40,17 +40,18 @@
     }
 
     .glass-panel {
-      background: rgba(9, 46, 24, 0.82);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 20, 54, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(245, 197, 66, 0.35);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
     }
 
     .gold-btn {
-      background: linear-gradient(135deg, #f7d358 0%, #d49b1a 100%);
-      color: #141414;
-      font-weight: 800;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      background: linear-gradient(135deg, #f9dc6d 0%, #d49b1a 100%);
+      color: #0b1020;
+      font-weight: 900;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
       transition: transform 0.15s ease, filter 0.15s ease;
     }
     .gold-btn:hover:not(:disabled) {
@@ -66,16 +67,16 @@
     }
 
     .emerald-btn {
-      background: #0d4a25;
-      border: 1px solid rgba(245, 197, 66, 0.45);
+      background: linear-gradient(180deg, #16327a 0%, #0b1c4a 100%);
+      border: 1.5px solid rgba(245, 197, 66, 0.55);
       color: #fff;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      transition: transform 0.15s ease, background 0.15s ease;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
     .emerald-btn:hover:not(:disabled) {
       transform: translateY(-1px);
-      background: #105a2e;
+      filter: brightness(1.12);
     }
     .emerald-btn:disabled {
       opacity: 0.45;
@@ -160,7 +161,7 @@
     .active-player-seat {
       transform: translateY(-14px) scale(1.06);
       border-color: #f5c542 !important;
-      background: rgba(12, 62, 32, 0.96) !important;
+      background: rgba(19, 43, 107, 0.96) !important;
       animation: activeSeatGlow 1.5s infinite ease-in-out;
       z-index: 10;
     }
@@ -201,7 +202,47 @@
     }
 
     .pro-mobile-felt {
-      background: radial-gradient(circle at 50% 35%, #165f33 0%, #0d4222 65%, #072914 100%);
+      background: radial-gradient(circle at 50% 25%, #132c6e 0%, #091538 60%, #04091a 100%);
+    }
+
+    /* ================= RONDA MOTION GRAPHICS ================= */
+    .ronda-fly-card {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1), top 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), 0 0 0 3px #f5c542 !important;
+    }
+
+    @keyframes floatBadgeRise {
+      0% { transform: translate(-50%, 6px) scale(0.7); opacity: 0; }
+      22% { transform: translate(-50%, -16px) scale(1.15); opacity: 1; }
+      75% { transform: translate(-50%, -44px) scale(1.02); opacity: 1; }
+      100% { transform: translate(-50%, -70px) scale(0.92); opacity: 0; }
+    }
+    .ronda-float-badge {
+      position: fixed;
+      z-index: 70;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: floatBadgeRise 1.4s ease-out forwards;
+    }
+
+    @keyframes cardEatenBurst {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 197, 66, 0.9); }
+      50% { transform: scale(1.12); box-shadow: 0 0 0 8px rgba(52, 211, 153, 0.75); }
+      100% { transform: scale(0.72); opacity: 0.15; }
+    }
+    .card-eaten-flash {
+      animation: cardEatenBurst 0.46s ease-out forwards;
+    }
+
+    @keyframes scoreBoxPulse {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.12); box-shadow: 0 0 28px rgba(245, 197, 66, 0.9); }
+    }
+    .score-pop-glow {
+      animation: scoreBoxPulse 0.75s ease-out;
     }
 
     @keyframes turnScreenPulse {
@@ -245,14 +286,17 @@
   <!-- Global Toast Container -->
   <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[92%] max-w-md"></div>
 
+  <!-- Motion Graphics Overlay Layer (TV Animations) -->
+  <div id="tvMotionLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
   <main class="flex-1 w-full flex flex-col justify-center">
 
     <!-- ================= VIEW 1: TV TABLE — RONDA SETUP ================= -->
     <section id="viewTableSetup" class="hidden w-full min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-20 pb-6">
       <div class="flex-1 flex flex-col items-center justify-center gap-6 max-w-4xl mx-auto w-full text-center">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/25 border border-amber-300/40 text-amber-300 text-sm font-extrabold">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-sm font-extrabold">
           <span>👑</span>
-          <span>لعبة الروندة — الكارطة المغربية</span>
+          <span>لعبة الروندة — منصة دابليو للترفيه العائلي</span>
         </div>
 
         <h1 class="text-3xl sm:text-5xl font-black text-white drop-shadow">
@@ -819,6 +863,8 @@
     let lastPlayedTurnMarker = null;
     let lastActionTs = 0;
     let lastEmoteTs = 0;
+    let lastAnimId = 0;
+    let isTvAnimating = false;
     let isRedirecting = false;
     let hasInitNode = false;
 
@@ -911,17 +957,17 @@
       return members.map(m => `${m.avatar} ${m.name}`).join(' + ');
     }
 
-    // فحص الإعلانات (روندة = ورقتان متشابهتان +1، تريڭا = 3 أوراق متشابهة +5)
+    // فحص الإعلانات (روندة = ورقتان متشابهتان +1، تريڭا = 3 أوراق متشابهة +5) بدون كشف رقم الورقة للخصم
     function evaluateHandDeclaration(hand) {
       const counts = {};
       hand.forEach(c => { counts[c.rank] = (counts[c.rank] || 0) + 1; });
       for (const [rankStr, count] of Object.entries(counts)) {
         const rank = Number(rankStr);
-        if (count === 3) return { type: 'tringa', rank, points: 5, label: `تريڭا (${RANK_LABELS[rank]})` };
+        if (count === 3) return { type: 'tringa', rank, points: 5, label: 'تريڭا' };
       }
       for (const [rankStr, count] of Object.entries(counts)) {
         const rank = Number(rankStr);
-        if (count === 2) return { type: 'ronda', rank, points: 1, label: `روندة (${RANK_LABELS[rank]})` };
+        if (count === 2) return { type: 'ronda', rank, points: 1, label: 'روندة' };
       }
       return null;
     }
@@ -1006,6 +1052,7 @@
         specialBanner: r.specialBanner || '',
         lastAction: r.lastAction || { type: 'none', timestamp: 0 },
         lastEmote: r.lastEmote || null,
+        lastMoveAnim: r.lastMoveAnim || null,
         lastMoveTimestamp: r.lastMoveTimestamp || 0
       };
     }
@@ -1142,6 +1189,7 @@
       const mySide = getSideKey(pIdx);
       const newHand = player.hand.filter(c => c.id !== cardId);
       let hands = { ...currentRoom.handsMap, [player.id]: newHand };
+      const prevTableCards = [...currentRoom.tableCards];
       let tableCards = [...currentRoom.tableCards];
       let deck = [...currentRoom.deck];
       let scores = { ...currentRoom.scores };
@@ -1151,6 +1199,7 @@
       let lastDroppedRank = null;
       let lastDroppedBySide = null;
       let estaStreak = 0;
+      let pointsEarnedThisMove = 0;
 
       const captured = computeCaptureCards(playedCard, tableCards);
       let eventMsg = '';
@@ -1170,6 +1219,7 @@
           estaStreak = (currentRoom.estaStreak || 0) + 1;
           const estaPts = estaStreak === 1 ? 1 : (estaStreak === 2 ? 5 : 10);
           scores[mySide] = (scores[mySide] || 0) + estaPts;
+          pointsEarnedThisMove += estaPts;
           specialBanner = estaStreak === 1 ? `💥 إستا! (+${estaPts}) لـ ${player.name}` : `🔥🔥 إستين مضاعفة! (+${estaPts}) لـ ${player.name}`;
           actionType = 'special';
         }
@@ -1179,6 +1229,7 @@
         const isVeryLastPlayOfRound = deck.length === 0 && totalCardsLeftInHands === 0;
         if (tableCards.length === 0 && !isVeryLastPlayOfRound) {
           scores[mySide] = (scores[mySide] || 0) + 1;
+          pointsEarnedThisMove += 1;
           specialBanner = specialBanner ? `${specialBanner} + ✨ ميسة (+1)!` : `✨ ميسة (طاولة خاوية)! (+1) لـ ${player.name}`;
           actionType = 'special';
         }
@@ -1197,22 +1248,18 @@
       const now = Date.now();
       const target = currentRoom.targetScore || 21;
 
-      // فحص هل وصل أحد الفريقين لنقاط الفوز فوراً
-      let winnerSide = scores.teamA >= target ? 'teamA' : (scores.teamB >= target ? 'teamB' : null);
-      if (winnerSide) {
-        await getRoomRef(activeRoomCode).update({
-          lastActivity: now,
-          'ronda/hands': hands,
-          'ronda/tableCards': tableCards,
-          'ronda/scores': scores,
-          'ronda/capturedCounts': capturedCounts,
-          'ronda/status': 'matchEnd',
-          'ronda/roundSummary': {
-            winnerSide,
-            cardsBonusA: 0,
-            cardsBonusB: 0,
-            capturedA: capturedCounts.teamA || 0,
-            capturedB: capturedCounts.teamB || 0,
+      const lastMoveAnim = {
+        id: now,
+        playerId: player.id,
+        playerName: player.name,
+        side: mySide,
+        playedCard,
+        capturedCards: captured,
+        prevTableCards,
+        pointsEarned: pointsEarnedThisMove,
+        cardsEatenCount: captured.length > 0 ? captured.length + 1 : 0,
+        specialText: specialBanner || ''
+      };
             note: specialBanner || eventMsg
           },
           'ronda/lastEvent': `🏆 مبروك! انتهت المباراة بفوز ${getSideLabel(currentRoom.players, winnerSide)}`,
@@ -1328,6 +1375,7 @@
         'ronda/lastEvent': eventMsg,
         'ronda/specialBanner': specialBanner,
         'ronda/lastAction': { type: actionType, timestamp: now },
+        'ronda/lastMoveAnim': lastMoveAnim,
         'ronda/lastMoveTimestamp': now
       });
     }
@@ -1342,16 +1390,162 @@
     }
 
     // ==========================================
-    // 7. BOT AI FOR RONDA
+    // 7. TV MOTION GRAPHICS ENGINE & BOT AI
     // ==========================================
+    function waitMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function spawnMotionBadge(x, y, text, colorCls = 'bg-amber-400 text-slate-950 border-white') {
+      const layer = document.getElementById('tvMotionLayer');
+      if (!layer) return;
+      const badge = document.createElement('div');
+      badge.className = `ronda-float-badge px-3.5 py-1 rounded-full font-black text-sm sm:text-base shadow-2xl border-2 ${colorCls}`;
+      badge.style.left = `${x}px`;
+      badge.style.top = `${y}px`;
+      badge.textContent = text;
+      layer.appendChild(badge);
+      setTimeout(() => badge.remove(), 1450);
+    }
+
+    async function flyPointsOrbToScoreboard(fromX, fromY, sideKey, pointsText) {
+      const layer = document.getElementById('tvMotionLayer');
+      const targetBox = document.getElementById(sideKey === 'teamA' ? 'tvScoreBoxTeamA' : 'tvScoreBoxTeamB');
+      if (!layer || !targetBox) return;
+
+      const tRect = targetBox.getBoundingClientRect();
+      const orb = document.createElement('div');
+      orb.className = 'fixed z-[75] pointer-events-none px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-base shadow-2xl border-2 border-white';
+      orb.style.left = `${fromX}px`;
+      orb.style.top = `${fromY}px`;
+      orb.style.transform = 'translate(-50%, -50%) scale(1.1)';
+      orb.style.transition = 'left 0.72s cubic-bezier(0.22, 1, 0.36, 1), top 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s ease, opacity 0.25s ease';
+      orb.textContent = pointsText;
+      layer.appendChild(orb);
+
+      await waitMs(40);
+      orb.style.left = `${tRect.left + tRect.width / 2}px`;
+      orb.style.top = `${tRect.top + tRect.height / 2}px`;
+      orb.style.transform = 'translate(-50%, -50%) scale(0.85)';
+
+      await waitMs(700);
+      orb.style.opacity = '0';
+      targetBox.classList.remove('score-pop-glow');
+      void targetBox.offsetWidth;
+      targetBox.classList.add('score-pop-glow');
+      setTimeout(() => orb.remove(), 260);
+    }
+
+    async function playTvRondaMotion(room, anim) {
+      if (viewMode !== 'tv' || !anim || !anim.playedCard) return;
+      const layer = document.getElementById('tvMotionLayer');
+      const tableArea = document.getElementById('tvTableCardsArea');
+      if (!layer || !tableArea) return;
+
+      isTvAnimating = true;
+      if (botTimer) clearTimeout(botTimer);
+
+      const capturedList = Array.isArray(anim.capturedCards) ? anim.capturedCards : [];
+      const prevCards = Array.isArray(anim.prevTableCards) ? anim.prevTableCards : [];
+
+      // عرض أوراق الطاولة السابقة مؤقتاً أثناء حركة الأكل المتتابع
+      if (capturedList.length > 0 && prevCards.length > 0) {
+        tableArea.innerHTML = prevCards.map(card => renderCardHTML(card, 'table-tv', '')).join('');
+      }
+
+      const seatEl = document.querySelector(`[data-seat-pid="${anim.playerId}"]`);
+      const seatRect = seatEl
+        ? seatEl.getBoundingClientRect()
+        : { left: window.innerWidth / 2 - 60, top: window.innerHeight - 130, width: 120, height: 80 };
+
+      const startX = seatRect.left + seatRect.width / 2 - 56;
+      const startY = seatRect.top - 40;
+
+      // إنشاء نسخة الورقة الطائرة
+      const wrap = document.createElement('div');
+      wrap.innerHTML = renderCardHTML(anim.playedCard, 'table-tv', 'ronda-fly-card');
+      const flyCard = wrap.firstElementChild;
+      flyCard.style.left = `${startX}px`;
+      flyCard.style.top = `${startY}px`;
+      flyCard.style.transform = 'scale(0.85) rotate(-6deg)';
+      layer.appendChild(flyCard);
+
+      await waitMs(60);
+
+      if (capturedList.length > 0) {
+        let lastX = window.innerWidth / 2;
+        let lastY = window.innerHeight / 2;
+
+        // 1) الورقة الملعوبة تتنقل وتأكل كل ورقة من الطاولة واحدة تلو الأخرى مع إظهار العداد
+        for (let i = 0; i < capturedList.length; i++) {
+          const targetCard = capturedList[i];
+          const targetEl = tableArea.querySelector(`[data-card-id="${targetCard.id}"]`);
+          if (targetEl) {
+            const rect = targetEl.getBoundingClientRect();
+            lastX = rect.left + rect.width / 2;
+            lastY = rect.top + rect.height / 2;
+
+            flyCard.style.left = `${rect.left}px`;
+            flyCard.style.top = `${rect.top - 12}px`;
+            flyCard.style.transform = `scale(1.08) rotate(${i % 2 === 0 ? 4 : -4}deg)`;
+
+            await waitMs(480);
+            targetEl.classList.add('card-eaten-flash');
+            playSound('capture');
+            spawnMotionBadge(lastX, rect.top, `+1 ورقة 🃏`, 'bg-emerald-400 text-slate-950 border-white');
+            await waitMs(280);
+          }
+        }
+
+        // 2) تصعد النقاط (إستا / ميسة) إلى جانب الفريق/اللاعب في لوحة النقاط العلوية
+        if (anim.pointsEarned > 0) {
+          flyPointsOrbToScoreboard(lastX, lastY, anim.side, `+${anim.pointsEarned} نقطة ⭐`);
+        }
+
+        // 3) تصعد الأوراق المأكولة نحو اسم اللاعب مع شارة المجموع بجانب اسمه
+        flyCard.style.left = `${startX}px`;
+        flyCard.style.top = `${seatRect.top - 18}px`;
+        flyCard.style.transform = 'scale(0.65) rotate(0deg)';
+        await waitMs(460);
+
+        spawnMotionBadge(
+          seatRect.left + seatRect.width / 2,
+          seatRect.top - 10,
+          `+${anim.cardsEatenCount} أوراق لـ ${anim.playerName} 🃏`,
+          'bg-amber-400 text-slate-950 border-white'
+        );
+
+        flyCard.style.opacity = '0';
+        await waitMs(320);
+      } else {
+        // حركة هادئة لرمي ورقة على الطاولة بدون أكل
+        const tRect = tableArea.getBoundingClientRect();
+        flyCard.style.left = `${tRect.left + tRect.width / 2 - 56}px`;
+        flyCard.style.top = `${tRect.top + tRect.height / 2 - 85}px`;
+        flyCard.style.transform = 'scale(1.03) rotate(0deg)';
+        await waitMs(520);
+        flyCard.style.opacity = '0';
+        await waitMs(220);
+      }
+
+      flyCard.remove();
+      isTvAnimating = false;
+
+      if (currentRoom) {
+        renderTableUI(currentRoom);
+        scheduleBotTurnIfNeeded(currentRoom);
+      }
+    }
+
     function scheduleBotTurnIfNeeded(room) {
       if (botTimer) clearTimeout(botTimer);
-      if (viewMode !== 'tv' || room.status !== 'playing') return;
+      if (viewMode !== 'tv' || room.status !== 'playing' || isTvAnimating) return;
       const curPlayer = room.players[room.currentTurnIndex];
       if (!curPlayer || !curPlayer.isBot || curPlayer.hand.length === 0) return;
 
+      // وتيرة أهدأ ومريحة (2.2 ثانية) ليتابع اللاعبون الطاولة بوضوح
       botTimer = setTimeout(() => {
-        // اختيار أفضل ورقة للبوت: أولوية للإستا ثم الميسة ثم أكبر عدد أوراق مأكولة
+        if (isTvAnimating) return;
         let bestCard = curPlayer.hand[0];
         let bestScore = -1;
 
@@ -1365,6 +1559,15 @@
           } else {
             score = 1;
           }
+          if (score > bestScore) {
+            bestScore = score;
+            bestCard = card;
+          }
+        });
+
+        executePlayRondaCard(curPlayer.id, bestCard.id);
+      }, 2200);
+    }
           if (score > bestScore) {
             bestScore = score;
             bestCard = card;
@@ -1419,8 +1622,17 @@
         }
 
         if (viewMode === 'tv') {
-          renderTableUI(currentRoom);
-          scheduleBotTurnIfNeeded(currentRoom);
+          const anim = currentRoom.lastMoveAnim;
+          const hasNewAnim = Boolean(prev && anim && anim.id && anim.id > lastAnimId);
+          if (hasNewAnim) {
+            lastAnimId = anim.id;
+            renderTableUI(currentRoom);
+            playTvRondaMotion(currentRoom, anim);
+          } else if (!isTvAnimating) {
+            if (anim && anim.id) lastAnimId = anim.id;
+            renderTableUI(currentRoom);
+            scheduleBotTurnIfNeeded(currentRoom);
+          }
         } else {
           renderPlayerUI(currentRoom);
         }
@@ -1471,13 +1683,13 @@
       const labelA = getSideLabel(room.players, 'teamA');
       const labelB = getSideLabel(room.players, 'teamB');
       document.getElementById('tvScoreboardStrip').innerHTML = `
-        <div class="flex items-center gap-3 px-4 py-1.5 rounded-2xl bg-black/35 border border-amber-400/50 shadow-lg">
+        <div id="tvScoreBoxTeamA" class="flex items-center gap-3 px-4 py-1.5 rounded-2xl bg-black/35 border border-amber-400/50 shadow-lg transition-all">
           <span class="text-xs sm:text-sm font-extrabold text-amber-200">${labelA}</span>
           <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-sm sm:text-base">${room.scores.teamA || 0}</span>
           <span class="text-[11px] text-white/75 font-bold">(🃏 ${room.capturedCounts.teamA || 0})</span>
         </div>
         <span class="text-sm font-black text-white/60">VS</span>
-        <div class="flex items-center gap-3 px-4 py-1.5 rounded-2xl bg-black/35 border border-sky-400/50 shadow-lg">
+        <div id="tvScoreBoxTeamB" class="flex items-center gap-3 px-4 py-1.5 rounded-2xl bg-black/35 border border-sky-400/50 shadow-lg transition-all">
           <span class="text-xs sm:text-sm font-extrabold text-sky-200">${labelB}</span>
           <span class="px-2.5 py-0.5 rounded-full bg-sky-400 text-slate-950 font-black text-sm sm:text-base">${room.scores.teamB || 0}</span>
           <span class="text-[11px] text-white/75 font-bold">(🃏 ${room.capturedCounts.teamB || 0})</span>
