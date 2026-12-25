@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>منصة الكارطة المغربية — غرفة الانتظار</title>
+  <title>منصة دابليو للترفيه العائلي — غرفة الانتظار</title>
 
   <!-- Google Fonts: Cairo & Tajawal -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,8 +22,82 @@
 
   <style>
     :root {
-      --table-green: #156534;
+      --studio-bg: #07112e;
       --gold: #f5c542;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #132c6e 0%, #091538 58%, #04091a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .mobile-felt-bg {
+      background: radial-gradient(circle at 50% 20%, #132c6e 0%, #091538 58%, #04091a 100%);
+    }
+
+    .glass-panel {
+      background: rgba(9, 20, 54, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(245, 197, 66, 0.35);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #f9dc6d 0%, #d49b1a 100%);
+      color: #0b1020;
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .gold-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .gold-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .gold-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .emerald-btn {
+      background: linear-gradient(180deg, #16327a 0%, #0b1c4a 100%);
+      border: 1.5px solid rgba(245, 197, 66, 0.55);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .emerald-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.12);
+    }
+    .emerald-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .game-card-active {
+      background: linear-gradient(145deg, rgba(24, 56, 138, 0.96) 0%, rgba(11, 27, 74, 0.98) 100%);
+      border: 2px solid #f5c542;
+      box-shadow: 0 10px 26px rgba(245, 197, 66, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .game-card-soon {
+      background: rgba(9, 21, 58, 0.72);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      opacity: 0.78;
     }
 
     * {
@@ -148,102 +222,108 @@
   <section id="viewTvTable" class="hidden w-full min-h-screen flex flex-col justify-between px-4 sm:px-8 pt-16 pb-6">
 
     <!-- Center Content -->
-    <div class="flex-1 flex flex-col items-center justify-center gap-6 max-w-5xl mx-auto w-full text-center">
+    <div class="flex-1 flex flex-col items-center justify-center gap-6 max-w-6xl mx-auto w-full text-center">
 
       <!-- Title & Subtitle -->
       <div class="space-y-1.5">
-        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-black/25 border border-amber-300/35 text-amber-300 text-xs sm:text-sm font-extrabold">
-          <span>🃏</span>
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/15 border border-amber-300/45 text-amber-300 text-xs sm:text-sm font-extrabold">
+          <span>✨</span>
           <span>غرفة الانتظار الموحدة</span>
         </div>
         <h1 class="text-3xl sm:text-5xl font-black text-white drop-shadow">
-          منصة الكارطة المغربية
+          منصة دابليو للترفيه العائلي
         </h1>
-        <p class="text-sm sm:text-lg text-white/85 font-semibold">
-          امسح الكود بهاتفك للانضمام إلى الطاولة
+        <p class="text-sm sm:text-lg text-blue-200/90 font-semibold">
+          امسح الكود بهاتفك للانضمام إلى الطاولة واختيار لعبتك المفضلة
         </p>
       </div>
 
-      <!-- Main QR Card + Available Games Preview -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-center gap-6 lg:gap-10 shadow-2xl w-full max-w-4xl">
+      <!-- Independent 2-Column Layout: QR on RIGHT (first in RTL), Games List on LEFT (second in RTL) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-stretch">
 
-        <!-- Crisp White QR Card -->
-        <div class="bg-white rounded-3xl p-5 shadow-2xl flex flex-col items-center gap-3 shrink-0">
-          <div id="qrcode" class="p-1"></div>
-          <div class="w-full pt-2 border-t border-slate-200 text-center">
-            <div class="text-[11px] font-bold text-slate-500">رمز الغرفة</div>
-            <div id="tvQrRoomCode" class="text-4xl font-black tracking-[0.22em] text-emerald-900">----</div>
+        <!-- RIGHT SIDE: Independent QR Code Card -->
+        <div class="lg:col-span-4 glass-panel rounded-3xl p-6 flex flex-col items-center justify-center gap-4 shadow-2xl">
+          <div class="text-xs sm:text-sm font-black text-amber-300">📱 امسح الكود للانضمام</div>
+          <div class="bg-white rounded-3xl p-4 shadow-2xl flex flex-col items-center gap-3 w-fit">
+            <div id="qrcode" class="p-1"></div>
+            <div class="w-full pt-2 border-t border-slate-200 text-center">
+              <div class="text-[11px] font-bold text-slate-500">رمز الغرفة</div>
+              <div id="tvQrRoomCode" class="text-4xl font-black tracking-[0.22em] text-indigo-950">----</div>
+            </div>
+          </div>
+          <div class="text-xs text-blue-200/85 font-bold">
+            اللاعبون المتصلون: <span id="tvPlayerCountText" class="text-amber-300 font-black">0 / 8</span>
           </div>
         </div>
 
-        <!-- Right Side: Available Games & Leader Status -->
-        <div class="flex-1 flex flex-col items-center lg:items-start text-center lg:text-right gap-4 w-full">
+        <!-- LEFT SIDE: Independent Games List Panel -->
+        <div class="lg:col-span-8 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-5 text-right shadow-2xl">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm sm:text-base font-black text-amber-300">🎮 قائمة الألعاب المتوفرة:</span>
+              <span class="text-xs text-blue-200/80 font-bold">يختارها قائد الغرفة من هاتفه</span>
+            </div>
 
-          <div class="w-full space-y-2">
-            <div class="text-xs font-extrabold text-amber-300">الألعاب المتوفرة على الطاولة:</div>
-            <div class="grid grid-cols-2 gap-2.5 w-full">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
               <!-- Hez 2 -->
-              <div class="rounded-2xl p-3 bg-emerald-900/70 border-2 border-amber-400 flex items-center justify-between gap-2 shadow-md">
-                <div class="flex items-center gap-2">
-                  <span class="text-2xl">🃏</span>
+              <div class="rounded-2xl p-4 bg-indigo-950/85 border-2 border-amber-400 flex items-center justify-between gap-2 shadow-md">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">🃏</span>
                   <div class="text-right">
-                    <div class="font-black text-sm text-white">هز 2</div>
-                    <div class="text-[10px] text-amber-200 font-bold">2 - 8 لاعبين</div>
+                    <div class="font-black text-base text-white">هز 2</div>
+                    <div class="text-xs text-amber-200 font-bold">2 - 8 لاعبين</div>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">متاحة الآن</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">متاحة الآن</span>
               </div>
 
               <!-- Ronda -->
-              <div class="rounded-2xl p-3 bg-emerald-900/70 border-2 border-amber-400 flex items-center justify-between gap-2 shadow-md">
-                <div class="flex items-center gap-2">
-                  <span class="text-2xl">👑</span>
+              <div class="rounded-2xl p-4 bg-indigo-950/85 border-2 border-amber-400 flex items-center justify-between gap-2 shadow-md">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">👑</span>
                   <div class="text-right">
-                    <div class="font-black text-sm text-white">الروندة</div>
-                    <div class="text-[10px] text-amber-200 font-bold">2 أو 4 لاعبين</div>
+                    <div class="font-black text-base text-white">الروندة</div>
+                    <div class="text-xs text-amber-200 font-bold">2 أو 4 لاعبين</div>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">متاحة الآن</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">متاحة الآن</span>
+              </div>
+
+              <!-- Kanz Al-Ma'rifa (formerly Millionaire) -->
+              <div class="rounded-2xl p-4 bg-indigo-950/85 border-2 border-amber-400 flex items-center justify-between gap-2 shadow-md">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">💎</span>
+                  <div class="text-right">
+                    <div class="font-black text-base text-white">كنز المعرفة</div>
+                    <div class="text-xs text-amber-200 font-bold">1 - 8 لاعبين</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">متاحة الآن</span>
               </div>
 
               <!-- El Kaddoub -->
-              <div class="rounded-2xl p-3 bg-black/25 border border-white/15 flex items-center justify-between gap-2 opacity-75">
-                <div class="flex items-center gap-2">
-                  <span class="text-2xl">🎭</span>
+              <div class="rounded-2xl p-4 bg-black/30 border border-white/15 flex items-center justify-between gap-2 opacity-75">
+                <div class="flex items-center gap-3">
+                  <span class="text-3xl">🎭</span>
                   <div class="text-right">
-                    <div class="font-extrabold text-sm text-white/90">الكذوب</div>
-                    <div class="text-[10px] text-white/60 font-bold">3 - 8 لاعبين</div>
+                    <div class="font-extrabold text-base text-white/90">الكذوب</div>
+                    <div class="text-xs text-white/60 font-bold">3 - 8 لاعبين</div>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full bg-white/15 text-white/80 text-[10px] font-bold shrink-0">قريباً</span>
-              </div>
-
-              <!-- Millionaire -->
-              <div class="rounded-2xl p-3 bg-indigo-950/85 border-2 border-amber-400 flex items-center justify-between gap-2 shadow-md">
-                <div class="flex items-center gap-2">
-                  <span class="text-2xl">💎</span>
-                  <div class="text-right">
-                    <div class="font-black text-sm text-white">المليون</div>
-                    <div class="text-[10px] text-amber-200 font-bold">1 - 8 لاعبين</div>
-                  </div>
-                </div>
-                <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">متاحة الآن</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white/80 text-[10px] font-bold shrink-0">قريباً</span>
               </div>
             </div>
           </div>
 
           <!-- Room Leader Status -->
-          <div class="w-full rounded-2xl bg-black/30 border border-amber-300/30 px-4 py-3 flex items-center justify-center lg:justify-start gap-2.5">
+          <div class="w-full rounded-2xl bg-black/35 border border-amber-300/35 px-4 py-3.5 flex items-center justify-center sm:justify-start gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400 pulse-dot shrink-0"></span>
             <span id="tvLeaderStatusText" class="text-sm sm:text-base font-extrabold text-amber-200">
               👑 في انتظار القائد للانضمام واختيار اللعبة...
             </span>
           </div>
-
-          <div class="text-xs text-white/75 font-bold">
-            اللاعبون المتصلون الآن: <span id="tvPlayerCountText" class="text-amber-300 font-black">0 / 8</span>
-          </div>
         </div>
+
       </div>
     </div>
 
@@ -374,16 +454,16 @@
             </div>
           </button>
 
-          <!-- 4. Millionaire (Active) -->
+          <!-- 4. Kanz Al-Ma'rifa (Active) -->
           <button id="cardGameMillionaire" type="button" class="game-card-soon rounded-2xl p-3.5 text-right flex flex-col justify-between gap-2 transition active:scale-95 !opacity-100">
             <div class="flex items-center justify-between w-full">
               <span class="text-3xl">💎</span>
               <span id="badgeGameMillionaire" class="px-2 py-0.5 rounded-full bg-white/15 text-amber-200 text-[10px] font-bold">متاحة</span>
             </div>
             <div>
-              <div class="font-black text-base text-white">من سيربح المليون</div>
+              <div class="font-black text-base text-white">كنز المعرفة</div>
               <div class="text-[11px] text-amber-200 font-bold">1 - 8 لاعبين</div>
-              <div class="text-[10px] text-white/80 mt-0.5">أسئلة، 50/50 ورأي الجمهور!</div>
+              <div class="text-[10px] text-white/80 mt-0.5">تحدي جماعي، 50/50 ورأي الجمهور!</div>
             </div>
           </button>
         </div>
@@ -737,7 +817,7 @@
           text: joinUrl,
           width: 210,
           height: 210,
-          colorDark: '#0d4a25',
+          colorDark: '#091538',
           colorLight: '#ffffff',
           correctLevel: QRCode.CorrectLevel.M
         });
@@ -1066,7 +1146,7 @@
       } else {
         launchBtn.disabled = playerCount < 1;
         launchBtn.textContent = playerCount >= 1
-          ? `الدخول إلى من سيربح المليون (${playerCount} ${playerCount === 1 ? 'لاعب' : 'لاعبين'}) 💎`
+          ? `الدخول إلى كنز المعرفة (${playerCount} ${playerCount === 1 ? 'لاعب' : 'لاعبين'}) 💎`
           : 'يلزم لاعب واحد على الأقل للبدء';
       }
     }
