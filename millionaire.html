@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>من سيربح المليون — التحدي التفاعلي</title>
+  <title>كنز المعرفة — التحدي التفاعلي</title>
 
   <!-- Google Fonts: Cairo & Tajawal -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -211,7 +211,7 @@
       <div class="flex-1 flex flex-col items-center justify-center gap-6 max-w-4xl mx-auto w-full text-center">
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/45 text-amber-300 text-sm font-black">
           <span>💎</span>
-          <span>من سيربح المليون — التحدي التفاعلي</span>
+          <span>كنز المعرفة — التحدي الجماعي</span>
         </div>
 
         <h1 class="text-3xl sm:text-5xl font-black text-white drop-shadow">
@@ -219,7 +219,7 @@
         </h1>
 
         <p id="tvSetupHostStatus" class="text-base sm:text-lg text-amber-200 font-bold">
-          👑 بانتظار قائد الغرفة لاختيار نمط اللعب والقسم من هاتفه...
+          👑 بانتظار قائد الغرفة لضبط الإعدادات وبدء المسابقة من هاتفه...
         </p>
 
         <div class="studio-panel rounded-3xl p-6 sm:p-8 max-w-2xl w-full space-y-4">
@@ -304,7 +304,7 @@
         <div class="space-y-3">
           <div class="studio-panel rounded-3xl p-4 text-center space-y-1.5">
             <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-300 text-xs font-black">
-              <span>💎</span><span>إعدادات من سيربح المليون</span>
+              <span>💎</span><span>إعدادات كنز المعرفة</span>
             </div>
             <div class="flex items-center justify-center gap-2 text-xl font-black text-white">
               <span id="mobSetupAvatar" class="text-2xl">🦁</span>
@@ -314,64 +314,38 @@
             <p id="mobSetupSub" class="text-xs text-blue-200/85">بانتظار قائد الغرفة لبدء المسابقة...</p>
           </div>
 
-          <!-- HOST ONLY SETTINGS -->
+          <!-- HOST ONLY SETTINGS (Group Challenge Only, Random Questions) -->
           <div id="hostSettingsPanel" class="hidden studio-panel rounded-2xl p-4 space-y-3 border-amber-400/60 text-xs">
             <div class="font-black text-amber-300 text-sm">⚙️ إعدادات المسابقة (تحكم القائد)</div>
 
-            <!-- Mode Selector -->
-            <div class="space-y-1.5">
-              <div class="font-bold text-white/90">نمط اللعب:</div>
-              <div class="grid grid-cols-2 gap-2">
-                <button data-set="mode" data-val="group" class="cfg-btn py-2.5 px-2 rounded-xl font-black text-center leading-tight">
-                  ⚡ التحدي الجماعي<br/><span class="text-[10px] font-semibold opacity-80">الكل يجيب معاً</span>
-                </button>
-                <button data-set="mode" data-val="hotseat" class="cfg-btn py-2.5 px-2 rounded-xl font-black text-center leading-tight">
-                  🎤 كرسي المليون<br/><span class="text-[10px] font-semibold opacity-80">كل متسابق بدوره</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Category Selector -->
-            <div class="space-y-1.5">
-              <div class="font-bold text-white/90">نوع الأسئلة:</div>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button data-set="category" data-val="all" class="cfg-btn py-2 rounded-xl font-bold">🌐 الكل</button>
-                <button data-set="category" data-val="religion" class="cfg-btn py-2 rounded-xl font-bold">📖 قرآن ودين</button>
-                <button data-set="category" data-val="culture" class="cfg-btn py-2 rounded-xl font-bold">🌍 ثقافة</button>
-                <button data-set="category" data-val="science" class="cfg-btn py-2 rounded-xl font-bold">🔬 علوم</button>
-                <button data-set="category" data-val="proverbs" class="cfg-btn py-2 rounded-xl font-bold">🇲🇦 أمثال</button>
-                <button data-set="category" data-val="movies" class="cfg-btn py-2 rounded-xl font-bold">🎬 أفلام</button>
-              </div>
-            </div>
-
-            <!-- Question Count -->
+            <!-- Question Count (12, 15, 25, 30) -->
             <div class="flex items-center justify-between bg-black/30 px-3 py-2 rounded-xl border border-white/10">
               <span class="font-bold text-white/90">عدد الأسئلة:</span>
-              <div class="flex gap-1">
-                <button data-set="qcount" data-val="8" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">8</button>
+              <div class="flex gap-1.5">
                 <button data-set="qcount" data-val="12" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">12</button>
                 <button data-set="qcount" data-val="15" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">15</button>
                 <button data-set="qcount" data-val="25" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">25</button>
-                <button data-set="qcount" data-val="100" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">100</button>
+                <button data-set="qcount" data-val="30" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">30</button>
               </div>
             </div>
 
-            <!-- Time Per Question -->
+            <!-- Time Per Question (Includes No Timer = 0) -->
             <div class="flex items-center justify-between bg-black/30 px-3 py-2 rounded-xl border border-white/10">
               <span class="font-bold text-white/90">وقت السؤال:</span>
-              <div class="flex gap-1.5">
-                <button data-set="qtime" data-val="15" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">15ث</button>
-                <button data-set="qtime" data-val="20" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">20ث</button>
-                <button data-set="qtime" data-val="30" class="cfg-btn px-2.5 py-1 rounded-lg font-bold">30ث</button>
+              <div class="flex gap-1">
+                <button data-set="qtime" data-val="0" class="cfg-btn px-2 py-1 rounded-lg font-bold">بدون عداد</button>
+                <button data-set="qtime" data-val="15" class="cfg-btn px-2 py-1 rounded-lg font-bold">15ث</button>
+                <button data-set="qtime" data-val="20" class="cfg-btn px-2 py-1 rounded-lg font-bold">20ث</button>
+                <button data-set="qtime" data-val="30" class="cfg-btn px-2 py-1 rounded-lg font-bold">30ث</button>
               </div>
             </div>
 
-            <!-- AI Question Generator & Custom Topic -->
-            <div class="bg-indigo-950/75 border border-amber-400/45 rounded-2xl p-3 space-y-2.5">
+            <!-- AI Question Generator (VISIBLE & ACTIVE ONLY IF HOST NAME IS DabliYou) -->
+            <div id="aiSettingsBlock" class="hidden bg-indigo-950/75 border border-amber-400/45 rounded-2xl p-3 space-y-2.5">
               <div class="flex items-center justify-between">
                 <span class="font-black text-amber-300 flex items-center gap-1">
                   <span>✨</span>
-                  <span>الذكاء الاصطناعي (Gemini AI)</span>
+                  <span>الذكاء الاصطناعي (DabliYou)</span>
                 </span>
                 <label class="inline-flex items-center gap-1.5 cursor-pointer">
                   <input id="toggleUseAi" type="checkbox" class="w-4 h-4 accent-amber-400 rounded" />
@@ -384,11 +358,11 @@
                 <label for="inputCustomTopic" class="text-[11px] font-bold text-blue-200 block">
                   موضوع مخصص اختياري (مثلاً: المنتخب المغربي، تاريخ الأندلس، أنمي...)
                 </label>
-                <input id="inputCustomTopic" type="text" maxlength="45" placeholder="اتركه فارغاً لاستخدام القسم المختار أعلاه"
+                <input id="inputCustomTopic" type="text" maxlength="45" placeholder="اتركه فارغاً لأسئلة عشوائية شاملة"
                   class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/20 text-white placeholder-white/40 text-xs font-bold focus:outline-none focus:border-amber-400" />
               </div>
 
-              <!-- Local Gemini API Key Input (Supports AQ.Ab8... and AIza...) -->
+              <!-- Local Gemini API Key Input -->
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
                   <label for="inputGeminiKey" class="text-[11px] font-bold text-blue-200">مفتاح Google AI (يُحفظ في هاتفك فقط 🔒)</label>
@@ -512,11 +486,11 @@
               <span>✂️</span>
               <span>حذف إجابتين 50/50</span>
             </button>
-            <button id="btnLifelineAudience" class="navy-btn py-3 px-2 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm border-sky-400">
-              <span>👥</span>
-              <span>رأي الجمهور</span>
-            </button>
-          </div>
+        <!-- HOST MANUAL REVEAL (FOR NO-TIMER MODE) -->
+        <div id="mobHostRevealBar" class="hidden shrink-0 pt-2">
+          <button id="btnHostRevealNow" class="navy-btn w-full py-3 rounded-2xl text-sm border-amber-400">
+            كشف الإجابة الآن 👁️
+          </button>
         </div>
 
         <!-- HOST MANUAL NEXT BUTTON DURING REVEAL -->
@@ -546,7 +520,7 @@
     <div class="studio-panel rounded-3xl p-6 sm:p-7 w-full max-w-lg text-center space-y-4 border-2 border-amber-400">
       <div class="text-5xl">🏆</div>
       <div>
-        <p class="text-xs sm:text-sm text-amber-200 font-bold">انتهت مسابقة من سيربح المليون</p>
+        <p class="text-xs sm:text-sm text-amber-200 font-bold">انتهت مسابقة كنز المعرفة</p>
         <h2 id="finalWinnerTitle" class="text-2xl sm:text-3xl font-black text-amber-300 mt-1">---</h2>
       </div>
 
@@ -587,6 +561,7 @@
     const LS_PLAYER_ID = 'karta_player_id';
     const LS_GEMINI_KEY = 'karta_gemini_api_key';
     const LS_USE_AI = 'karta_millionaire_use_ai';
+    const LS_USED_QUESTIONS = 'kanz_used_questions_v1';
     let rtdb = null;
 
     function safeGetStorage(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
@@ -862,486 +837,43 @@
       return viewMode === 'player' && room && myPlayerId && room.hostId === myPlayerId;
     }
 
+    function isDabliYouHost(room) {
+      if (!isMeHost(room)) return false;
+      const me = room.players.find(p => p.id === myPlayerId);
+      return Boolean(me && (me.name || '').trim().toLowerCase() === 'dabliyou');
+    }
+
     function normalizeQuestionKey(text) {
       return String(text || '').trim().replace(/\s+/g, ' ');
     }
 
-    async function fetchFirebaseAiBank() {
-      if (!rtdb) return [];
-      try {
-        const snap = await rtdb.ref(AI_BANK_ROOT).once('value');
-        if (!snap.exists()) return [];
-        const val = snap.val();
-        return Object.values(val || {}).filter(
-          item => item && typeof item.q === 'string' && Array.isArray(item.opts) && item.opts.length === 4 && typeof item.a === 'number'
-        );
-      } catch (err) {
-        console.warn('Could not load Firebase AI bank:', err);
-        return [];
+    // خلط أماكن الخيارات الأربعة بشكل عشوائي عادل في كل غرفة لتجنب تكرار الإجابة في 2 و 3
+    function shuffleQuestionOptions(q) {
+      const pairs = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.a }));
+      for (let i = pairs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
       }
+      return {
+        ...q,
+        opts: pairs.map(p => p.text),
+        a: pairs.findIndex(p => p.isCorrect)
+      };
     }
 
-    async function updateFirebaseBankCountUI() {
-      const badge = document.getElementById('firebaseBankCountBadge');
-      if (!badge) return;
-      const bank = await fetchFirebaseAiBank();
-      badge.textContent = bank.length > 0 ? `${bank.length} سؤال متاح` : 'فارغ (أدخل مفتاح Gemini)';
-      badge.className = bank.length > 0 ? 'text-emerald-300 font-black' : 'text-amber-300 font-black';
-    }
-
-    async function saveQuestionsToFirebaseBank(questions) {
-      if (!rtdb || !Array.isArray(questions) || questions.length === 0) return;
+    function getLocalUsedQuestions() {
       try {
-        const existing = await fetchFirebaseAiBank();
-        const existingSet = new Set(existing.map(q => normalizeQuestionKey(q.q)));
-
-        const updates = {};
-        const now = Date.now();
-        questions.forEach((item, idx) => {
-          const key = normalizeQuestionKey(item.q);
-          if (!existingSet.has(key)) {
-            existingSet.add(key);
-            const id = `ai_${now}_${idx}_${Math.random().toString(36).slice(2, 6)}`;
-            updates[id] = {
-              cat: item.cat || 'culture',
-              q: item.q.trim(),
-              opts: item.opts.map(o => String(o).trim()),
-              a: Number(item.a)
-            };
-          }
-        });
-
-        if (Object.keys(updates).length > 0) {
-          await rtdb.ref(AI_BANK_ROOT).update(updates);
-          updateFirebaseBankCountUI();
-        }
-      } catch (err) {
-        console.warn('Could not save AI questions to Firebase:', err);
-      }
-    }
-
-    // اكتشاف تلقائي لأحدث نماذج Gemini المتاحة لحسابك عبر /v1beta/models
-    async function discoverActiveGeminiModels(cleanKey) {
-      try {
-        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
-          method: 'GET',
-          headers: { 'x-goog-api-key': cleanKey }
-        });
-        if (!res.ok) return [];
-        const data = await res.json();
-        const list = Array.isArray(data.models) ? data.models : [];
-        const skipRe = /(embedding|imagen|veo|tts|audio|robotics|computer-use|aqa|bisect|learnlm|image|vision|gemma)/i;
-
-        const candidates = list
-          .filter(m =>
-            m &&
-            typeof m.name === 'string' &&
-            m.name.includes('gemini') &&
-            !skipRe.test(m.name) &&
-            Array.isArray(m.supportedGenerationMethods) &&
-            m.supportedGenerationMethods.includes('generateContent')
-          )
-          .map(m => m.name.replace(/^models\//, ''));
-
-        // ترتيب الأولوية: أحدث نسخ Flash أولاً ثم باقي النماذج النصية
-        const scoreModel = (name) => {
-          let score = 0;
-          if (/flash/i.test(name)) score += 100;
-          if (/latest/i.test(name)) score += 40;
-          if (/lite/i.test(name)) score -= 5;
-          if (/preview|exp/i.test(name)) score -= 2;
-          const verMatch = name.match(/gemini-(\d+)(?:\.(\d+))?/i);
-          if (verMatch) {
-            score += Number(verMatch[1]) * 20 + Number(verMatch[2] || 0) * 2;
-          }
-          return score;
-        };
-
-        return candidates.sort((a, b) => scoreModel(b) - scoreModel(a));
+        const parsed = JSON.parse(safeGetStorage(LS_USED_QUESTIONS) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
         return [];
       }
     }
 
-    // استدعاء ذكي يدعم مفاتيح AQ.Ab8... و AIza... مع اكتشاف تلقائي لأحدث النماذج النشطة
-    async function callGeminiEndpoint(apiKey, payload) {
-      const cleanKey = apiKey.trim();
-      const discovered = await discoverActiveGeminiModels(cleanKey);
-
-      const fallbackModels = [
-        'gemini-flash-latest',
-        'gemini-3.0-flash',
-        'gemini-3-flash-preview',
-        'gemini-2.5-flash',
-        'gemini-2.5-flash-lite'
-      ];
-
-      const orderedSet = new Set();
-      if (cachedWorkingGeminiModel) orderedSet.add(cachedWorkingGeminiModel);
-      discovered.slice(0, 6).forEach(m => orderedSet.add(m));
-      fallbackModels.forEach(m => orderedSet.add(m));
-
-      const modelsToTry = Array.from(orderedSet);
-      let lastErrMsg = '';
-      let lastStatus = 0;
-
-      for (const model of modelsToTry) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': cleanKey
-            },
-            body: JSON.stringify(payload)
-          });
-
-          if (res.ok) {
-            const data = await res.json();
-            cachedWorkingGeminiModel = model;
-            return { data, model, surface: 'AI Studio' };
-          }
-
-          lastStatus = res.status;
-          let errBody = '';
-          try {
-            const errJson = await res.json();
-            errBody = errJson?.error?.message || JSON.stringify(errJson);
-          } catch (_) {
-            errBody = await res.text().catch(() => '');
-          }
-          lastErrMsg = `HTTP ${res.status} (${model}): ${errBody.slice(0, 180)}`;
-
-          if (res.status === 401 || res.status === 403) break;
-        } catch (netErr) {
-          lastErrMsg = `خطأ شبكة (${model}): ${netErr.message}`;
-        }
-      }
-
-      if (cleanKey.startsWith('AQ.') && (lastStatus === 401 || lastStatus === 403 || lastStatus === 0)) {
-        for (const model of ['gemini-2.5-flash', 'gemini-3.0-flash']) {
-          const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
-          try {
-            const res = await fetch(vertexUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-              const data = await res.json();
-              cachedWorkingGeminiModel = model;
-              return { data, model, surface: 'Vertex AI Express' };
-            }
-          } catch (_) {}
-        }
-      }
-
-      throw new Error(lastErrMsg || 'تعذر الاتصال بخدمة Gemini');
-    }
-
-    function extractTextFromGeminiResponse(data) {
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const textParts = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text);
-      return textParts.join('\n').trim();
-    }
-
-    async function generateQuestionsWithGemini(apiKey, category, customTopic, count, excludeQuestions = []) {
-      const catLabel = CATEGORY_LABELS[category] || 'أسئلة شاملة متنوعة (قرآن ودين، ثقافة عامة، علوم، أمثال شعبية مغربية، أفلام)';
-      const topicDirective = customTopic && customTopic.trim()
-        ? `الموضوع المطلوب حصراً: "${customTopic.trim()}". اجعل جميع الأسئلة مرتبطة بهذا الموضوع بشكل ممتع ومتدرج الصعوبة.`
-        : `القسم المطلوب: ${catLabel}. نوّع بين الأسئلة السهلة والمتوسطة والصعبة بأسلوب برنامج من سيربح المليون.`;
-
-      const recentExcluded = excludeQuestions.slice(-25).join(' | ');
-      const prompt = `
-أنت مُعدّ أسئلة محترف لبرنامج "من سيربح المليون" باللغة العربية الفصحى الواضحة (مع إمكانية استخدام الدارجة المغربية إذا كان الموضوع أمثالاً مغربية).
-أنشئ بالضبط ${count} سؤالاً جديداً ومبتكراً ودقيقاً علمياً وتاريخياً.
-${topicDirective}
-${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: ${recentExcluded}` : ''}
-
-أعد النتيجة بصيغة JSON Array فقط بدون أي نص إضافي، حيث يحتوي كل عنصر على:
-- "cat": تصنيف واحد من القيم التالية فقط: "religion" أو "culture" أو "science" أو "proverbs" أو "movies"
-- "q": نص السؤال
-- "opts": مصفوفة من 4 خيارات نصية قصيرة وواضحة
-- "a": رقم فهرس الجواب الصحيح (0 أو 1 أو 2 أو 3)
-`.trim();
-
-      const payload = {
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.9,
-          responseMimeType: 'application/json'
-        }
-      };
-
-      const { data } = await callGeminiEndpoint(apiKey, payload);
-      let rawText = extractTextFromGeminiResponse(data);
-      rawText = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-
-      const firstBracket = rawText.indexOf('[');
-      const lastBracket = rawText.lastIndexOf(']');
-      if (firstBracket !== -1 && lastBracket > firstBracket) {
-        rawText = rawText.slice(firstBracket, lastBracket + 1);
-      }
-
-      const parsed = JSON.parse(rawText);
-      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
-
-      const validCats = new Set(['religion', 'culture', 'science', 'proverbs', 'movies']);
-      const fallbackCat = validCats.has(category) ? category : 'culture';
-
-      const cleaned = list
-        .filter(item =>
-          item &&
-          typeof item.q === 'string' &&
-          item.q.trim().length > 5 &&
-          Array.isArray(item.opts) &&
-          item.opts.length === 4 &&
-          typeof item.a === 'number' &&
-          item.a >= 0 &&
-          item.a <= 3
-        )
-        .map(item => ({
-          cat: validCats.has(item.cat) ? item.cat : fallbackCat,
-          q: item.q.trim(),
-          opts: item.opts.map(o => String(o).trim()),
-          a: Math.floor(item.a)
-        }));
-
-      if (cleaned.length < Math.min(4, count)) {
-        throw new Error('استجابة Gemini لم تحتوِ على أسئلة كافية بصيغة JSON صحيحة');
-      }
-      return cleaned.slice(0, count);
-    }
-
-    // توليد عدد كبير من الأسئلة (حتى 100 سؤال) عبر دفعات من 25 سؤالاً لضمان الاستقرار ومنع التكرار
-    async function generateBatchedQuestionsWithGemini(apiKey, category, customTopic, totalCount, excludeQuestions = [], onProgress = null, autoSaveToFirebase = true) {
-      const BATCH_SIZE = 25;
-      const collected = [];
-      const seenKeys = new Set((excludeQuestions || []).map(normalizeQuestionKey));
-      const maxAttempts = Math.ceil(totalCount / BATCH_SIZE) + 2;
-      let attempts = 0;
-
-      while (collected.length < totalCount && attempts < maxAttempts) {
-        attempts++;
-        const remaining = totalCount - collected.length;
-        const batchTarget = Math.min(BATCH_SIZE, remaining);
-
-        if (onProgress) onProgress(collected.length, totalCount, attempts);
-
-        const batch = await generateQuestionsWithGemini(
-          apiKey,
-          category,
-          customTopic,
-          batchTarget,
-          [...excludeQuestions, ...collected.map(q => q.q)]
-        );
-
-        const freshBatch = [];
-        for (const item of batch) {
-          const key = normalizeQuestionKey(item.q);
-          if (!seenKeys.has(key)) {
-            seenKeys.add(key);
-            collected.push(item);
-            freshBatch.push(item);
-          }
-        }
-
-        if (autoSaveToFirebase && freshBatch.length > 0) {
-          await saveQuestionsToFirebaseBank(freshBatch);
-        }
-
-        if (onProgress) onProgress(collected.length, totalCount, attempts);
-      }
-
-      return collected.slice(0, totalCount);
-    }
-
-    async function hostBulkGenerate100Questions() {
-      if (isGeneratingAi) return;
-      const keyFromInput = (document.getElementById('inputGeminiKey')?.value || '').trim();
-      const apiKey = (keyFromInput || safeGetStorage(LS_GEMINI_KEY) || '').trim();
-      if (apiKey.length < 10) {
-        setGeminiDiag('⚠️ الرجاء إدخال مفتاح Google AI أولاً لتوليد 100 سؤال.', 'error');
-        return;
-      }
-      if (keyFromInput.length > 10 && keyFromInput !== safeGetStorage(LS_GEMINI_KEY)) {
-        safeSetStorage(LS_GEMINI_KEY, keyFromInput);
-        safeSetStorage(LS_USE_AI, 'true');
-        refreshGeminiKeyUI();
-      }
-
-      const btn100 = document.getElementById('btnGenerate100Ai');
-      const startBtn = document.getElementById('btnStartMillionaire');
-      const prevTxt = btn100 ? btn100.textContent : '';
-      const category = currentRoom?.settings?.category || 'all';
-      const customTopic = (document.getElementById('inputCustomTopic')?.value || '').trim();
-
-      isGeneratingAi = true;
-      if (btn100) { btn100.disabled = true; btn100.textContent = '⏳ جاري توليد 0 / 100 سؤال...'; }
-      if (startBtn) startBtn.disabled = true;
-
+    function saveLocalUsedQuestions(list) {
       try {
-        const existingBank = await fetchFirebaseAiBank();
-        const existingTitles = existingBank.map(q => q.q);
-        setGeminiDiag('⚡ جاري توليد 100 سؤال على 4 دفعات وحفظها في Firebase...', 'info');
-
-        const generated = await generateBatchedQuestionsWithGemini(
-          apiKey,
-          category,
-          customTopic,
-          100,
-          existingTitles,
-          (done, total) => {
-            if (btn100) btn100.textContent = `⏳ جاري التوليد والحفظ: ${done} / ${total} سؤال...`;
-            setGeminiDiag(`⚡ تم توليد وحفظ ${done} من أصل ${total} سؤال في Firebase...`, 'info');
-          },
-          true
-        );
-
-        setGeminiDiag(`✅ ممتاز! تم توليد وحفظ ${generated.length} سؤال جديد في قاعدة بيانات Firebase!`, 'ok');
-        showToast(`✅ تمت إضافة ${generated.length} سؤال جديد إلى Firebase!`);
-        updateFirebaseBankCountUI();
-      } catch (err) {
-        console.error('Bulk 100 generation error:', err);
-        setGeminiDiag(`❌ توقف التوليد: ${err?.message || 'خطأ غير معروف'} (تم حفظ الدفعات السابقة في Firebase)`, 'error');
-      } finally {
-        isGeneratingAi = false;
-        if (btn100) { btn100.disabled = false; btn100.textContent = prevTxt; }
-        if (startBtn) startBtn.disabled = false;
-      }
-    }
-
-    async function testGeminiApiKey() {
-      const inputEl = document.getElementById('inputGeminiKey');
-      const key = (inputEl?.value || safeGetStorage(LS_GEMINI_KEY) || '').trim();
-      if (key.length < 10) {
-        setGeminiDiag('⚠️ الرجاء لصق مفتاح Google AI أولاً ثم الضغط على اختبار.', 'error');
-        return;
-      }
-
-      const btn = document.getElementById('btnTestGeminiKey');
-      if (btn) { btn.disabled = true; btn.textContent = '...'; }
-      cachedWorkingGeminiModel = null;
-      setGeminiDiag('🔍 جاري اكتشاف أحدث نموذج Gemini نشط واختبار الاتصال...', 'info');
-
-      try {
-        const res = await callGeminiEndpoint(key, {
-          contents: [{ role: 'user', parts: [{ text: 'أجب بكلمة واحدة فقط: مرحبا' }] }]
-        });
-        safeSetStorage(LS_GEMINI_KEY, key);
-        safeSetStorage(LS_USE_AI, 'true');
-        refreshGeminiKeyUI();
-        setGeminiDiag(`✅ المفتاح شغّال بنجاح! (${res.surface} — النموذج: ${res.model})`, 'ok');
-        showToast('✅ تم التحقق من المفتاح بنجاح!');
-      } catch (err) {
-        const msg = err?.message || 'خطأ غير معروف';
-        let hint = '';
-        if (msg.includes('401')) {
-          hint = ' — ملاحظة: تأكد من نسخ المفتاح بالكامل بدون مسافات.';
-        } else if (msg.includes('429')) {
-          hint = ' — تم تجاوز الحد المجاني المؤقت، انتظر دقيقة وحاول مجدداً.';
-        } else if (msg.includes('403')) {
-          hint = ' — تأكد من تفعيل Gemini API في المشروع أو أن المفتاح غير مقيّد.';
-        }
-        setGeminiDiag(`❌ فشل الاتصال: ${msg}${hint}`, 'error');
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'اختبار'; }
-      }
-    }
-
-    function pickQuestionsFromFirebase(category, count, fbBank = [], usedList = []) {
-      const usedSet = new Set((usedList || []).map(normalizeQuestionKey));
-      const uniqueMap = new Map();
-      (fbBank || []).forEach(q => {
-        const k = normalizeQuestionKey(q.q);
-        if (!uniqueMap.has(k)) uniqueMap.set(k, q);
-      });
-      const allBank = Array.from(uniqueMap.values());
-      if (allBank.length === 0) return [];
-
-      const shuffle = (arr) => {
-        const copy = [...arr];
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
-      };
-
-      const matchingCat = category === 'all' ? allBank : allBank.filter(q => q.cat === category);
-      const freshMatching = shuffle(matchingCat.filter(q => !usedSet.has(normalizeQuestionKey(q.q))));
-      let pool = [...freshMatching];
-
-      if (pool.length < count) {
-        const otherFresh = shuffle(allBank.filter(q => q.cat !== category && !usedSet.has(normalizeQuestionKey(q.q))));
-        pool = [...pool, ...otherFresh];
-      }
-      if (pool.length < count) {
-        const reusedMatching = shuffle(matchingCat.filter(q => usedSet.has(normalizeQuestionKey(q.q))));
-        pool = [...pool, ...reusedMatching];
-      }
-      if (pool.length < count) {
-        const otherAny = shuffle(allBank.filter(q => q.cat !== category && usedSet.has(normalizeQuestionKey(q.q))));
-        pool = [...pool, ...otherAny];
-      }
-      return pool.slice(0, count);
-    }
-
-    function getTwoWrongIndices(correctIdx) {
-      const wrongs = [0, 1, 2, 3].filter(i => i !== correctIdx);
-      for (let i = wrongs.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [wrongs[i], wrongs[j]] = [wrongs[j], wrongs[i]];
-      }
-      return wrongs.slice(0, 2);
-    }
-
-    function formatPrize(n) {
-      return Number(n || 0).toLocaleString('en-US');
-    }
-
-    function computeAudienceDistribution(room, requesterId) {
-      const counts = [0, 0, 0, 0];
-      let totalVotes = 0;
-
-      if (room.settings.mode === 'group') {
-        room.players.forEach(p => {
-          if (p.id === requesterId) return;
-          const ans = room.answersMap[p.id];
-          if (ans && typeof ans.choice === 'number') {
-            counts[ans.choice]++;
-            totalVotes++;
-          }
-        });
-      } else {
-        Object.entries(room.pollVotesMap || {}).forEach(([pid, choice]) => {
-          if (pid !== requesterId && typeof choice === 'number' && choice >= 0 && choice <= 3) {
-            counts[choice]++;
-            totalVotes++;
-          }
-        });
-      }
-
-      if (totalVotes === 0) {
-        return { pcts: [0, 0, 0, 0], counts, totalVotes: 0 };
-      }
-
-      const pcts = counts.map(c => Math.round((c / totalVotes) * 100));
-      return { pcts, counts, totalVotes };
-    }
-
-    // ==========================================
-    // 6. GAME ACTIONS (FIREBASE SYNC)
-    // ==========================================
-    async function returnEveryoneToUnifiedLobby() {
-      if (!activeRoomCode) return;
-      try {
-        await getRoomRef(activeRoomCode).update({
-          activeGame: 'lobby',
-          'millionaire/status': 'setup',
-          lastActivity: Date.now()
-        });
+        const unique = Array.from(new Set(list.map(normalizeQuestionKey))).slice(-400);
+        safeSetStorage(LS_USED_QUESTIONS, JSON.stringify(unique));
       } catch (e) {}
     }
 
@@ -1382,10 +914,18 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
 
     async function hostStartGame() {
       if (!currentRoom || !isMeHost(currentRoom) || isGeneratingAi) return;
-      const s = { ...currentRoom.settings };
+      const s = {
+        ...currentRoom.settings,
+        mode: 'group',
+        category: 'all'
+      };
+
+      const amDabliYou = isDabliYouHost(currentRoom);
       const topicInput = document.getElementById('inputCustomTopic');
-      if (topicInput && document.getElementById('playerSetupBox') && !document.getElementById('playerSetupBox').classList.contains('hidden')) {
+      if (amDabliYou && topicInput && document.getElementById('playerSetupBox') && !document.getElementById('playerSetupBox').classList.contains('hidden')) {
         s.customTopic = topicInput.value.trim();
+      } else if (!amDabliYou) {
+        s.customTopic = '';
       }
 
       const startBtn = document.getElementById('btnStartMillionaire');
@@ -1393,19 +933,21 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       const prevStartTxt = startBtn ? startBtn.textContent : '';
       const prevAgainTxt = againBtn ? againBtn.textContent : '';
 
-      const keyFromInput = (document.getElementById('inputGeminiKey')?.value || '').trim();
-      const apiKey = (keyFromInput || safeGetStorage(LS_GEMINI_KEY) || '').trim();
-      if (keyFromInput.length > 10 && keyFromInput !== safeGetStorage(LS_GEMINI_KEY)) {
+      const keyFromInput = amDabliYou ? (document.getElementById('inputGeminiKey')?.value || '').trim() : '';
+      const apiKey = amDabliYou ? (keyFromInput || safeGetStorage(LS_GEMINI_KEY) || '').trim() : '';
+      if (amDabliYou && keyFromInput.length > 10 && keyFromInput !== safeGetStorage(LS_GEMINI_KEY)) {
         safeSetStorage(LS_GEMINI_KEY, keyFromInput);
         safeSetStorage(LS_USE_AI, 'true');
         refreshGeminiKeyUI();
       }
 
-      const useAiEnabled = apiKey.length > 10 && safeGetStorage(LS_USE_AI) !== 'false';
-      const usedQuestions = Array.isArray(currentRoom.usedQuestions) ? currentRoom.usedQuestions : [];
+      const useAiEnabled = amDabliYou && apiKey.length > 10 && safeGetStorage(LS_USE_AI) !== 'false';
+      const roomUsed = Array.isArray(currentRoom.usedQuestions) ? currentRoom.usedQuestions : [];
+      const localUsed = getLocalUsedQuestions();
+      const usedQuestions = Array.from(new Set([...roomUsed, ...localUsed]));
       let questions = [];
 
-      // 1) توليد أسئلة جديدة وحصرية عبر Gemini AI وحفظها في Firebase (بدفعات من 25 عند طلب عدد كبير)
+      // 1) توليد أسئلة جديدة عبر Gemini AI (فقط لقائد الغرفة DabliYou عند التفعيل)
       if (useAiEnabled) {
         isGeneratingAi = true;
         if (startBtn) { startBtn.disabled = true; startBtn.textContent = `✨ جاري توليد 0 / ${s.questionCount} سؤال...`; }
@@ -1415,7 +957,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         try {
           questions = await generateBatchedQuestionsWithGemini(
             apiKey,
-            s.category,
+            'all',
             s.customTopic,
             s.questionCount,
             usedQuestions,
@@ -1439,23 +981,28 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         }
       }
 
-      // 2) استكمال أو تحميل الأسئلة من بنك Firebase
+      // 2) استكمال أو تحميل الأسئلة عشوائياً من بنك Firebase بدون تكرار
       if (questions.length < s.questionCount) {
         const fbBank = await fetchFirebaseAiBank();
-        const fbQs = pickQuestionsFromFirebase(s.category, s.questionCount - questions.length, fbBank, [
+        const fbQs = pickQuestionsFromFirebase('all', s.questionCount - questions.length, fbBank, [
           ...usedQuestions,
           ...questions.map(q => q.q)
         ]);
         questions = [...questions, ...fbQs].slice(0, s.questionCount);
       }
 
-      // 3) في حال كان بنك Firebase فارغاً وفشل التوليد
+      // 3) في حال كان بنك Firebase فارغاً
       if (questions.length === 0) {
-        showToast('⚠️ لم يتم العثور على أسئلة! اضغط على زر "اختبار" بجانب المفتاح لمعرفة السبب.', 'error', 5500);
+        showToast('⚠️ لم يتم العثور على أسئلة في بنك Firebase!', 'error', 5000);
         return;
       }
 
-      const nextUsed = [...usedQuestions, ...questions.map(q => q.q)].slice(-150);
+      // 4) خلط أماكن الخيارات (1، 2، 3، 4) عشوائياً لكل سؤال في هذه الغرفة
+      questions = questions.map(shuffleQuestionOptions);
+
+      const nextUsed = [...usedQuestions, ...questions.map(q => q.q)].slice(-300);
+      saveLocalUsedQuestions(nextUsed);
+
       const scores = {};
       const lifelines = {};
       currentRoom.players.forEach(p => {
@@ -1464,17 +1011,18 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       });
 
       const now = Date.now();
+      const qTimeSec = Number(s.timePerQuestion || 0);
       await getRoomRef(activeRoomCode).update({
         lastActivity: now,
         millionaire: {
           status: 'question',
           settings: s,
           questions,
-          usedQuestions: nextUsed,
+          usedQuestions: nextUsed.slice(-150),
           currentIndex: 0,
           hotSeatPlayerIndex: 0,
           hotSeatStep: 0,
-          deadline: now + (s.timePerQuestion || 20) * 1000,
+          deadline: qTimeSec > 0 ? now + qTimeSec * 1000 : 0,
           pollDeadline: 0,
           scores,
           lifelines,
@@ -1520,7 +1068,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
       if (currentRoom.answersMap[playerId]) return;
 
       const now = Date.now();
-      const remainMs = Math.max(0, currentRoom.deadline - now);
+      const remainMs = currentRoom.deadline > 0 ? Math.max(0, currentRoom.deadline - now) : 0;
       await getRoomRef(activeRoomCode).update({
         [`millionaire/answers/${playerId}`]: { choice: optIdx, remainMs, timestamp: now },
         lastActivity: now
@@ -1625,14 +1173,31 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         const prize = PRIZE_LADDER[Math.min(currentRoom.hotSeatStep, PRIZE_LADDER.length - 1)];
 
         if (ans && ans.choice === q.a && hotPlayer) {
-          scores[hotPlayer.id] = (scores[hotPlayer.id] || 0) + prize;
-          revealBanner = `🎉 إجابة صحيحة يا ${hotPlayer.name}! ربحت +${formatPrize(prize)} درهم`;
-          soundType = 'correct';
-        } else {
-          revealBanner = `❌ إجابة خاطئة! الجواب الصحيح رقم (${q.a + 1}) — ينتقل الكرسي للمتسابق التالي`;
-          soundType = 'wrong';
+    async function tvRevealCurrentQuestion(allowFromHost = false) {
+      if (!allowFromHost && viewMode !== 'tv') return;
+      if (!currentRoom || currentRoom.status !== 'question') return;
+      const q = currentRoom.questions[currentRoom.currentIndex];
+      if (!q) return;
+
+      const scores = { ...currentRoom.scoresMap };
+      const now = Date.now();
+      const qTimeSec = Number(currentRoom.settings.timePerQuestion || 0);
+      const totalMs = qTimeSec * 1000;
+      let correctCount = 0;
+
+      currentRoom.players.forEach(p => {
+        const ans = currentRoom.answersMap[p.id];
+        if (ans && ans.choice === q.a) {
+          correctCount++;
+          const speedBonus = totalMs > 0 ? Math.round(((ans.remainMs || 0) / totalMs) * 500) : 0;
+          scores[p.id] = (scores[p.id] || 0) + 1000 + speedBonus;
         }
-      }
+      });
+
+      const revealBanner = correctCount > 0
+        ? `✅ الإجابة الصحيحة هي رقم (${q.a + 1})! أجاب عليها بشكل صحيح ${correctCount} ${correctCount === 1 ? 'متسابق' : 'متسابقين'}`
+        : `❌ لم يُجب أحد بشكل صحيح! الجواب الصحيح هو رقم (${q.a + 1})`;
+      const soundType = correctCount > 0 ? 'correct' : 'wrong';
 
       await getRoomRef(activeRoomCode).update({
         lastActivity: now,
@@ -1657,31 +1222,14 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         return;
       }
 
-      let nextHotIdx = currentRoom.hotSeatPlayerIndex;
-      let nextHotStep = currentRoom.hotSeatStep;
-
-      if (currentRoom.settings.mode === 'hotseat') {
-        const hotPlayer = currentRoom.players[currentRoom.hotSeatPlayerIndex];
-        const q = currentRoom.questions[currentRoom.currentIndex];
-        const ans = hotPlayer ? currentRoom.answersMap[hotPlayer.id] : null;
-        if (ans && ans.choice === q.a) {
-          nextHotStep = currentRoom.hotSeatStep + 1;
-          if (currentRoom.players.length > 1 && nextHotStep % 3 === 0) {
-            nextHotIdx = (currentRoom.hotSeatPlayerIndex + 1) % currentRoom.players.length;
-          }
-        } else {
-          nextHotIdx = (currentRoom.hotSeatPlayerIndex + 1) % currentRoom.players.length;
-          nextHotStep = 0;
-        }
-      }
-
+      const qTimeSec = Number(currentRoom.settings.timePerQuestion || 0);
       await getRoomRef(activeRoomCode).update({
         lastActivity: now,
         'millionaire/status': 'question',
         'millionaire/currentIndex': nextIdx,
-        'millionaire/hotSeatPlayerIndex': nextHotIdx,
-        'millionaire/hotSeatStep': nextHotStep,
-        'millionaire/deadline': now + (currentRoom.settings.timePerQuestion || 20) * 1000,
+        'millionaire/hotSeatPlayerIndex': 0,
+        'millionaire/hotSeatStep': 0,
+        'millionaire/deadline': qTimeSec > 0 ? now + qTimeSec * 1000 : 0,
         'millionaire/pollDeadline': 0,
         'millionaire/answers': {},
         'millionaire/eliminatedByPlayer': {},
@@ -1721,22 +1269,22 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
           const q = room.questions[room.currentIndex];
           if (q && unansweredBots.length > 0) {
             const relevantBots = room.settings.mode === 'group'
-              ? unansweredBots
-              : unansweredBots.filter(b => room.players[room.hotSeatPlayerIndex]?.id === b.id);
-            if (relevantBots.length > 0) {
-              botActionTimer = setTimeout(() => {
-                relevantBots.forEach(bot => {
-                  const isCorrect = Math.random() < 0.72;
-                  const wrongs = [0, 1, 2, 3].filter(i => i !== q.a);
-                  const choice = isCorrect ? q.a : wrongs[Math.floor(Math.random() * wrongs.length)];
-                  submitPlayerAnswer(bot.id, choice);
-                });
-              }, 2200 + Math.floor(Math.random() * 2000));
-            }
+        const qTimeSec = Number(room.settings.timePerQuestion || 0);
+        if (qTimeSec <= 0 || !room.deadline) {
+          if (viewMode === 'tv') {
+            const bar = document.getElementById('tvTimerBar');
+            const txt = document.getElementById('tvTimerText');
+            bar.style.width = '100%';
+            bar.className = 'h-full rounded-full bg-emerald-400';
+            txt.textContent = '∞';
+          } else {
+            const pill = document.getElementById('mobTimerPill');
+            if (pill) pill.textContent = '♾️ بدون عداد';
           }
+          return;
         }
 
-        const totalMs = (room.settings.timePerQuestion || 20) * 1000;
+        const totalMs = qTimeSec * 1000;
         const tick = () => {
           if (!currentRoom || currentRoom.status !== 'question') return;
           const remainMs = Math.max(0, currentRoom.deadline - Date.now());
@@ -1869,15 +1417,12 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
     }
 
     function renderSettingsBadges(s) {
-      const modeLbl = s.mode === 'hotseat' ? '🎤 كرسي المليون' : '⚡ التحدي الجماعي';
-      const catLbl = s.customTopic && s.customTopic.trim()
-        ? `✨ موضوع مخصص: ${s.customTopic.trim()}`
-        : (CATEGORY_LABELS[s.category] || CATEGORY_LABELS.all);
+      const timeLbl = Number(s.timePerQuestion || 0) > 0 ? `⏱️ ${s.timePerQuestion} ثانية` : '♾️ بدون عداد';
       return `
-        <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300">${modeLbl}</span>
-        <span class="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/50 text-blue-200">${catLbl}</span>
+        <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300">⚡ التحدي الجماعي</span>
+        <span class="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/50 text-blue-200">🎲 أسئلة عشوائية شاملة</span>
         <span class="px-3 py-1 rounded-full bg-black/35 border border-white/15 text-white">❓ ${s.questionCount} سؤال</span>
-        <span class="px-3 py-1 rounded-full bg-black/35 border border-white/15 text-white">⏱️ ${s.timePerQuestion} ثانية</span>
+        <span class="px-3 py-1 rounded-full bg-black/35 border border-white/15 text-white">${timeLbl}</span>
       `;
     }
 
@@ -2081,13 +1626,15 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         document.getElementById('hostStartFooter').classList.toggle('hidden', !amHost);
         document.getElementById('guestSettingsPanel').classList.toggle('hidden', amHost);
 
+        // إظهار إعدادات الذكاء الاصطناعي فقط إذا كان اسم قائد الغرفة DabliYou
+        const aiBlock = document.getElementById('aiSettingsBlock');
+        if (aiBlock) aiBlock.classList.toggle('hidden', !isDabliYouHost(room));
+
         if (amHost) {
           document.querySelectorAll('.cfg-btn').forEach(btn => {
             const k = btn.dataset.set;
             const v = btn.dataset.val;
             const active =
-              (k === 'mode' && room.settings.mode === v) ||
-              (k === 'category' && room.settings.category === v) ||
               (k === 'qcount' && String(room.settings.questionCount) === v) ||
               (k === 'qtime' && String(room.settings.timePerQuestion) === v);
             btn.className = active
@@ -2207,6 +1754,8 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
         ? `<span>👥</span><span>رأي الجمهور</span>`
         : `<span>✓</span><span class="line-through">تم استعمال الجمهور</span>`;
 
+      const isNoTimer = Number(room.settings.timePerQuestion || 0) <= 0;
+      document.getElementById('mobHostRevealBar').classList.toggle('hidden', !(amHost && room.status === 'question' && isNoTimer));
       document.getElementById('mobHostNextBar').classList.toggle('hidden', !(amHost && room.status === 'reveal'));
     }
 
@@ -2283,6 +1832,7 @@ ${recentExcluded ? `تجنّب تكرار هذه الأسئلة السابقة: 
 
     document.getElementById('btnStartMillionaire').addEventListener('click', hostStartGame);
     document.getElementById('btnPlayAgain').addEventListener('click', hostStartGame);
+    document.getElementById('btnHostRevealNow').addEventListener('click', () => tvRevealCurrentQuestion(true));
     document.getElementById('btnHostNextQuestion').addEventListener('click', advanceToNextQuestion);
     document.getElementById('btnTestGeminiKey').addEventListener('click', testGeminiApiKey);
     document.getElementById('btnGenerate100Ai').addEventListener('click', hostBulkGenerate100Questions);
