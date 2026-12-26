@@ -321,6 +321,29 @@
       to { transform: scale(1.06); }
     }
 
+    /* اهتزاز وتوهج أحمر للطاولة عند لعب ورقة 2 (+2) */
+    @keyframes tableShakePlus2 {
+      0%, 100% { transform: translate(0, 0) scale(1); border-color: rgba(251, 191, 36, 0.36); }
+      15% { transform: translate(-10px, -4px) scale(1.01); border-color: #ef4444; box-shadow: inset 0 0 65px rgba(239, 68, 68, 0.55), 0 0 36px rgba(239, 68, 68, 0.7); }
+      30% { transform: translate(10px, 4px) scale(1.01); border-color: #fca5a5; }
+      45% { transform: translate(-8px, 3px); border-color: #ef4444; }
+      60% { transform: translate(8px, -3px); border-color: #fca5a5; }
+      75% { transform: translate(-4px, 2px); border-color: #ef4444; }
+    }
+    .shake-plus2 {
+      animation: tableShakePlus2 0.58s ease-in-out;
+    }
+
+    /* نبضة ذهبية لشريط الدور على الهاتف عند حلول دور اللاعب */
+    @keyframes mobTurnPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      45% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .mob-turn-pulse {
+      animation: mobTurnPulse 0.85s ease-out;
+    }
+
     /* كومة السحب + كومة الرمي */
     .table-piles {
       display: flex;
@@ -751,6 +774,7 @@
       <div class="tv-meta">
         <span class="badge" id="tvRoomBadge">الغرفة: ----</span>
         <span class="badge" id="tvPlayersCountBadge">اللاعبون: 0</span>
+        <button class="btn-sm" id="btnTvMute" title="كتم / تشغيل الصوت">🔊</button>
         <button class="btn-sm btn-gold" id="btnTvNewRound">🔄 جولة جديدة</button>
         <button class="btn-sm" id="btnTvBackLobby">🏠 المنصة</button>
       </div>
@@ -813,6 +837,7 @@
         <div class="mob-player-title" id="mobPlayerName">لاعب</div>
         <div style="display:flex; gap:6px; align-items:center;">
           <span class="badge" id="mobCardCount">0 أوراق</span>
+          <button class="btn-sm" id="btnMobMute" title="كتم / تشغيل الصوت">🔊</button>
           <button class="btn-sm" id="btnMobBackLobby">🏠</button>
         </div>
       </div>
@@ -914,6 +939,195 @@
     let isSendingAction = false;    // قفل على الهاتف لمنع الضغط المزدوج
     let isRedirecting = false;
     let botTimerId = null;
+
+    /* ==========================================================================
+       محرك الأصوات (Web Audio API) والاهتزاز وتفاعل ورقة 2
+       ========================================================================== */
+    let isMuted = false;
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let lastHandledSoundTs = 0;
+    let lastMyTurnUpdatedAt = 0;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // تفعيل الصوت تلقائياً مع أول لمسة أو نقرة على الشاشة
+    ['click', 'touchstart', 'pointerdown'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        const ctx = getAudioCtx();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      }, { passive: true });
+    });
+
+    function getNoiseBuffer(ctx) {
+      if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.4), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      noiseBuffer = buf;
+      return buf;
+    }
+
+    function playSound(type) {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (type === 'play') {
+        // صوت رمي ورقة واقعي
+        const noise = ctx.createBufferSource();
+        noise.buffer = getNoiseBuffer(ctx);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1750, now);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.42, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination);
+        noise.start(now); noise.stop(now + 0.085);
+
+        const thump = ctx.createOscillator();
+        const tGain = ctx.createGain();
+        thump.type = 'triangle';
+        thump.frequency.setValueAtTime(185, now);
+        thump.frequency.exponentialRampToValueAtTime(60, now + 0.065);
+        tGain.gain.setValueAtTime(0.28, now);
+        tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        thump.connect(tGain); tGain.connect(ctx.destination);
+        thump.start(now); thump.stop(now + 0.075);
+
+      } else if (type === 'draw') {
+        // صوت سحب ورقة من الكومة
+        const noise = ctx.createBufferSource();
+        noise.buffer = getNoiseBuffer(ctx);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(650, now);
+        filter.frequency.exponentialRampToValueAtTime(2300, now + 0.14);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.03, now);
+        nGain.gain.linearRampToValueAtTime(0.28, now + 0.05);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination);
+        noise.start(now); noise.stop(now + 0.17);
+
+      } else if (type === 'plus2') {
+        // تفاعل صوتي قوي وحماسي خاص بورقة 2 (+2)
+        const bass = ctx.createOscillator();
+        const bGain = ctx.createGain();
+        bass.type = 'sine';
+        bass.frequency.setValueAtTime(150, now);
+        bass.frequency.exponentialRampToValueAtTime(38, now + 0.28);
+        bGain.gain.setValueAtTime(0.6, now);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        bass.connect(bGain); bGain.connect(ctx.destination);
+        bass.start(now); bass.stop(now + 0.31);
+
+        [
+          { freq: 440, start: 0.00, dur: 0.12 },
+          { freq: 587.33, start: 0.11, dur: 0.14 },
+          { freq: 783.99, start: 0.23, dur: 0.22 }
+        ].forEach(t => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(t.freq, now + t.start);
+          g.gain.setValueAtTime(0.22, now + t.start);
+          g.gain.exponentialRampToValueAtTime(0.001, now + t.start + t.dur);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + t.start); o.stop(now + t.start + t.dur + 0.02);
+        });
+
+      } else if (type === 'skip') {
+        // صوت تخطي الدور (ورقة 1)
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(320, now);
+        o.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.17);
+
+      } else if (type === 'changeSuit') {
+        // صوت تغيير اللون (ورقة 7)
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, now + i * 0.055);
+          g.gain.setValueAtTime(0.2, now + i * 0.055);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.18);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + i * 0.055); o.stop(now + i * 0.055 + 0.2);
+        });
+
+      } else if (type === 'turn') {
+        // نغمة تنبيه لطيفة عند حلول دور اللاعب
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(587.33, now);
+        o.frequency.setValueAtTime(880, now + 0.08);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.25);
+
+      } else if (type === 'win') {
+        // موسيقى الفوز
+        [
+          { f: 523.25, t: 0.00, d: 0.14 },
+          { f: 659.25, t: 0.10, d: 0.14 },
+          { f: 783.99, t: 0.20, d: 0.14 },
+          { f: 1046.50, t: 0.32, d: 0.45 }
+        ].forEach(n => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(n.f, now + n.t);
+          g.gain.setValueAtTime(0.24, now + n.t);
+          g.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + n.t); o.stop(now + n.t + n.d + 0.02);
+        });
+      }
+    }
+
+    function syncMuteButtons() {
+      const icon = isMuted ? '🔇' : '🔊';
+      const tvBtn = document.getElementById('btnTvMute');
+      const mobBtn = document.getElementById('btnMobMute');
+      if (tvBtn) tvBtn.textContent = icon;
+      if (mobBtn) mobBtn.textContent = icon;
+    }
+
+    function triggerPlus2TableEffect() {
+      const tableEl = document.querySelector('.tv-table');
+      if (!tableEl) return;
+      tableEl.classList.remove('shake-plus2');
+      void tableEl.offsetWidth;
+      tableEl.classList.add('shake-plus2');
+    }
+
+    function triggerPhoneVibration(pattern) {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
 
     /* ==========================================================================
        دوال مساعدة للقواعد وتوزيع الأوراق
@@ -1019,6 +1233,7 @@
         waitingForSuitBy: null,
         winnerId: null,
         lastMessage: `بدأت الجولة! الدور الآن لـ ${playersMap[playerOrder[0]].name}`,
+        lastAction: { type: 'start', ts: Date.now() },
         updatedAt: Date.now()
       };
     }
@@ -1066,6 +1281,7 @@
           st.turnIndex = getNextTurnIndex(st.turnIndex, 1, totalPlayers);
           const nextName = st.players[st.playerOrder[st.turnIndex]]?.name || '';
           st.lastMessage = `${playerName} غيّر اللون إلى ${SUITS[action.suit].icon} ${SUITS[action.suit].name} — الدور لـ ${nextName}`;
+          st.lastAction = { type: 'changeSuit', ts: Date.now() };
           st.updatedAt = Date.now();
           await commitState(st);
           return;
@@ -1092,6 +1308,7 @@
             st.waitingForSuitBy = null;
             st.pendingDraw = 0;
             st.lastMessage = `🏆 فاز ${playerName} بالجولة!`;
+            st.lastAction = { type: 'win', ts: Date.now() };
             st.updatedAt = Date.now();
             await commitState(st);
             return;
@@ -1100,21 +1317,25 @@
           if (card.rank === 7) {
             st.waitingForSuitBy = activePid;
             st.lastMessage = `${playerName} لعب 7 ${SUITS[card.suit].name} — بانتظار اختيار اللون الجديد`;
+            st.lastAction = { type: 'changeSuit', ts: Date.now() };
           } else if (card.rank === 2) {
             st.pendingDraw = (st.pendingDraw || 0) + 2;
             st.turnIndex = getNextTurnIndex(st.turnIndex, 1, totalPlayers);
             const nextName = st.players[st.playerOrder[st.turnIndex]]?.name || '';
             st.lastMessage = `🔥 ${playerName} لعب هز 2! العقوبة الآن +${st.pendingDraw} على ${nextName}`;
+            st.lastAction = { type: 'plus2', ts: Date.now() };
           } else if (card.rank === 1) {
             const skippedIdx = getNextTurnIndex(st.turnIndex, 1, totalPlayers);
             const skippedName = st.players[st.playerOrder[skippedIdx]]?.name || '';
             st.turnIndex = getNextTurnIndex(st.turnIndex, 2, totalPlayers);
             const nextName = st.players[st.playerOrder[st.turnIndex]]?.name || '';
             st.lastMessage = `✋ ${playerName} لعب 1 وتخطّى ${skippedName} — الدور لـ ${nextName}`;
+            st.lastAction = { type: 'skip', ts: Date.now() };
           } else {
             st.turnIndex = getNextTurnIndex(st.turnIndex, 1, totalPlayers);
             const nextName = st.players[st.playerOrder[st.turnIndex]]?.name || '';
             st.lastMessage = `${playerName} لعب ${card.rank} ${SUITS[card.suit].icon} — الدور الآن لـ ${nextName}`;
+            st.lastAction = { type: 'play', ts: Date.now() };
           }
 
           st.updatedAt = Date.now();
@@ -1139,6 +1360,7 @@
             ? `🃏 ${playerName} هزّ ${drawn.length} أوراق (عقوبة) — الدور لـ ${nextName}`
             : `🃏 ${playerName} سحب ورقة — الدور الآن لـ ${nextName}`;
 
+          st.lastAction = { type: 'draw', ts: Date.now() };
           st.updatedAt = Date.now();
           await commitState(st);
         }
@@ -1214,6 +1436,18 @@
        ========================================================================== */
     function renderApp(state) {
       if (!state) return;
+
+      // تشغيل المؤثرات الصوتية وتفاعل ورقة 2 بشكل متزامن مرة واحدة لكل حركة
+      const act = state.lastAction;
+      if (act && act.ts && act.ts > lastHandledSoundTs) {
+        if (lastHandledSoundTs > 0 && act.type && act.type !== 'start') {
+          playSound(act.type);
+          if (act.type === 'plus2' && isTV) {
+            triggerPlus2TableEffect();
+          }
+        }
+        lastHandledSoundTs = act.ts;
+      }
 
       const myHandIds = (!isTV && state.hands && state.hands[myPid])
         ? state.hands[myPid].map(c => c.id).join(',')
@@ -1337,6 +1571,25 @@
         banner.textContent = `⏳ بانتظار دور ${activeName}...`;
       }
 
+      // اهتزاز الهاتف وتنبيه صوتي ونبضة بصرية فور حلول دور اللاعب
+      if (isMyTurn && state.updatedAt && state.updatedAt !== lastMyTurnUpdatedAt) {
+        lastMyTurnUpdatedAt = state.updatedAt;
+        banner.classList.remove('mob-turn-pulse');
+        void banner.offsetWidth;
+        banner.classList.add('mob-turn-pulse');
+
+        if (state.pendingDraw > 0) {
+          // اهتزاز تحذيري قوي عند استلام عقوبة هز 2 (+2)
+          triggerPhoneVibration([180, 60, 180, 60, 220]);
+        } else {
+          // اهتزاز لطيف + نغمة تنبيه عند حلول الدور العادي
+          triggerPhoneVibration([130, 60, 130]);
+          if (state.lastAction?.type !== 'plus2') {
+            playSound('turn');
+          }
+        }
+      }
+
       const mobSuitBar = document.getElementById('mobSuitBar');
       if (state.waitingForSuitBy === myPid) {
         mobSuitBar.classList.remove('hidden');
@@ -1401,6 +1654,13 @@
       document.getElementById('btnMobDraw').addEventListener('click', () => {
         sendPlayerAction({ type: 'DRAW_CARD' });
       });
+
+      const toggleMute = () => {
+        isMuted = !isMuted;
+        syncMuteButtons();
+      };
+      document.getElementById('btnTvMute').addEventListener('click', toggleMute);
+      document.getElementById('btnMobMute').addEventListener('click', toggleMute);
 
       const restartHandler = () => {
         if (!isTV) return;
