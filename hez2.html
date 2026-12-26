@@ -445,9 +445,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(8px, 1.4vh, 16px);
+      padding: clamp(7px, 1.2vh, 14px);
       color: #0f172a;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     .carta-card.card-back {
@@ -483,8 +484,17 @@
       align-items: center;
       justify-content: space-between;
       font-weight: 900;
-      font-size: clamp(22px, 4.2vh, 42px);
       line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .card-corner .corner-rank {
+      font-size: clamp(26px, 4.9vh, 48px);
+      letter-spacing: -0.02em;
+    }
+
+    .card-corner .corner-suit {
+      font-size: clamp(18px, 3.1vh, 30px);
     }
 
     .card-corner.bottom {
@@ -492,82 +502,82 @@
     }
 
     .card-center-art {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-
-    .card-center-icon {
-      font-size: clamp(54px, 10.5vh, 110px);
-      line-height: 1;
-    }
-
-    .card-center-name {
-      font-size: clamp(13px, 2.2vh, 22px);
-      font-weight: 800;
-      opacity: 0.85;
-    }
-
-    .carta-card.card-back {
-      background: repeating-linear-gradient(
-        45deg,
-        #1e3a8a,
-        #1e3a8a 8px,
-        #172554 8px,
-        #172554 16px
-      );
-      border: 3px solid #fbbf24;
-      justify-content: center;
-      color: #fbbf24;
-    }
-
-    .card-back-inner {
-      width: 78%;
-      height: 80%;
-      border: 2px solid rgba(251, 191, 36, 0.55);
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: rgba(7, 16, 41, 0.55);
-      font-weight: 900;
-      font-size: clamp(16px, 2.8vh, 28px);
-    }
-
-    .card-corner {
       width: 100%;
+      flex: 1;
+      min-height: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      font-weight: 900;
-      font-size: clamp(14px, 2.3vh, 22px);
+      justify-content: center;
+      padding: 2px 4px;
+    }
+
+    /* توزيع رموز الأوراق من 1 إلى 7 بنفس عدد الرقم */
+    .card-pips {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      align-content: space-evenly;
+      justify-items: center;
+    }
+
+    .card-pips .pip {
       line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .card-corner.bottom {
-      transform: rotate(180deg);
-    }
+    .card-pips.pips-1 { grid-template-columns: 1fr; }
+    .card-pips.pips-1 .pip { font-size: clamp(56px, 11vh, 110px); }
 
-    .card-center-art {
+    .card-pips.pips-2 { grid-template-columns: 1fr; }
+    .card-pips.pips-2 .pip { font-size: clamp(38px, 7.2vh, 72px); }
+
+    .card-pips.pips-3 { grid-template-columns: 1fr; }
+    .card-pips.pips-3 .pip { font-size: clamp(30px, 5.4vh, 54px); }
+
+    .card-pips.pips-4 { grid-template-columns: repeat(2, 1fr); }
+    .card-pips.pips-4 .pip { font-size: clamp(32px, 5.8vh, 58px); }
+
+    .card-pips.pips-5 { grid-template-columns: repeat(2, 1fr); }
+    .card-pips.pips-5 .pip { font-size: clamp(27px, 4.9vh, 48px); }
+    .card-pips.pips-5 .pip-mid { grid-column: span 2; }
+
+    .card-pips.pips-6 { grid-template-columns: repeat(2, 1fr); }
+    .card-pips.pips-6 .pip { font-size: clamp(26px, 4.7vh, 46px); }
+
+    .card-pips.pips-7 { grid-template-columns: repeat(2, 1fr); }
+    .card-pips.pips-7 .pip { font-size: clamp(23px, 4.1vh, 40px); }
+    .card-pips.pips-7 .pip-mid { grid-column: span 2; }
+
+    /* إطار الرسومات المغربية الخاصة بأوراق السوطة (10) والكابال (11) والراي (12) */
+    .court-art-wrap {
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(254, 243, 199, 0.55) 0%, rgba(241, 245, 249, 0.7) 100%);
+      border: 1.5px solid rgba(180, 83, 9, 0.3);
+      padding: 2px;
+      overflow: hidden;
     }
 
-    .card-center-icon {
-      font-size: clamp(28px, 5.2vh, 52px);
-      line-height: 1;
+    .court-svg {
+      width: 92%;
+      height: 82%;
+      display: block;
     }
 
     .card-center-name {
-      font-size: clamp(9px, 1.35vh, 13px);
-      font-weight: 800;
-      opacity: 0.8;
+      font-size: clamp(11px, 1.85vh, 18px);
+      font-weight: 900;
+      line-height: 1;
     }
 
     /* ألوان رموز الكارطة */
@@ -660,14 +670,22 @@
       height: var(--card-h-mob);
       border-radius: 10px;
       border-width: 2px;
-      padding: 6px;
+      padding: 4px 5px;
       cursor: pointer;
       transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
     }
 
-    .mob-card .card-corner { font-size: 15px; }
-    .mob-card .card-center-icon { font-size: 28px; }
-    .mob-card .card-center-name { font-size: 10px; }
+    .mob-card .card-corner .corner-rank { font-size: 19px; }
+    .mob-card .card-corner .corner-suit { font-size: 13px; }
+    .mob-card .card-pips.pips-1 .pip { font-size: 32px; }
+    .mob-card .card-pips.pips-2 .pip { font-size: 22px; }
+    .mob-card .card-pips.pips-3 .pip { font-size: 17px; }
+    .mob-card .card-pips.pips-4 .pip { font-size: 18px; }
+    .mob-card .card-pips.pips-5 .pip { font-size: 15px; }
+    .mob-card .card-pips.pips-6 .pip { font-size: 14px; }
+    .mob-card .card-pips.pips-7 .pip { font-size: 12.5px; }
+    .mob-card .court-art-wrap { border-radius: 6px; padding: 1px; }
+    .mob-card .card-center-name { font-size: 9px; }
 
     .mob-card.playable {
       border: 3px solid var(--gold);
@@ -1149,47 +1167,162 @@
     }
 
     /**
-     * التحقق القانوني الصارم من إمكانية لعب ورقة:
-     * 1) أثناء عقوبة +2: لا يُسمح إلا بلعب ورقة 2 فقط.
-     * 2) ورقة 7: تخضع للقواعد العادية تماماً (يجب أن تطابق اللون المطلوب أو فوق 7 أخرى).
-     * 3) باقي الأوراق: يجب أن تطابق اللون المطلوب أو رقم آخر ورقة على الطاولة.
+     * رسومات مغربية أصيلة لأوراق الصور:
+     * 10 (السوطة): سيدة مغربية بأوشام أمازيغية تقليدية في الذقن
+     * 11 (الكابال): فارس مغربي يرتدي السلهام التقليدي
+     * 12 (الراي): ملك مغربي قديم بتاج ملكي فوق رأسه
      */
-    function canPlayCard(card, state) {
-      if (!card || !state || !state.topCard) return false;
-      if (state.waitingForSuitBy) return false;
+    function getCourtCardSVG(rank, suitKey) {
+      const accent = suitKey === 'coins' ? '#d97706'
+        : suitKey === 'cups' ? '#be123c'
+        : suitKey === 'swords' ? '#1d4ed8'
+        : '#15803d';
 
-      if (state.pendingDraw > 0) {
-        return card.rank === 2;
+      if (rank === 10) {
+        // سيدة مغربية بأوشام في الذقن
+        return `
+          <svg viewBox="0 0 120 120" class="court-svg" aria-label="سيدة مغربية">
+            <!-- غطاء الرأس المغربي (الشربيل / الزيف) -->
+            <path d="M24 58 C24 22 96 22 96 58 L104 114 H16 Z" fill="${accent}" opacity="0.92"/>
+            <path d="M32 54 C32 28 88 28 88 54 L92 98 H28 Z" fill="#fef3c7" opacity="0.22"/>
+            <!-- عصابة جبين ذهبية (تاج الخيط / اللبان) -->
+            <path d="M35 42 Q60 32 85 42" stroke="#f59e0b" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <circle cx="60" cy="36" r="4.5" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/>
+            <circle cx="46" cy="39" r="2.6" fill="#fde047"/>
+            <circle cx="74" cy="39" r="2.6" fill="#fde047"/>
+            <!-- الوجه والرقبة -->
+            <rect x="52" y="76" width="16" height="16" rx="6" fill="#e9b990"/>
+            <ellipse cx="60" cy="59" rx="22" ry="25" fill="#f3c69f" stroke="#b07d56" stroke-width="1.5"/>
+            <!-- الحاجبان والعيون المكحّلة -->
+            <path d="M46 53 Q51 50 55 53" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M65 53 Q69 50 74 53" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="51" cy="58" r="2.6" fill="#0f172a"/>
+            <circle cx="69" cy="58" r="2.6" fill="#0f172a"/>
+            <!-- الأنف والفم -->
+            <path d="M60 58 L58.5 65 L61.5 65" stroke="#b07d56" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <path d="M54 70 Q60 73.5 66 70" stroke="#b91c1c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <!-- أوشام مغربية تقليدية في الذقن (الوشام) -->
+            <g stroke="#0f4c5c" stroke-width="1.6" fill="#0f4c5c" stroke-linecap="round">
+              <line x1="60" y1="74" x2="60" y2="82"/>
+              <line x1="56" y1="77" x2="64" y2="77"/>
+              <circle cx="56" cy="80.5" r="1.1"/>
+              <circle cx="64" cy="80.5" r="1.1"/>
+              <circle cx="60" cy="83.2" r="1.1"/>
+            </g>
+            <!-- أقراط وعقد تقليدي -->
+            <circle cx="37" cy="66" r="3" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>
+            <circle cx="83" cy="66" r="3" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>
+            <path d="M40 94 Q60 106 80 94" stroke="#fbbf24" stroke-width="3.5" fill="none"/>
+            <circle cx="60" cy="100" r="3.5" fill="#fde047" stroke="#92400e" stroke-width="1"/>
+          </svg>
+        `;
       }
 
-      return card.suit === state.activeSuit || card.rank === state.topCard.rank;
+      if (rank === 11) {
+        // فارس مغربي بسلهام
+        return `
+          <svg viewBox="0 0 120 120" class="court-svg" aria-label="فارس مغربي بسلهام">
+            <!-- قبّ السلهام (الغطاء الخلفي) وعباءة السلهام الواسعة -->
+            <path d="M22 46 Q60 8 98 46 L110 116 H10 Z" fill="#1e293b"/>
+            <path d="M27 48 Q60 16 93 48 L103 116 H17 Z" fill="${accent}"/>
+            <!-- تطريز السفيفة الذهبية للسلهام -->
+            <path d="M60 76 L60 116" stroke="#fbbf24" stroke-width="4"/>
+            <path d="M44 74 Q60 92 76 74" stroke="#fbbf24" stroke-width="3" fill="none"/>
+            <!-- العمامة المغربية (الرزة) -->
+            <path d="M36 44 C36 22 84 22 84 44 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <path d="M37 37 Q60 30 83 37" stroke="#e2e8f0" stroke-width="3" fill="none"/>
+            <!-- وجه الفارس -->
+            <ellipse cx="60" cy="56" rx="19" ry="21" fill="#e5b083" stroke="#9a6b43" stroke-width="1.5"/>
+            <!-- العيون والشارب واللحية الخفيفة -->
+            <path d="M48 51 H55 M65 51 H72" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="51.5" cy="55" r="2.3" fill="#0f172a"/>
+            <circle cx="68.5" cy="55" r="2.3" fill="#0f172a"/>
+            <path d="M51 64 Q60 60 69 64" stroke="#1e293b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M44 64 Q60 79 76 64 Q60 73 44 64 Z" fill="#1e293b" opacity="0.88"/>
+            <!-- مقبض سيف الفارس على الجانب -->
+            <line x1="88" y1="88" x2="104" y2="70" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="86" y1="78" x2="96" y2="88" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      // 12: ملك مغربي قديم بتاج فوق رأسه
+      return `
+        <svg viewBox="0 0 120 120" class="court-svg" aria-label="ملك مغربي قديم">
+          <!-- الرداء الملكي -->
+          <path d="M16 116 L28 74 Q60 64 92 74 L104 116 Z" fill="${accent}"/>
+          <path d="M46 76 L60 116 L74 76" fill="#fef3c7" opacity="0.9"/>
+          <line x1="60" y1="78" x2="60" y2="116" stroke="#d97706" stroke-width="3.5"/>
+          <!-- التاج الملكي الذهبي -->
+          <path d="M35 38 L39 14 L51 27 L60 10 L69 27 L81 14 L85 38 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="35" y="36" width="50" height="7" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+          <circle cx="60" cy="24" r="3" fill="#dc2626"/>
+          <circle cx="47" cy="39.5" r="2" fill="#10b981"/>
+          <circle cx="73" cy="39.5" r="2" fill="#10b981"/>
+          <!-- وجه الملك -->
+          <ellipse cx="60" cy="59" rx="20" ry="22" fill="#eab88c" stroke="#9a6b43" stroke-width="1.5"/>
+          <!-- العيون والحاجبان -->
+          <path d="M47 52 Q52 49 56 52 M64 52 Q68 49 73 52" stroke="#1e293b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <circle cx="51.5" cy="57" r="2.4" fill="#0f172a"/>
+          <circle cx="68.5" cy="57" r="2.4" fill="#0f172a"/>
+          <!-- اللحية الملكية الوقورة -->
+          <path d="M41 62 C41 84 79 84 79 62 C73 70 47 70 41 62 Z" fill="#334155"/>
+          <path d="M51 64 Q60 61 69 64" stroke="#1e293b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M55 68 Q60 70 65 68" stroke="#f8fafc" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        </svg>
+      `;
     }
 
     /**
-     * حساب الدور التالي بعدالة مضمونة لـ 2 أو 3 أو 4 أو 8 لاعبين
-     * يضمن عدم تخطي اللاعب الثالث أبداً
+     * توليد صور الرموز بنفس عدد رقم الورقة (1 إلى 7)
      */
-    function getNextTurnIndex(currentIdx, step, totalPlayers) {
-      if (totalPlayers <= 0) return 0;
-      return ((currentIdx + step) % totalPlayers + totalPlayers) % totalPlayers;
+    function getPipsHTML(rank, suitObj) {
+      let pips = '';
+      if (rank === 5) {
+        pips = `
+          <span class="pip">${suitObj.icon}</span><span class="pip">${suitObj.icon}</span>
+          <span class="pip pip-mid">${suitObj.icon}</span>
+          <span class="pip">${suitObj.icon}</span><span class="pip">${suitObj.icon}</span>
+        `;
+      } else if (rank === 7) {
+        pips = `
+          <span class="pip">${suitObj.icon}</span><span class="pip">${suitObj.icon}</span>
+          <span class="pip pip-mid">${suitObj.icon}</span>
+          <span class="pip">${suitObj.icon}</span><span class="pip">${suitObj.icon}</span>
+          <span class="pip">${suitObj.icon}</span><span class="pip">${suitObj.icon}</span>
+        `;
+      } else {
+        for (let i = 0; i < rank; i++) {
+          pips += `<span class="pip">${suitObj.icon}</span>`;
+        }
+      }
+      return `<div class="card-pips pips-${rank}">${pips}</div>`;
     }
 
     function createCardHTML(card, extraClass = '') {
       const s = SUITS[card.suit] || SUITS.coins;
       const rName = RANK_NAMES[card.rank] || '';
+      const isCourt = card.rank >= 10;
+
+      const centerHTML = isCourt
+        ? `<div class="court-art-wrap">
+             ${getCourtCardSVG(card.rank, card.suit)}
+             <div class="card-center-name">${rName}</div>
+           </div>`
+        : getPipsHTML(card.rank, s);
+
       return `
         <div class="carta-card ${s.css} ${extraClass}" data-card-id="${card.id}">
           <div class="card-corner">
-            <span>${card.rank}</span>
-            <span>${s.icon}</span>
+            <span class="corner-rank">${card.rank}</span>
+            <span class="corner-suit">${s.icon}</span>
           </div>
           <div class="card-center-art">
-            <div class="card-center-icon">${s.icon}</div>
-            <div class="card-center-name">${rName}</div>
+            ${centerHTML}
           </div>
           <div class="card-corner bottom">
-            <span>${card.rank}</span>
-            <span>${s.icon}</span>
+            <span class="corner-rank">${card.rank}</span>
+            <span class="corner-suit">${s.icon}</span>
           </div>
         </div>
       `;
