@@ -31,8 +31,8 @@
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
 
-      /* مقاسات ديناميكية متأقلمة مع أي شاشة تلفاز (720p / 1080p / 4K) */
-      --card-w-tv: clamp(74px, 11.5vh, 132px);
+      /* مقاسات ديناميكية متأقلمة مع أي شاشة تلفاز (مكبّرة للوضوح من بعيد) */
+      --card-w-tv: clamp(128px, 28vh, 275px);
       --card-h-tv: calc(var(--card-w-tv) * 1.44);
       --card-w-mob: clamp(68px, 21vw, 96px);
       --card-h-mob: calc(var(--card-w-mob) * 1.44);
@@ -274,8 +274,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(10px, 2vh, 22px);
-      padding: clamp(10px, 2vh, 22px);
+      gap: clamp(6px, 1.4vh, 16px);
+      padding: clamp(8px, 1.5vh, 18px);
       position: relative;
       overflow: hidden;
     }
@@ -326,7 +326,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: clamp(24px, 5vw, 72px);
+      gap: clamp(32px, 6vw, 96px);
     }
 
     .pile-box {
@@ -413,18 +413,78 @@
     .carta-card {
       width: var(--card-w-tv);
       height: var(--card-h-tv);
-      border-radius: clamp(10px, 1.5vh, 14px);
+      border-radius: clamp(14px, 2.2vh, 22px);
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 2px solid #cbd5e1;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      border: 3px solid #cbd5e1;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(5px, 0.8vh, 9px);
+      padding: clamp(8px, 1.4vh, 16px);
       color: #0f172a;
       flex-shrink: 0;
+    }
+
+    .carta-card.card-back {
+      background: repeating-linear-gradient(
+        45deg,
+        #1e3a8a,
+        #1e3a8a 8px,
+        #172554 8px,
+        #172554 16px
+      );
+      border: 3px solid #fbbf24;
+      justify-content: center;
+      color: #fbbf24;
+    }
+
+    .card-back-inner {
+      width: 78%;
+      height: 80%;
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 16, 41, 0.55);
+      font-weight: 900;
+      font-size: clamp(28px, 5.2vh, 54px);
+    }
+
+    .card-corner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: clamp(22px, 4.2vh, 42px);
+      line-height: 1;
+    }
+
+    .card-corner.bottom {
+      transform: rotate(180deg);
+    }
+
+    .card-center-art {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .card-center-icon {
+      font-size: clamp(54px, 10.5vh, 110px);
+      line-height: 1;
+    }
+
+    .card-center-name {
+      font-size: clamp(13px, 2.2vh, 22px);
+      font-weight: 800;
+      opacity: 0.85;
     }
 
     .carta-card.card-back {
@@ -575,6 +635,9 @@
     .mob-card {
       width: var(--card-w-mob);
       height: var(--card-h-mob);
+      border-radius: 10px;
+      border-width: 2px;
+      padding: 6px;
       cursor: pointer;
       transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
     }
