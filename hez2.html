@@ -1353,10 +1353,609 @@
       return ((currentIndex + step) % totalPlayers + totalPlayers) % totalPlayers;
     }
 
+    function toArray(val) {
+      if (!val) return [];
+      return Array.isArray(val) ? val : Object.values(val);
+    }
+
     function buildInitialGameState(playersList) {
-// ... existing code ... -->
-      const me = state.players[myPid] || { name: 'لاعب' };
-      const rawHand = (state.hands && state.hands[myPid]) ? state.hands[myPid] : [];
-      const myHand = Array.isArray(rawHand) ? rawHand : Object.values(rawHand);
-      const activePid = state.playerOrder[state.turnIndex];
-// ... existing code ... -->
+      const numDecks = playersList.length >= 5 ? 2 : 1;
+      const deck = createShuffledDeck(numDecks);
+      const playersMap = {};
+      const hands = {};
+      const playerOrder = [];
+
+      playersList.forEach(p => {
+        playerOrder.push(p.id);
+        playersMap[p.id] = {
+          id: p.id,
+          name: p.name || 'لاعب',
+          avatar: p.avatar || (p.isBot ? '🤖' : '🦁'),
+          isBot: !!p.isBot
+        };
+        hands[p.id] = deck.splice(0, 4);
+      });
+
+      // اختيار أول ورقة على الطاولة (يفضل ألا تكون 1 أو 2 أو 7)
+      let firstIdx = deck.findIndex(c => c.rank !== 1 && c.rank !== 2 && c.rank !== 7);
+      if (firstIdx === -1) firstIdx = 0;
+      const topCard = deck.splice(firstIdx, 1)[0];
+      const now = Date.now();
+
+      return {
+        status: 'playing',
+        playerOrder,
+        players: playersMap,
+        hands,
+        deck,
+        discardPile: [],
+        topCard,
+        activeSuit: topCard.suit,
+        pendingDraw: 0,
+        turnIndex: 0,
+        waitingForSuitBy: null,
+        winnerId: null,
+        lastMessage: `بدأت الجولة! دور ${playersMap[playerOrder[0]].name}`,
+        lastSound: { type: 'turn', ts: now },
+        updatedAt: now
+      };
+    }
+
+    function refillDeckIfNeeded(deck, discardPile, needed) {
+      if (deck.length >= needed || discardPile.length === 0) {
+        return { deck, discardPile };
+      }
+      const recycled = [...discardPile];
+      for (let i = recycled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [recycled[i], recycled[j]] = [recycled[j], recycled[i]];
+      }
+      return { deck: [...deck, ...recycled], discardPile: [] };
+    }
+
+    async function tvStartNewRound() {
+      if (!isTV || !db || !roomId) return;
+      if (botTimerId) clearTimeout(botTimerId);
+      isProcessingAction = true;
+      try {
+        const snap = await db.ref(`rooms/${roomId}/players`).once('value');
+        const rawPlayers = snap.val() || {};
+        const playersList = Object.values(rawPlayers)
+          .filter(Boolean)
+          .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+        if (playersList.length < 2) {
+          document.getElementById('tvTicker').textContent = 'يلزم لاعبان على الأقل لبدء لعبة هز 2';
+          return;
+        }
+
+        const initialState = buildInitialGameState(playersList);
+        await db.ref(`rooms/${roomId}`).update({
+          hez2_state: initialState,
+          hez2_actions: null,
+          lastActivity: Date.now()
+        });
+      } catch (err) {
+        console.error('Start round error:', err);
+      } finally {
+        isProcessingAction = false;
+      }
+    }
+
+    async function tvProcessAction(actionKey, action) {
+      if (!isTV || !db || !roomId || !currentState || isProcessingAction) return;
+      isProcessingAction = true;
+
+      try {
+        // حذف الحركة من الطابور فوراً لمنع إعادة تنفيذها
+        if (actionKey) {
+          await db.ref(`rooms/${roomId}/hez2_actions/${actionKey}`).remove();
+        }
+
+        const state = currentState;
+        if (!state || state.status !== 'playing') return;
+
+        const playerOrder = toArray(state.playerOrder);
+        const totalPlayers = playerOrder.length;
+        if (totalPlayers === 0) return;
+
+        const currentPid = playerOrder[state.turnIndex];
+        const pid = action.pid;
+        const now = Date.now();
+
+        // 1) اختيار اللون بعد لعب الرقم 7
+        if (action.type === 'chooseSuit') {
+          if (!state.waitingForSuitBy) return;
+          if (pid !== state.waitingForSuitBy && pid !== 'TV_HOST') return;
+          if (!SUITS[action.suit]) return;
+
+          const chooser = state.players[state.waitingForSuitBy]?.name || 'لاعب';
+          const nextTurnIndex = getNextTurnIndex(state.turnIndex, 1, totalPlayers);
+          const nextName = state.players[playerOrder[nextTurnIndex]]?.name || '';
+
+          await db.ref(`rooms/${roomId}`).update({
+            'hez2_state/activeSuit': action.suit,
+            'hez2_state/waitingForSuitBy': null,
+            'hez2_state/turnIndex': nextTurnIndex,
+            'hez2_state/lastMessage': `🎨 ${chooser} غيّر اللون إلى ${SUITS[action.suit].name} — دور ${nextName}`,
+            'hez2_state/lastSound': { type: 'changeSuit', ts: now },
+            'hez2_state/updatedAt': now,
+            lastActivity: now
+          });
+          return;
+        }
+
+        // التحقق أن الحركة صادرة من صاحب الدور الحالي فقط
+        if (pid !== currentPid || state.waitingForSuitBy) return;
+
+        const playerName = state.players[pid]?.name || 'لاعب';
+        let hand = toArray(state.hands && state.hands[pid]);
+        let deck = toArray(state.deck);
+        let discardPile = toArray(state.discardPile);
+
+        // 2) رمي ورقة
+        if (action.type === 'playCard') {
+          const cardIdx = hand.findIndex(c => c.id === action.cardId);
+          if (cardIdx === -1) return;
+          const card = hand[cardIdx];
+          if (!canPlayCard(card, state)) return;
+
+          hand.splice(cardIdx, 1);
+          if (state.topCard) discardPile.push(state.topCard);
+
+          // فحص الفوز (انتهاء أوراق اللاعب)
+          if (hand.length === 0) {
+            await db.ref(`rooms/${roomId}`).update({
+              [`hez2_state/hands/${pid}`]: [],
+              'hez2_state/topCard': card,
+              'hez2_state/discardPile': discardPile,
+              'hez2_state/activeSuit': card.suit,
+              'hez2_state/pendingDraw': 0,
+              'hez2_state/waitingForSuitBy': null,
+              'hez2_state/status': 'finished',
+              'hez2_state/winnerId': pid,
+              'hez2_state/lastMessage': `🏆 فاز ${playerName} بالجولة!`,
+              'hez2_state/lastSound': { type: 'win', ts: now },
+              'hez2_state/updatedAt': now,
+              lastActivity: now
+            });
+            return;
+          }
+
+          let pendingDraw = state.pendingDraw || 0;
+          let activeSuit = card.suit;
+          let waitingForSuitBy = null;
+          let step = 1;
+          let soundType = 'play';
+          let msg = `${playerName} لعب ${RANK_NAMES[card.rank]} ${SUITS[card.suit].name}`;
+
+          if (card.rank === 2) {
+            pendingDraw += 2;
+            soundType = 'plus2';
+            msg = `🔥 ${playerName} لعب 2! عقوبة السحب الآن +${pendingDraw}`;
+          } else if (card.rank === 1) {
+            step = 2;
+            soundType = 'skip';
+            msg = `⚡ ${playerName} لعب الآص (1) وتخطى الدور التالي!`;
+          } else if (card.rank === 7) {
+            if (state.players[pid]?.isBot) {
+              // البوت يختار أكثر لون لديه تلقائياً
+              const counts = { coins: 0, cups: 0, swords: 0, clubs: 0 };
+              hand.forEach(c => { if (counts[c.suit] !== undefined) counts[c.suit]++; });
+              activeSuit = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+              soundType = 'changeSuit';
+              msg = `🎨 ${playerName} لعب 7 وغيّر اللون إلى ${SUITS[activeSuit].name}`;
+            } else {
+              waitingForSuitBy = pid;
+              step = 0;
+              soundType = 'changeSuit';
+              msg = `🎨 ${playerName} لعب 7 — يختار اللون الجديد...`;
+            }
+          }
+
+          const nextTurnIndex = step === 0
+            ? state.turnIndex
+            : getNextTurnIndex(state.turnIndex, step, totalPlayers);
+
+          await db.ref(`rooms/${roomId}`).update({
+            [`hez2_state/hands/${pid}`]: hand,
+            'hez2_state/topCard': card,
+            'hez2_state/discardPile': discardPile,
+            'hez2_state/activeSuit': activeSuit,
+            'hez2_state/pendingDraw': pendingDraw,
+            'hez2_state/waitingForSuitBy': waitingForSuitBy,
+            'hez2_state/turnIndex': nextTurnIndex,
+            'hez2_state/lastMessage': msg,
+            'hez2_state/lastSound': { type: soundType, ts: now },
+            'hez2_state/updatedAt': now,
+            lastActivity: now
+          });
+          return;
+        }
+
+        // 3) سحب ورقة (أو سحب عقوبة +2)
+        if (action.type === 'drawCard') {
+          const countToDraw = state.pendingDraw > 0 ? state.pendingDraw : 1;
+          const refilled = refillDeckIfNeeded(deck, discardPile, countToDraw);
+          deck = refilled.deck;
+          discardPile = refilled.discardPile;
+
+          const drawn = deck.splice(0, Math.min(countToDraw, deck.length));
+          hand = [...hand, ...drawn];
+
+          const nextTurnIndex = getNextTurnIndex(state.turnIndex, 1, totalPlayers);
+          const msg = state.pendingDraw > 0
+            ? `😅 ${playerName} هزّ ${drawn.length} أوراق!`
+            : `🃏 ${playerName} سحب ورقة`;
+
+          await db.ref(`rooms/${roomId}`).update({
+            [`hez2_state/hands/${pid}`]: hand,
+            'hez2_state/deck': deck,
+            'hez2_state/discardPile': discardPile,
+            'hez2_state/pendingDraw': 0,
+            'hez2_state/turnIndex': nextTurnIndex,
+            'hez2_state/lastMessage': msg,
+            'hez2_state/lastSound': { type: 'draw', ts: now },
+            'hez2_state/updatedAt': now,
+            lastActivity: now
+          });
+        }
+      } catch (err) {
+        console.error('Process action error:', err);
+      } finally {
+        isProcessingAction = false;
+      }
+    }
+
+    function scheduleBotIfNeeded(state) {
+      if (botTimerId) clearTimeout(botTimerId);
+      if (!isTV || !state || state.status !== 'playing' || state.waitingForSuitBy) return;
+
+      const playerOrder = toArray(state.playerOrder);
+      const activePid = playerOrder[state.turnIndex];
+      const activePlayer = state.players && state.players[activePid];
+      if (!activePlayer || !activePlayer.isBot) return;
+
+      botTimerId = setTimeout(() => {
+        if (!currentState || currentState.status !== 'playing') return;
+        const hand = toArray(currentState.hands && currentState.hands[activePid]);
+        const playable = hand.filter(c => canPlayCard(c, currentState));
+
+        if (playable.length > 0) {
+          const chosen = playable.find(c => c.rank === 2) || playable.find(c => c.rank !== 7) || playable[0];
+          tvProcessAction(null, { type: 'playCard', pid: activePid, cardId: chosen.id });
+        } else {
+          tvProcessAction(null, { type: 'drawCard', pid: activePid });
+        }
+      }, 1150);
+    }
+
+    /* ==========================================================================
+       إرسال الحركات من الهاتف إلى طابور Firebase الخفيف
+       ========================================================================== */
+    async function sendPhoneAction(payload) {
+      if (isTV || !db || !roomId || isSendingAction) return;
+      isSendingAction = true;
+      try {
+        await db.ref(`rooms/${roomId}/hez2_actions`).push({
+          ...payload,
+          pid: myPid,
+          ts: Date.now()
+        });
+      } catch (err) {
+        console.error('Send phone action error:', err);
+      } finally {
+        setTimeout(() => { isSendingAction = false; }, 220);
+      }
+    }
+
+    /* ==========================================================================
+       تحديث الواجهة (التلفاز والهاتف) مع منع إعادة الرسم غير الضرورية
+       ========================================================================== */
+    function handleStateEffects(state) {
+      const snd = state.lastSound;
+      if (snd && snd.ts && snd.ts > lastHandledSoundTs) {
+        const isFirstLoad = lastHandledSoundTs === 0;
+        lastHandledSoundTs = snd.ts;
+        if (!isFirstLoad && snd.type) {
+          playSound(snd.type);
+          if (snd.type === 'plus2' && isTV) {
+            triggerPlus2TableEffect();
+          }
+        }
+      }
+    }
+
+    function renderTV(state) {
+      const playerOrder = toArray(state.playerOrder);
+      const activePid = playerOrder[state.turnIndex];
+      const suitObj = SUITS[state.activeSuit] || SUITS.coins;
+
+      document.getElementById('tvRoomBadge').textContent = `الغرفة: ${roomId}`;
+      document.getElementById('tvPlayersCountBadge').textContent = `اللاعبون: ${playerOrder.length}`;
+      document.getElementById('tvDeckCount').textContent = toArray(state.deck).length;
+
+      document.getElementById('tvActiveSuitPill').innerHTML = `اللون المطلوب: <span>${suitObj.icon} ${suitObj.name}</span>`;
+
+      const penPill = document.getElementById('tvPenaltyPill');
+      if (state.pendingDraw > 0) {
+        penPill.textContent = `🔥 عقوبة سحب: +${state.pendingDraw}`;
+        penPill.classList.remove('hidden');
+      } else {
+        penPill.classList.add('hidden');
+      }
+
+      if (state.topCard) {
+        document.getElementById('tvTopCardSlot').innerHTML = createCardHTML(state.topCard);
+      }
+
+      // شريط اختيار اللون المدمج فوق الطاولة عند لعب الرقم 7
+      const suitBar = document.getElementById('tvSuitBar');
+      if (state.waitingForSuitBy && state.status === 'playing') {
+        const waiter = state.players[state.waitingForSuitBy]?.name || 'اللاعب';
+        document.getElementById('tvSuitBarTitle').textContent = `🎨 ${waiter} يختار اللون الجديد:`;
+        suitBar.classList.remove('hidden');
+      } else {
+        suitBar.classList.add('hidden');
+      }
+
+      // شريط اللاعبين العلوي
+      const bar = document.getElementById('tvPlayersBar');
+      bar.innerHTML = playerOrder.map(pid => {
+        const p = state.players[pid] || { name: 'لاعب', avatar: '🦁' };
+        const count = toArray(state.hands && state.hands[pid]).length;
+        const isTurn = state.status === 'playing' && pid === activePid;
+        const isWinner = state.status === 'finished' && pid === state.winnerId;
+
+        return `
+          <div class="player-seat ${isTurn ? 'active-turn' : ''} ${isWinner ? 'winner-seat' : ''}">
+            <div class="seat-info">
+              <div class="seat-avatar">${p.avatar || '🦁'}</div>
+              <div class="seat-text">
+                <span class="seat-name">${p.name}</span>
+                <span class="seat-status">${isWinner ? '🏆 الفائز' : (isTurn ? '✨ دوره الآن' : (p.isBot ? '🤖 بوت' : 'ينتظر'))}</span>
+              </div>
+            </div>
+            <div class="seat-cards-count ${count <= 1 ? 'low-cards' : ''}">
+              <span class="num">${count}</span>
+              <span class="lbl">ورقة</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('tvTicker').textContent = state.lastMessage || 'جاري اللعب...';
+      const activeName = state.players[activePid]?.name || '--';
+      document.getElementById('tvTurnHighlight').textContent = state.status === 'finished'
+        ? '🏆 انتهت الجولة'
+        : `الدور: ${activeName}`;
+
+      renderWinnerOverlay(state);
+    }
+
+    function renderPhone(state) {
+      const playerOrder = toArray(state.playerOrder);
+      const me = (state.players && state.players[myPid]) ? state.players[myPid] : { name: 'لاعب', avatar: '🦁' };
+      const myHand = toArray(state.hands && state.hands[myPid]);
+      const activePid = playerOrder[state.turnIndex];
+      const isMyTurn = state.status === 'playing' && activePid === myPid;
+      const isChoosingSuit = state.status === 'playing' && state.waitingForSuitBy === myPid;
+      const suitObj = SUITS[state.activeSuit] || SUITS.coins;
+
+      document.getElementById('mobPlayerName').textContent = `${me.avatar || '🦁'} ${me.name}`;
+      document.getElementById('mobCardCount').textContent = `${myHand.length} أوراق`;
+      document.getElementById('mobActiveSuit').textContent = `اللون: ${suitObj.icon} ${suitObj.name}`;
+      document.getElementById('mobTopCardInfo').textContent = state.topCard
+        ? `الطاولة: ${state.topCard.rank} ${(SUITS[state.topCard.suit] || SUITS.coins).icon}`
+        : 'الطاولة: --';
+
+      const banner = document.getElementById('mobTurnBanner');
+      banner.classList.remove('my-turn', 'penalty-turn');
+
+      if (isChoosingSuit) {
+        banner.classList.add('my-turn');
+        banner.textContent = '🎨 اختر اللون الجديد الآن!';
+      } else if (isMyTurn) {
+        if (state.pendingDraw > 0) {
+          banner.classList.add('penalty-turn');
+          banner.textContent = `🔥 دورك! العب 2 أو اسحب +${state.pendingDraw} أوراق`;
+        } else {
+          banner.classList.add('my-turn');
+          banner.textContent = '✨ دورك الآن! اختر ورقة للعب';
+        }
+      } else {
+        const turnName = state.players[activePid]?.name || '...';
+        banner.textContent = state.status === 'finished'
+          ? '🏆 انتهت الجولة!'
+          : `⏳ دور ${turnName} — انتظر دورك`;
+      }
+
+      // اهتزاز ونبضة بصرية وصوت عند حلول دور اللاعب
+      if ((isMyTurn || isChoosingSuit) && state.updatedAt && state.updatedAt !== lastMyTurnUpdatedAt) {
+        lastMyTurnUpdatedAt = state.updatedAt;
+        banner.classList.remove('mob-turn-pulse');
+        void banner.offsetWidth;
+        banner.classList.add('mob-turn-pulse');
+        if (state.pendingDraw > 0) {
+          triggerPhoneVibration([200, 80, 200, 80, 250]);
+        } else {
+          playSound('turn');
+          triggerPhoneVibration([140, 60, 140]);
+        }
+      }
+
+      // شريط اختيار اللون على الهاتف عند لعب 7
+      document.getElementById('mobSuitBar').classList.toggle('hidden', !isChoosingSuit);
+
+      // رسم أوراق اللاعب
+      const handArea = document.getElementById('mobHandArea');
+      if (myHand.length === 0) {
+        handArea.innerHTML = `<div style="color:#94a3b8; font-weight:800; padding:24px;">لا توجد أوراق في يدك حالياً</div>`;
+      } else {
+        handArea.innerHTML = myHand.map(card => {
+          const playable = isMyTurn && !isChoosingSuit && canPlayCard(card, state);
+          const cls = playable ? 'mob-card playable' : 'mob-card disabled-card';
+          return createCardHTML(card, cls);
+        }).join('');
+
+        handArea.querySelectorAll('.mob-card.playable').forEach(el => {
+          el.addEventListener('click', () => {
+            const cid = el.getAttribute('data-card-id');
+            if (cid) sendPhoneAction({ type: 'playCard', cardId: cid });
+          });
+        });
+      }
+
+      // زر السحب
+      const drawBtn = document.getElementById('btnMobDraw');
+      drawBtn.disabled = !(isMyTurn && !isChoosingSuit);
+      if (state.pendingDraw > 0 && isMyTurn) {
+        drawBtn.classList.add('danger-btn');
+        drawBtn.textContent = `🔥 اسحب +${state.pendingDraw} أوراق`;
+      } else {
+        drawBtn.classList.remove('danger-btn');
+        drawBtn.textContent = '🃏 سحب ورقة';
+      }
+
+      renderWinnerOverlay(state);
+    }
+
+    function renderWinnerOverlay(state) {
+      const overlay = document.getElementById('winnerOverlay');
+      if (state.status !== 'finished') {
+        overlay.classList.add('hidden');
+        return;
+      }
+      const winner = state.players && state.players[state.winnerId];
+      document.getElementById('winnerTitle').textContent = `🏆 مبروك ${winner ? winner.name : ''}!`;
+      document.getElementById('winnerDesc').textContent = winner
+        ? `فاز ${winner.avatar || '🦁'} ${winner.name} بجولة هز 2 بنجاح!`
+        : 'انتهت الجولة بنجاح!';
+
+      document.getElementById('btnOverlayRestart').classList.toggle('hidden', !isTV);
+      overlay.classList.remove('hidden');
+    }
+
+    async function returnToLobby() {
+      if (isRedirecting) return;
+      isRedirecting = true;
+      if (isTV && db && roomId) {
+        try {
+          await db.ref(`rooms/${roomId}`).update({
+            activeGame: 'lobby',
+            lastActivity: Date.now()
+          });
+        } catch (e) {}
+      }
+      const viewMode = isTV ? 'tv' : 'player';
+      window.location.href = roomId
+        ? `index.html?room=${encodeURIComponent(roomId)}&view=${viewMode}`
+        : 'index.html';
+    }
+
+    /* ==========================================================================
+       التشغيل التلقائي والربط المباشر بـ Firebase
+       ========================================================================== */
+    function boot() {
+      if (!roomId) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        db = firebase.database();
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        return;
+      }
+
+      // إظهار الواجهة المناسبة فوراً لمنع الشاشة الزرقاء الفارغة
+      if (isTV) {
+        document.getElementById('tvView').classList.remove('hidden');
+        document.getElementById('tvRoomBadge').textContent = `الغرفة: ${roomId}`;
+      } else {
+        document.getElementById('phoneView').classList.remove('hidden');
+      }
+
+      // مراقبة حالة الغرفة للعودة التلقائية عند تغيير اللعبة
+      db.ref(`rooms/${roomId}/activeGame`).on('value', (snap) => {
+        const g = snap.val();
+        if (g && g !== 'hez2' && !isRedirecting) {
+          isRedirecting = true;
+          const viewMode = isTV ? 'tv' : 'player';
+          window.location.href = `index.html?room=${encodeURIComponent(roomId)}&view=${viewMode}`;
+        }
+      });
+
+      // الاستماع لحالة لعبة هز 2
+      db.ref(`rooms/${roomId}/hez2_state`).on('value', (snap) => {
+        const state = snap.val();
+        if (!state) {
+          if (isTV) tvStartNewRound();
+          return;
+        }
+
+        currentState = state;
+        handleStateEffects(state);
+
+        const sig = `${state.updatedAt}_${state.status}_${state.turnIndex}_${state.activeSuit}_${state.pendingDraw}_${state.waitingForSuitBy || ''}`;
+        if (sig === lastRenderedSignature) return;
+        lastRenderedSignature = sig;
+
+        if (isTV) {
+          renderTV(state);
+          scheduleBotIfNeeded(state);
+        } else {
+          renderPhone(state);
+        }
+      });
+
+      // على التلفاز فقط: الاستماع لطابور حركات الهواتف
+      if (isTV) {
+        db.ref(`rooms/${roomId}/hez2_actions`).on('child_added', (snap) => {
+          const action = snap.val();
+          if (action) tvProcessAction(snap.key, action);
+        });
+      }
+
+      // ربط أزرار التحكم
+      document.getElementById('btnTvMute').addEventListener('click', () => {
+        isMuted = !isMuted;
+        syncMuteButtons();
+      });
+      document.getElementById('btnMobMute').addEventListener('click', () => {
+        isMuted = !isMuted;
+        syncMuteButtons();
+      });
+
+      document.getElementById('btnTvNewRound').addEventListener('click', tvStartNewRound);
+      document.getElementById('btnOverlayRestart').addEventListener('click', tvStartNewRound);
+      document.getElementById('btnTvBackLobby').addEventListener('click', returnToLobby);
+      document.getElementById('btnMobBackLobby').addEventListener('click', returnToLobby);
+      document.getElementById('btnOverlayLobby').addEventListener('click', returnToLobby);
+
+      document.getElementById('btnMobDraw').addEventListener('click', () => {
+        sendPhoneAction({ type: 'drawCard' });
+      });
+
+      // أزرار اختيار اللون للرقم 7 (على التلفاز والهاتف)
+      document.querySelectorAll('#tvSuitBar .suit-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const suit = btn.getAttribute('data-suit');
+          if (suit && isTV) tvProcessAction(null, { type: 'chooseSuit', pid: 'TV_HOST', suit });
+        });
+      });
+
+      document.querySelectorAll('#mobSuitBar .suit-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const suit = btn.getAttribute('data-suit');
+          if (suit && !isTV) sendPhoneAction({ type: 'chooseSuit', suit });
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
